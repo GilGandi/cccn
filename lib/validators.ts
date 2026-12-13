@@ -61,20 +61,7 @@ export function isValidHexColor(color: string): boolean {
   return /^#[0-9A-Fa-f]{6}$/.test(color)
 }
 
-export function isValidEmail(email: string): boolean {
-  if (typeof email !== 'string' || email.length > 254) return false
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-}
-
-export function sanitizeText(text: string, maxLen: number): string {
-  return text.trim().slice(0, maxLen)
-}
-
 export function isValidCuid(id: string): boolean {
   return typeof id === 'string' && /^c[a-z0-9]{24}$/.test(id)
 }
 
-export function stripHtml(text: string): string {
-  if (typeof text !== 'string') return ''
-  return text.replace(/<[^>]*>/g, '')
-}

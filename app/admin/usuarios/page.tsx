@@ -28,6 +28,7 @@ const PERMISSOES_DISPONIVEIS = [
   { key:'galeria',       label:'Galeria',              desc:'Adicionar e remover fotos da galeria' },
   { key:'palavras',      label:'Palavras',             desc:'Gerenciar mensagens e ensinamentos' },
   { key:'louvor',        label:'Louvor',               desc:'Gerenciar playlists de louvor' },
+  { key:'links',         label:'Links',                desc:'Gerenciar a página de links' },
   { key:'lideres',       label:'Liderança',            desc:'Gerenciar pastores e líderes' },
   { key:'inscricoes',    label:'Eventos de Inscrição', desc:'Criar eventos e gerenciar inscrições' },
   { key:'participantes', label:'Participantes',        desc:'Ver e editar cadastro global de participantes' },
@@ -35,7 +36,7 @@ const PERMISSOES_DISPONIVEIS = [
 ]
 
 // Permissões que o perfil Editor tem (teto máximo para perfis customizados)
-const EDITOR_PERMS = new Set(['agenda','avisos','galeria','palavras','louvor','inscricoes','participantes'])
+const EDITOR_PERMS = new Set(['agenda','avisos','galeria','palavras','louvor','links','inscricoes','participantes'])
 
 // ─── Aba: Usuários ────────────────────────────────────────────────────────────
 function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {

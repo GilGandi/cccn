@@ -11,6 +11,7 @@ const PERMISSOES = [
   { key: 'galeria',        label: 'Galeria',                  desc: 'Adicionar e remover fotos da galeria' },
   { key: 'palavras',       label: 'Palavras',                 desc: 'Gerenciar mensagens e ensinamentos' },
   { key: 'louvor',         label: 'Louvor',                   desc: 'Gerenciar playlists de louvor' },
+  { key: 'links',          label: 'Links',                    desc: 'Gerenciar a página de links' },
   { key: 'lideres',        label: 'Liderança',                desc: 'Gerenciar pastores e líderes' },
   { key: 'inscricoes',     label: 'Eventos de Inscrição',     desc: 'Criar eventos e gerenciar inscrições' },
   { key: 'participantes',  label: 'Participantes',            desc: 'Ver e editar cadastro global de participantes' },

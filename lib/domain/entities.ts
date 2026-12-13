@@ -11,20 +11,13 @@ export interface UserEntity {
   createdAt: Date
 }
 
-export interface PerfilEntity {
-  id: string
-  nome: string
-  descricao: string | null
-  permissoes: PermissoesMap
-  sistema: boolean
-}
-
 export interface PermissoesMap {
   agenda?: boolean
   avisos?: boolean
   galeria?: boolean
   palavras?: boolean
   louvor?: boolean
+  links?: boolean
   lideres?: boolean
   inscricoes?: boolean
   participantes?: boolean
@@ -33,44 +26,7 @@ export interface PermissoesMap {
   perfis?: boolean
 }
 
-export interface EventoEntity {
-  id: string
-  titulo: string
-  descricao: string | null
-  data: Date
-  horario: string
-  categoriaId: string | null
-  recorrencia: RecorrenciaType
-  recorrenciaFim: Date | null
-}
-
 export type RecorrenciaType = 'NENHUMA' | 'SEMANAL' | 'QUINZENAL' | 'MENSAL'
-
-export interface ParticipanteEntity {
-  id: string
-  nome: string
-  sexo: SexoType | null
-  idade: number | null
-}
 
 export type SexoType = 'M' | 'F'
 
-export interface EventoInscricaoEntity {
-  id: string
-  titulo: string
-  slug: string
-  fotoUrl: string | null
-  datas: string[]
-  dataEncerramento: Date
-  sexoObrig: boolean
-  idadeObrig: boolean
-  vagas: number | null
-  ativo: boolean
-}
-
-export interface InscricaoEntity {
-  id: string
-  participanteId: string
-  eventoId: string
-  createdAt: Date
-}

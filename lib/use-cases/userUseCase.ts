@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { userRepository } from '@/lib/repositories/userRepository'
-import { canDeleteUser, validateUsername } from '@/lib/domain/rules'
+import { validateUsername } from '@/lib/domain/rules'
 
 export async function criarUsuario(data: {
   name: string
@@ -42,13 +42,3 @@ export async function criarUsuario(data: {
   return { ok: true, user }
 }
 
-export async function deletarUsuario(data: { actorId: string; actorRole: string; targetId: string }) {
-  const target = await userRepository.findById(data.targetId)
-  if (!target) return { ok: false, error: 'Usuário não encontrado.', status: 404 }
-
-  const check = canDeleteUser(data.actorId, data.actorRole, data.targetId, target.role)
-  if (!check.allowed) return { ok: false, error: check.reason!, status: 403 }
-
-  await userRepository.delete(data.targetId)
-  return { ok: true }
-}
