@@ -1,18 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 import { parseJson } from '@/lib/parseJson'
 import { prisma } from '@/lib/prisma'
 import { safeImageSrc } from '@/lib/safeUrl'
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'links')
   if (!auth.ok) return auth.response
   const p = await prisma.linksPerfil.findUnique({ where: { id: 'singleton' } })
   return NextResponse.json({ nome: p?.nome ?? '', frase: p?.frase ?? '', fotoUrl: p?.fotoUrl ?? '' })
 }
 
 export async function PUT(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'links')
   if (!auth.ok) return auth.response
   const parsed = await parseJson(req)
   if (!parsed.ok) return parsed.response

@@ -20,11 +20,6 @@ export function canDeleteUser(actorId: string, actorRole: string, targetId: stri
   return { allowed: true }
 }
 
-export function hasPermissao(role: string, permissoes: PermissoesMap, permissao: keyof PermissoesMap): boolean {
-  if (role === 'SUPERADMIN') return true
-  return Boolean(permissoes[permissao])
-}
-
 export function isEventoEncerrado(dataEncerramento: Date): boolean {
   return new Date() > dataEncerramento
 }
@@ -56,10 +51,6 @@ export function validateIdade(idade: unknown): string | null {
   const n = Number(idade)
   if (!Number.isInteger(n) || n < 0 || n > 150) return 'Idade inválida.'
   return null
-}
-
-export function generateEventoSlug(titulo: string): string {
-  return titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
 }
 
 export function gerarOcorrencias(dataInicio: Date, recorrencia: string, dataFim: Date | null): Date[] {

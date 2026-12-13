@@ -8,8 +8,6 @@ export type DriveMedia = {
   tipo: 'imagem' | 'video'
 }
 
-/** Alias para manter compatibilidade com código que já usava o nome antigo. */
-export type DrivePhoto = DriveMedia
 export type DriveAlbum = {
   id: string
   nome: string

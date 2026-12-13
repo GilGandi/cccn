@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 
 // Busca de ícones no Iconify feita no servidor (o CSP do site bloqueia chamadas diretas do navegador).
 export async function GET(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'links')
   if (!auth.ok) return auth.response
   const q = (req.nextUrl.searchParams.get('q') || '').trim().slice(0, 40)
   if (q.length < 2) return NextResponse.json({ icons: [] })

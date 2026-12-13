@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 import { parseJson } from '@/lib/parseJson'
 import { prisma } from '@/lib/prisma'
 import { normalizarIcone, normalizarUrlLink } from '@/lib/linkIcons'
@@ -8,14 +8,14 @@ const MAX_LINKS = 60
 const SELECT = { id: true, titulo: true, url: true, icone: true, ativo: true, ordem: true } as const
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'links')
   if (!auth.ok) return auth.response
   const links = await prisma.linkPagina.findMany({ select: SELECT, orderBy: [{ ordem: 'asc' }, { createdAt: 'asc' }] })
   return NextResponse.json(links)
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'links')
   if (!auth.ok) return auth.response
   const parsed = await parseJson(req)
   if (!parsed.ok) return parsed.response
