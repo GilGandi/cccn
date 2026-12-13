@@ -18,7 +18,7 @@ export default function CompletarConta() {
     try {
       const r = await fetch('/api/conta/completar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, senhaAtual: atual, novaSenha: nova }) })
       const d = await r.json().catch(() => ({}))
-      if (r.ok) { await signOut({ callbackUrl: '/admin/login' }); return }
+      if (r.ok) { await signOut({ redirect: false }); window.location.href = '/admin/login'; return }
       setErro(d.error || 'Não foi possível salvar.')
     } catch { setErro('Erro de conexão. Tente novamente.') }
     setLoading(false)
@@ -40,7 +40,7 @@ export default function CompletarConta() {
           {erro && <p className="font-body text-[0.8rem] text-red-400 text-center bg-red-500/[0.06] px-3 py-2 rounded-md">{erro}</p>}
           <button type="submit" disabled={loading} className="mt-2 py-3 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-colors disabled:opacity-60">{loading ? 'Salvando...' : 'Salvar e continuar'}</button>
         </form>
-        <button onClick={() => signOut({ callbackUrl: '/admin/login' })} className="block mx-auto mt-6 font-body text-[0.75rem] text-[#888480] hover:text-[#c8b99a] transition-colors">Sair</button>
+        <button onClick={async () => { await signOut({ redirect: false }); window.location.href = '/admin/login' }} className="block mx-auto mt-6 font-body text-[0.75rem] text-[#888480] hover:text-[#c8b99a] transition-colors">Sair</button>
       </div>
     </div>
   )
