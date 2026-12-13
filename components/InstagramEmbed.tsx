@@ -1,38 +1,27 @@
-'use client'
-import { useState } from 'react'
-
+// Mostra o vídeo do Instagram direto, recortando cabeçalho/rodapé do embed oficial.
+// O iframe é ampliado e deslocado dentro de uma moldura 9:16 com overflow oculto.
 export default function InstagramEmbed({ embedUrl, href, title }: { embedUrl: string; href: string; title: string }) {
-  const [ativo, setAtivo] = useState(false)
-
   return (
-    <div className="relative flex w-full justify-center bg-gradient-to-b from-[#161412] to-[#0d0c0b] px-4 py-6 sm:px-6">
-      {ativo ? (
-        <div className="w-full max-w-[380px] overflow-hidden rounded-2xl border border-white/10 bg-white shadow-[0_10px_40px_rgba(0,0,0,0.5)]" style={{ aspectRatio: '380 / 780' }}>
-          <iframe
-            src={embedUrl}
-            title={`Publicação do Instagram: ${title}`}
-            className="h-full w-full border-0"
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        </div>
-      ) : (
-        <div className="flex w-full max-w-[380px] flex-col items-center justify-center gap-5 rounded-2xl border border-[#c8b99a]/20 bg-[#0a0a0a]/60 px-6 text-center" style={{ aspectRatio: '380 / 480' }}>
-          <span className="font-body text-[0.62rem] uppercase tracking-[0.3em] text-[#c8b99a]">Instagram</span>
-          <p className="font-display text-[1.15rem] leading-snug text-[#f0ede8] line-clamp-3">{title}</p>
-          <button
-            type="button"
-            onClick={() => setAtivo(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-[#c8b99a] px-6 py-3 font-body text-[0.68rem] uppercase tracking-widest text-[#c8b99a] transition-colors hover:bg-[#c8b99a] hover:text-[#0a0a0a]"
-          >
-            <span aria-hidden="true">▶</span> Reproduzir aqui
-          </button>
-          <a href={href} target="_blank" rel="noopener noreferrer" className="font-body text-[0.65rem] uppercase tracking-widest text-[#888480] transition-colors hover:text-[#f0ede8]">
-            Abrir no Instagram ↗
-          </a>
-        </div>
-      )}
+    <div className="relative flex w-full flex-col items-center gap-3 bg-gradient-to-b from-[#1a1713] to-[#0d0c0b] px-6 pb-4 pt-6">
+      <div
+        className="relative w-full max-w-[300px] overflow-hidden rounded-2xl bg-black shadow-[0_12px_40px_rgba(0,0,0,0.6)] ring-1 ring-[#c8b99a]/25"
+        style={{ aspectRatio: '9 / 16', containerType: 'inline-size' }}
+      >
+        <iframe
+          src={embedUrl}
+          title={`Publicação do Instagram: ${title}`}
+          className="absolute border-0 bg-black"
+          style={{ width: '144cqw', height: '170cqw', left: '-22cqw', top: '-21.5cqw' }}
+          loading="lazy"
+          scrolling="no"
+          allow="encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      </div>
+      <a href={href} target="_blank" rel="noopener noreferrer" className="font-body text-[0.62rem] uppercase tracking-widest text-[#888480] transition-colors hover:text-[#c8b99a]">
+        Abrir no Instagram ↗
+      </a>
     </div>
   )
 }
