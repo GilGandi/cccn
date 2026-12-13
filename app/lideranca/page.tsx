@@ -1,4 +1,6 @@
 export const revalidate = 0
+import type { Metadata } from 'next'
+import { OG_BASE } from '@/lib/site'
 
 import Image from 'next/image'
 import Navbar from '@/components/Navbar'
@@ -8,6 +10,13 @@ import ScrollReveal from '@/components/ScrollReveal'
 import { prisma } from '@/lib/prisma'
 import { safeImageSrc } from '@/lib/safeUrl'
 import RichText from '@/components/RichText'
+
+export const metadata: Metadata = {
+  title: 'Liderança',
+  description: 'Conheça os pastores e líderes da Comunidade Cristã de Campos Novos (CCCN).',
+  alternates: { canonical: '/lideranca' },
+  openGraph: { ...OG_BASE, title: 'Liderança — CCCN', description: 'Conheça os pastores e líderes da Comunidade Cristã de Campos Novos (CCCN).', url: '/lideranca' },
+}
 
 export default async function Lideranca() {
   const lideres = await prisma.lider.findMany({

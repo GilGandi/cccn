@@ -1,4 +1,6 @@
 export const revalidate = 0
+import type { Metadata } from 'next'
+import { OG_BASE } from '@/lib/site'
 
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -8,6 +10,13 @@ import BotaoNotificacao from '@/components/BotaoNotificacao'
 import { prisma } from '@/lib/prisma'
 import { toSafeHtml } from '@/lib/richtext'
 import { hojeBrasilia } from '@/lib/domain/hoje'
+
+export const metadata: Metadata = {
+  title: 'Agenda',
+  description: 'Agenda de cultos, eventos e programações da Comunidade Cristã de Campos Novos (CCCN) em Campos Novos – SC.',
+  alternates: { canonical: '/agenda' },
+  openGraph: { ...OG_BASE, title: 'Agenda — CCCN', description: 'Agenda de cultos, eventos e programações da Comunidade Cristã de Campos Novos (CCCN) em Campos Novos – SC.', url: '/agenda' },
+}
 
 export default async function Agenda() {
   const hoje = hojeBrasilia()

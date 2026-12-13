@@ -1,4 +1,6 @@
 export const revalidate = 0
+import type { Metadata } from 'next'
+import { OG_BASE } from '@/lib/site'
 
 import Image from 'next/image'
 import { safeImageSrc } from '@/lib/safeUrl'
@@ -7,6 +9,13 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import WoodCross from '@/components/WoodCross'
 import { prisma } from '@/lib/prisma'
+
+export const metadata: Metadata = {
+  title: 'Inscrições',
+  description: 'Inscrições abertas para eventos da Comunidade Cristã de Campos Novos (CCCN).',
+  alternates: { canonical: '/inscricoes' },
+  openGraph: { ...OG_BASE, title: 'Inscrições — CCCN', description: 'Inscrições abertas para eventos da Comunidade Cristã de Campos Novos (CCCN).', url: '/inscricoes' },
+}
 
 export default async function Inscricoes() {
   let eventos: any[] = []

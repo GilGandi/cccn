@@ -1,4 +1,6 @@
 export const revalidate = 0
+import type { Metadata } from 'next'
+import { OG_BASE } from '@/lib/site'
 
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -16,6 +18,13 @@ function embedUrl(url: string, tipo: string): string | null {
     if (vid) return `https://www.youtube.com/embed/${vid[1]}`
   }
   return null
+}
+
+export const metadata: Metadata = {
+  title: 'Louvor',
+  description: 'Louvores e repertório do ministério de louvor da Comunidade Cristã de Campos Novos (CCCN).',
+  alternates: { canonical: '/louvor' },
+  openGraph: { ...OG_BASE, title: 'Louvor — CCCN', description: 'Louvores e repertório do ministério de louvor da Comunidade Cristã de Campos Novos (CCCN).', url: '/louvor' },
 }
 
 export default async function Louvor() {

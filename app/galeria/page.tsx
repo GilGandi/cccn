@@ -1,4 +1,6 @@
 export const dynamic = 'force-dynamic'
+import type { Metadata } from 'next'
+import { OG_BASE } from '@/lib/site'
 
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -6,6 +8,13 @@ import WoodCross from '@/components/WoodCross'
 import GaleriaAlbums from './GaleriaAlbums'
 import { getConfiguredGallery } from '@/lib/galleryAlbums'
 import type { DriveAlbum } from '@/lib/googleDriveGallery'
+
+export const metadata: Metadata = {
+  title: 'Galeria',
+  description: 'Fotos dos cultos e eventos da Comunidade Cristã de Campos Novos (CCCN).',
+  alternates: { canonical: '/galeria' },
+  openGraph: { ...OG_BASE, title: 'Galeria — CCCN', description: 'Fotos dos cultos e eventos da Comunidade Cristã de Campos Novos (CCCN).', url: '/galeria' },
+}
 
 export default async function Galeria() {
   let publicAlbums: DriveAlbum[] = []

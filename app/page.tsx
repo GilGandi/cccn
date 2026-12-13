@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
@@ -19,6 +20,10 @@ const MESES_ABREVIADOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago'
 const DIAS_ABREVIADOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 function dataAbreviada(data: Date) {
   return `${DIAS_ABREVIADOS[data.getUTCDay()]}, ${data.getUTCDate()} ${MESES_ABREVIADOS[data.getUTCMonth()]} ${data.getUTCFullYear()}`
+}
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
 }
 
 export default async function Home() {
