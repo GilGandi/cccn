@@ -1,4 +1,5 @@
 'use client'
+import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
 import { useEffect, useState } from 'react'
 import FontSelector from './FontSelector'
 
@@ -18,7 +19,7 @@ function Campo({ id, label, placeholder, textarea, hint, value, onChange }: {
     <div>
       <label className={lbl}>{label}</label>
       {textarea ? (
-        <textarea className={inp + ' resize-none'} rows={3}
+        <ExpandableTextarea label={label} className={inp + ' resize-none'} rows={3}
           placeholder={placeholder} value={value}
           onChange={e => onChange(e.target.value)} />
       ) : (

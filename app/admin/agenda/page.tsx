@@ -1,4 +1,5 @@
 'use client'
+import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
 
 import { useEffect, useState } from 'react'
 import Modal from '@/components/admin/Modal'
@@ -236,7 +237,7 @@ export default function AdminAgenda() {
             </div>
             <div>
               <label className={lbl}>Descrição</label>
-              <textarea className={inp + ' resize-none'} rows={2} placeholder="Detalhes opcionais..."
+              <ExpandableTextarea label="Descrição" className={inp + ' resize-none'} rows={2} placeholder="Detalhes opcionais..."
                 value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} />
             </div>
             <div>
