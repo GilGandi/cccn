@@ -5,8 +5,10 @@ const MAX_BODY_SIZE = 100 * 1024 // 100KB — mais que suficiente para qualquer 
 /** Parse seguro de JSON com limite de tamanho */
 export async function parseJson(req: NextRequest): Promise<{ ok: true; data: any } | { ok: false; response: NextResponse }> {
   // Valida Content-Type
-  const ct = req.headers.get('content-type') || ''
-  if (!ct.includes('application/json')) {
+  // Compara o tipo exato (antes do ';'): "text/plain; x=application/json" não pode passar, porque um site
+  // de terceiros consegue enviar text/plain sem preflight de CORS (vetor de CSRF).
+  const ct = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+  if (ct !== 'application/json') {
     return { ok: false, response: NextResponse.json({ error: 'Content-Type deve ser application/json' }, { status: 400 }) }
   }
 

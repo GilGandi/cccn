@@ -29,13 +29,20 @@ export async function POST(req: NextRequest) {
 
   // Resposta idêntica exista a conta ou não, para não revelar quem tem cadastro
   if (user?.email) {
+    // O endereço do link vem SEMPRE da configuração: usar o Host da requisição permitiria a um atacante
+    // fazer o e-mail apontar para um site dele e capturar o token. Em produção, sem NEXTAUTH_URL, não envia.
+    const configurada = process.env.NEXTAUTH_URL
+    if (!configurada && process.env.NODE_ENV === 'production') {
+      console.error('[senha/esqueci] NEXTAUTH_URL não configurada: e-mail de redefinição não enviado')
+      return NextResponse.json(RESPOSTA)
+    }
     const token = randomBytes(32).toString('base64url')
     const tokenHash = createHash('sha256').update(token).digest('hex')
     await prisma.passwordReset.deleteMany({ where: { userId: user.id, usedAt: null } })
     await prisma.passwordReset.create({
       data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + VALIDADE_MIN * 60 * 1000) },
     })
-    const base = (process.env.NEXTAUTH_URL || req.nextUrl.origin).replace(/\/$/, '')
+    const base = (configurada || req.nextUrl.origin).replace(/\/$/, '')
     const link = `${base}/admin/redefinir-senha?token=${token}`
     const nome = user.name.replace(/[<>&"]/g, '')
     await enviarEmail(

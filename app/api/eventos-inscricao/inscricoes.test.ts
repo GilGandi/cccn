@@ -138,8 +138,11 @@ describe('inscrições de um evento', () => {
     expect((await del()).status).toBe(401)
     loginAs('EDITOR', { inscricoes: true })
     expect((await del('x')).status).toBe(400)
-    prisma.inscricao.delete.mockRejectedValueOnce(new Error('x')).mockResolvedValueOnce({})
+    prisma.inscricao.deleteMany.mockRejectedValueOnce(new Error('x')).mockResolvedValueOnce({ count: 0 }).mockResolvedValueOnce({ count: 1 })
+    expect((await del()).status).toBe(404)
     expect((await del()).status).toBe(404)
     expect((await del()).status).toBe(200)
+    // Só apaga se a inscrição for do evento da URL
+    expect(prisma.inscricao.deleteMany).toHaveBeenLastCalledWith({ where: { id: ID, eventoId: ID } })
   })
 })

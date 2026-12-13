@@ -8,10 +8,12 @@ type Params = Promise<{ id: string; iid: string }>
 export async function DELETE(req: NextRequest, { params }: { params: Params }) {
   const auth = await requirePermissao(req, 'inscricoes')
   if (!auth.ok) return auth.response
-  const { iid } = await params
-  if (!isValidCuid(iid)) return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
+  const { id, iid } = await params
+  if (!isValidCuid(id) || !isValidCuid(iid)) return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
+  // A inscrição precisa pertencer ao evento da URL
   try {
-    await prisma.inscricao.delete({ where: { id: iid } })
+    const { count } = await prisma.inscricao.deleteMany({ where: { id: iid, eventoId: id } })
+    if (!count) return NextResponse.json({ error: 'Inscrição não encontrada.' }, { status: 404 })
     return NextResponse.json({ ok: true })
   } catch { return NextResponse.json({ error: 'Inscrição não encontrada.' }, { status: 404 }) }
 }

@@ -125,6 +125,23 @@ describe('PUT /api/usuarios/[id]', () => {
     expect(data.passwordChangedAt).toBeInstanceOf(Date)
   })
 
+  test('trocar o próprio e-mail também exige a senha atual (evita tomar a conta via "esqueci a senha")', async () => {
+    loginAs('EDITOR', {}, ID)
+    expect((await json(await put({ ...base, email: 'novo@x.com' }))).error).toContain('senha atual')
+    expect((await json(await put({ ...base, email: '' }))).error).toContain('senha atual')
+    bcrypt.compare.mockResolvedValueOnce(false)
+    expect((await json(await put({ ...base, email: 'novo@x.com', senhaAtual: 'errada' }))).error).toContain('incorreta')
+    bcrypt.compare.mockResolvedValueOnce(true)
+    expect((await put({ ...base, email: 'novo@x.com', senhaAtual: 'certa' })).status).toBe(200)
+    // Reenviar o mesmo e-mail (com outra caixa) não pede senha
+    expect((await put({ ...base, email: 'J@X.com' })).status).toBe(200)
+  })
+
+  test('admin troca o e-mail de outro usuário sem a senha atual', async () => {
+    loginAs('ADMIN')
+    expect((await put({ ...base, email: 'novo@x.com' })).status).toBe(200)
+  })
+
   test('troca de senha própria tem limite de tentativas', async () => {
     loginAs('EDITOR', {}, 'c' + 'q1w2e3r4t5y6u7i8o9p0a1s2')
     prisma.user.findUnique.mockResolvedValue({ ...alvo, id: 'c' + 'q1w2e3r4t5y6u7i8o9p0a1s2' })
