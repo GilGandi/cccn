@@ -1,22 +1,41 @@
 import type { Metadata } from 'next'
-import { Playfair_Display, DM_Sans, Inter, Arimo } from 'next/font/google'
+import localFont from 'next/font/local'
 import { getFontKey } from '@/lib/site-settings'
 import './globals.css'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
-const arimo = Arimo({ subsets: ['latin'], variable: '--font-arimo', display: 'swap' })
+// Fontes hospedadas no próprio projeto (app/fonts): o build não depende de buscar fontes no Google.
+const inter = localFont({
+  src: './fonts/inter-latin-wght-normal.woff2',
+  weight: '100 900',
+  variable: '--font-inter',
+  display: 'swap',
+})
+const arimo = localFont({
+  src: './fonts/arimo-latin-wght-normal.woff2',
+  weight: '400 700',
+  variable: '--font-arimo',
+  display: 'swap',
+})
 
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  style: ['normal', 'italic'],
+const playfair = localFont({
+  src: [
+    { path: './fonts/playfair-display-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/playfair-display-latin-400-italic.woff2', weight: '400', style: 'italic' },
+    { path: './fonts/playfair-display-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/playfair-display-latin-500-italic.woff2', weight: '500', style: 'italic' },
+    { path: './fonts/playfair-display-latin-700-normal.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/playfair-display-latin-700-italic.woff2', weight: '700', style: 'italic' },
+  ],
   variable: '--font-playfair',
   display: 'swap',
 })
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500'],
+const dmSans = localFont({
+  src: [
+    { path: './fonts/dm-sans-latin-300-normal.woff2', weight: '300', style: 'normal' },
+    { path: './fonts/dm-sans-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/dm-sans-latin-500-normal.woff2', weight: '500', style: 'normal' },
+  ],
   variable: '--font-dm',
   display: 'swap',
 })
