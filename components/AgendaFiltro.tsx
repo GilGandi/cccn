@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { corLegivel, textoSobre } from '@/lib/domain/cor'
 
 type Categoria = { id: string; nome: string; cor: string; fotoUrl: string | null }
 type Evento = { id: string; titulo: string; descricao: string | null; data: string; horario: string; dataFim?: string | null; horarioFim?: string | null; categoria: Categoria | null; destaque: boolean; recorrencia?: string }
@@ -34,7 +35,7 @@ export default function AgendaFiltro({ eventos, categorias }: { eventos: Evento[
           {categoriasVisiveis.map(c => (
             <button key={c.id} onClick={() => setFiltro(c.id)}
               className="px-4 py-1.5 font-body text-[0.65rem] tracking-widest uppercase rounded transition-colors border"
-              style={{ background: filtro === c.id ? c.cor : 'transparent', color: filtro === c.id ? '#0a0a0a' : c.cor, borderColor: c.cor + '55' }}>
+              style={{ background: filtro === c.id ? c.cor : 'transparent', color: filtro === c.id ? textoSobre(c.cor) : corLegivel(c.cor), borderColor: c.cor + '66' }}>
               {c.nome}
             </button>
           ))}
@@ -75,7 +76,7 @@ export default function AgendaFiltro({ eventos, categorias }: { eventos: Evento[
                   <div className="flex items-start justify-between mb-4 gap-2">
                     {ev.categoria ? (
                       <span className="inline-block font-body text-[0.62rem] tracking-[0.2em] uppercase px-2.5 py-1 rounded"
-                        style={{ background: cor + '22', color: cor, border: `1px solid ${cor}55` }}>
+                        style={{ background: cor + '22', color: corLegivel(cor), border: `1px solid ${cor}77` }}>
                         {ev.categoria.nome}
                       </span>
                     ) : <span />}

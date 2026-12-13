@@ -6,6 +6,7 @@ import Modal from '@/components/admin/Modal'
 import ErrorBox from '@/components/admin/ErrorBox'
 import CopiarMesModal from '@/components/admin/CopiarMesModal'
 import { inp, lbl } from '@/components/admin/ui'
+import { corLegivel } from '@/lib/domain/cor'
 
 type Categoria = { id: string; nome: string; cor: string }
 type Evento = {
@@ -19,7 +20,7 @@ const emptyForm = { titulo: '', descricao: '', data: '', horario: '', dataFim: '
 function Badge({ label, cor }: { label: string; cor: string }) {
   return (
     <span className="inline-block font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded-full"
-      style={{ background: cor + '22', color: cor, border: `1px solid ${cor}44` }}>
+      style={{ background: cor + '22', color: corLegivel(cor), border: `1px solid ${cor}66` }}>
       {label}
     </span>
   )
