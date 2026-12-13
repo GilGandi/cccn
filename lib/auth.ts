@@ -73,6 +73,7 @@ export const authOptions: NextAuthOptions = {
           perfilId:   user.perfilId,
           perfilNome: user.perfil?.nome,
           permissoes: user.perfil?.permissoes ? JSON.parse(user.perfil.permissoes) : {},
+          contaIncompleta: !user.email,
         }
       },
     }),
@@ -88,6 +89,7 @@ export const authOptions: NextAuthOptions = {
         token.perfilId   = (user as any).perfilId
         token.perfilNome = (user as any).perfilNome
         token.permissoes = (user as any).permissoes
+        token.contaIncompleta = (user as any).contaIncompleta
       }
       return token
     },

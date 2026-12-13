@@ -4,6 +4,7 @@ import { parseJson } from '@/lib/parseJson'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import { isValidCuid } from '@/lib/validators'
+import { validarSenha, normalizarEmail } from '@/lib/domain/senha'
 
 type Params = Promise<{ id: string }>
 
@@ -14,7 +15,7 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
   const { id } = await params
   if (!isValidCuid(id)) return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
 
-  const target = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, perfilId: true, username: true } })
+  const target = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, perfilId: true, username: true, email: true } })
   if (!target) return NextResponse.json({ error: 'Usuário não encontrado.' }, { status: 404 })
 
   // EDITOR só pode editar a si próprio
@@ -27,15 +28,22 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
 
   const parsed = await parseJson(req)
   if (!parsed.ok) return parsed.response
-  const { name, username, password, role, perfilId } = parsed.data
+  const { name, username, password, role, perfilId, email } = parsed.data
 
   if (typeof name !== 'string' || !name.trim()) return NextResponse.json({ error: 'Nome é obrigatório.' }, { status: 400 })
   if (typeof username !== 'string' || !username.trim() || !/^[a-z0-9._-]{3,50}$/i.test(username))
     return NextResponse.json({ error: 'Username inválido.' }, { status: 400 })
-  if (password && (typeof password !== 'string' || password.length < 8 || password.length > 200))
-    return NextResponse.json({ error: 'Senha deve ter entre 8 e 200 caracteres.' }, { status: 400 })
-
   const usernameLower = username.toLowerCase().trim()
+  const em = email === undefined ? { ok: true as const, email: undefined } : normalizarEmail(email)
+  if (!em.ok) return NextResponse.json({ error: em.error }, { status: 400 })
+  if (password) {
+    const erroSenha = validarSenha(password, { username: usernameLower, email: em.email === undefined ? target.email : em.email })
+    if (erroSenha) return NextResponse.json({ error: erroSenha }, { status: 400 })
+  }
+  if (em.email) {
+    const emUso = await prisma.user.findFirst({ where: { email: em.email, NOT: { id } }, select: { id: true } })
+    if (emUso) return NextResponse.json({ error: 'E-mail já está em uso.' }, { status: 400 })
+  }
 
   // Verificar conflito de username
   const conflict = await prisma.user.findFirst({ where: { username: usernameLower, NOT: { id } } })
@@ -46,7 +54,8 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
     return NextResponse.json({ error: 'Somente o Super Admin pode alterar perfis de acesso.' }, { status: 403 })
 
   const data: any = { name: name.trim().slice(0, 100), username: usernameLower }
-  if (password?.trim()) data.password = await bcrypt.hash(password, 12)
+  if (em.email !== undefined) data.email = em.email
+  if (password?.trim()) { data.password = await bcrypt.hash(password, 12); data.passwordChangedAt = new Date() }
 
   if (enviouPerfil) {
     const proximoRole = role === undefined ? target.role : role

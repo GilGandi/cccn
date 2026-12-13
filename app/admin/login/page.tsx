@@ -64,6 +64,7 @@ export default function Login() {
             {loading || success ? (<><span className="inline-block w-3.5 h-3.5 border-2 border-[#0a0a0a]/30 border-t-[#0a0a0a] rounded-full animate-spin" />Entrando...</>) : blocked ? 'Aguarde antes de tentar novamente' : 'Entrar'}
           </button>
         </form>
+        <a href="/admin/esqueci-senha" className="block text-center mt-6 font-body text-[0.75rem] text-[#888480] hover:text-[#c8b99a] transition-colors">Esqueci minha senha</a>
       </div>
     </div>
   )

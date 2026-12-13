@@ -12,13 +12,13 @@ export const userRepository = {
   async findById(id: string) {
     return prisma.user.findUnique({
       where: { id },
-      select: { id: true, name: true, username: true, role: true, perfilId: true, perfil: { select: { nome: true } }, createdAt: true },
+      select: { id: true, name: true, username: true, email: true, role: true, perfilId: true, perfil: { select: { nome: true } }, createdAt: true },
     })
   },
 
   async findAll() {
     return prisma.user.findMany({
-      select: { id: true, name: true, username: true, role: true, perfilId: true, perfil: { select: { nome: true } }, createdAt: true },
+      select: { id: true, name: true, username: true, email: true, role: true, perfilId: true, perfil: { select: { nome: true } }, createdAt: true },
       orderBy: { createdAt: 'asc' },
       take: 500,
     })
@@ -31,16 +31,17 @@ export const userRepository = {
     })
   },
 
-  async create(data: { name: string; username: string; passwordHash: string; role: string; perfilId?: string | null }) {
+  async create(data: { name: string; username: string; passwordHash: string; role: string; perfilId?: string | null; email?: string | null }) {
     return prisma.user.create({
       data: {
         name: data.name,
         username: data.username.toLowerCase(),
         password: data.passwordHash,
+        email: data.email ?? null,
         role: data.role as any,
         perfilId: data.perfilId ?? null,
       },
-      select: { id: true, name: true, username: true, role: true, perfilId: true, createdAt: true },
+      select: { id: true, name: true, username: true, email: true, role: true, perfilId: true, createdAt: true },
     })
   },
 

@@ -45,7 +45,7 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
   const [users, setUsers]     = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [modal, setModal]     = useState<'novo'|'editar'|null>(null)
-  const [form, setForm]       = useState<any>({ name:'', username:'', password:'', perfilId:'perfil_editor' })
+  const [form, setForm]       = useState<any>({ name:'', username:'', password:'', email:'', perfilId:'perfil_editor' })
   const [editId, setEditId]   = useState<string|null>(null)
   const [saving, setSaving]   = useState(false)
   const [msg, setMsg]         = useState<any>('')
@@ -58,10 +58,10 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
   }
   useEffect(() => { load() }, [])
 
-  const openNovo = () => { setForm({ name:'', username:'', password:'', role:'EDITOR', perfilId:'' }); setEditId(null); setMsg(''); setModal('novo') }
+  const openNovo = () => { setForm({ name:'', username:'', password:'', email:'', role:'EDITOR', perfilId:'' }); setEditId(null); setMsg(''); setModal('novo') }
   const openEditar = (u: User) => {
     const perfilSistema = u.role === 'SUPERADMIN' ? 'perfil_superadmin' : u.role === 'ADMIN' ? 'perfil_admin' : 'perfil_editor'
-    setForm({ name:u.name, username:u.username, password:'', role:u.role, perfilId:u.perfilId || perfilSistema })
+    setForm({ name:u.name, username:u.username, email:(u as any).email||'', password:'', role:u.role, perfilId:u.perfilId || perfilSistema })
     setEditId(u.id); setMsg(''); setModal('editar')
   }
 
@@ -87,10 +87,11 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
       ? {
           name: form.name,
           username: form.username,
+          email: form.email,
           ...(form.password ? { password: form.password } : {}),
           ...(podeAlterarPerfil ? { role: roleFromPerfil, perfilId: form.perfilId || null } : {}),
         }
-      : { name:form.name, username:form.username, password:form.password, role:roleFromPerfil, perfilId:form.perfilId||null }
+      : { name:form.name, username:form.username, email:form.email, password:form.password, role:roleFromPerfil, perfilId:form.perfilId||null }
     const r = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) })
     if (r.ok) { setModal(null); setMsg(''); load() }
     else { try { setMsg(await r.json()) } catch { setMsg('Erro ao salvar.') } }
@@ -166,8 +167,12 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
               </div>
             </div>
             <div>
+              <label className={lbl}>E-mail (para o usuário redefinir a própria senha)</label>
+              <input type="email" className={inp} placeholder="joao@exemplo.com" value={form.email} onChange={e => setForm({...form,email:e.target.value})} />
+            </div>
+            <div>
               <label className={lbl}>{modal==='editar'?'Nova senha (em branco = manter)':'Senha *'}</label>
-              <input type="password" className={inp} placeholder="Mínimo 8 caracteres" value={form.password} onChange={e => setForm({...form,password:e.target.value})} />
+              <input type="password" className={inp} placeholder="Mínimo 10 caracteres, com letras e números" value={form.password} onChange={e => setForm({...form,password:e.target.value})} />
             </div>
 
             {modal==='editar' && isSuperAdmin && (
