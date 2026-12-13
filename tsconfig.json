@@ -14,7 +14,7 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "incremental": true,
     "plugins": [
       {
@@ -40,7 +40,8 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "lib/generated/**/*.ts",
-    "prisma/generated/**/*.ts"
+    "prisma/generated/**/*.ts",
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
