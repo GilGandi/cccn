@@ -37,8 +37,16 @@ jobs:
       - name: Checar tipos (tsc)
         run: npm run lint
 
-      - name: Testes automatizados
-        run: npm test
+      - name: Testes automatizados com cobertura
+        # Falha se a cobertura cair abaixo dos mínimos definidos em vitest.config.mts
+        run: npm run test:coverage
+
+      - name: Resumo da cobertura
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node -e "const t=require('./coverage/coverage-summary.json').total;const l=['## Cobertura de testes','| Métrica | Cobertura |','|---|---|'];for(const k of ['statements','branches','functions','lines'])l.push('| '+k+' | '+t[k].pct+'% |');console.log(l.join('\n'))" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Build do Next.js
         run: npx next build
