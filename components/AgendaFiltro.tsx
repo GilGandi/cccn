@@ -13,6 +13,10 @@ function dataAbreviada(data: Date) {
 export default function AgendaFiltro({ eventos, categorias }: { eventos: Evento[]; categorias: Categoria[] }) {
   const [filtro, setFiltro] = useState<string>('todos')
 
+  // Só mostra categorias que têm algum evento na lista exibida
+  const comEvento = new Set(eventos.map(ev => ev.categoria?.id).filter(Boolean))
+  const categoriasVisiveis = categorias.filter(c => comEvento.has(c.id))
+
   const filtrados = filtro === 'todos' ? eventos : eventos.filter(ev => ev.categoria?.id === filtro)
 
   const gcalUrl = `https://calendar.google.com/calendar/r?cid=webcal://${typeof window !== 'undefined' ? window.location.host : ''}/api/agenda.ics`
@@ -27,7 +31,7 @@ export default function AgendaFiltro({ eventos, categorias }: { eventos: Evento[
             className={`px-4 py-1.5 font-body text-[0.65rem] tracking-widest uppercase rounded transition-colors border ${filtro === 'todos' ? 'bg-[#f0ede8] text-[#0a0a0a] border-[#f0ede8]' : 'text-[#888480] border-[rgba(240,237,232,0.15)] hover:text-[#f0ede8]'}`}>
             Todos
           </button>
-          {categorias.map(c => (
+          {categoriasVisiveis.map(c => (
             <button key={c.id} onClick={() => setFiltro(c.id)}
               className="px-4 py-1.5 font-body text-[0.65rem] tracking-widest uppercase rounded transition-colors border"
               style={{ background: filtro === c.id ? c.cor : 'transparent', color: filtro === c.id ? '#0a0a0a' : c.cor, borderColor: c.cor + '55' }}>
