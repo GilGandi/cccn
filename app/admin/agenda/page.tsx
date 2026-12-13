@@ -4,6 +4,7 @@ import RichTextEditor from '@/components/admin/RichTextEditor'
 import { useEffect, useState } from 'react'
 import Modal from '@/components/admin/Modal'
 import ErrorBox from '@/components/admin/ErrorBox'
+import CopiarMesModal from '@/components/admin/CopiarMesModal'
 
 type Categoria = { id: string; nome: string; cor: string }
 type Evento = {
@@ -37,7 +38,7 @@ export default function AdminAgenda() {
   const [eventos, setEventos]       = useState<Evento[]>([])
   const [cats, setCats]             = useState<Categoria[]>([])
   const [loading, setLoading]       = useState(true)
-  const [modal, setModal]           = useState<'novo' | 'editar' | 'cat' | 'manutencao' | null>(null)
+  const [modal, setModal]           = useState<'novo' | 'editar' | 'cat' | 'manutencao' | 'copiar' | null>(null)
   const [form, setForm]             = useState<any>(emptyForm)
   const [editId, setEditId]         = useState<string | null>(null)
   const [catForm, setCatForm]       = useState({ nome: '', cor: '#c8b99a' })
@@ -137,6 +138,10 @@ export default function AdminAgenda() {
               Limpar ({qtdAntigos})
             </button>
           )}
+          <button onClick={() => setModal('copiar')}
+            className="px-4 py-2 border border-white/[0.08] text-[#888] font-body text-[0.72rem] tracking-widest uppercase rounded-md hover:text-[#f0ede8] hover:border-white/20 transition-all">
+            Copiar mês
+          </button>
           <button onClick={() => { setMsg(''); setCatEditId(null); setCatForm({ nome: '', cor: '#c8b99a' }); setModal('cat') }}
             className="px-4 py-2 border border-white/[0.08] text-[#888] font-body text-[0.72rem] tracking-widest uppercase rounded-md hover:text-[#f0ede8] hover:border-white/20 transition-all">
             Categorias
@@ -272,6 +277,10 @@ export default function AdminAgenda() {
             </div>
           </div>
         </Modal>
+      )}
+
+      {modal === 'copiar' && (
+        <CopiarMesModal eventos={eventos} onClose={() => setModal(null)} onDone={() => { setModal(null); load() }} />
       )}
 
       {/* Modal Categorias */}
