@@ -119,7 +119,7 @@ export default function GaleriaAlbums({ albuns }: { albuns: GalleryAlbum[] }) {
               <div className="p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-display text-[1.4rem] leading-snug text-[#f0ede8]">{album.nome}</h2>
-                  {album.categoria && <span className="rounded-full border border-[#c8b99a]/30 px-2.5 py-1 font-body text-[0.65rem] uppercase tracking-wider text-[#c8b99a]">{album.categoria}</span>}
+                  {album.categoria && <span className="rounded-full border border-[#c8b99a]/30 px-2.5 py-1 font-body text-[0.75rem] uppercase tracking-wider text-[#c8b99a]">{album.categoria}</span>}
                 </div>
                 {album.descricao && <p className="mt-2 font-body text-[0.9rem] leading-relaxed text-[#aaa69f]">{album.descricao}</p>}
                 <p className="mt-3 font-body text-xs text-[#888]">{album.fotos.length} {album.fotos.length === 1 ? 'item' : 'itens'}</p>

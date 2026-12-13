@@ -24,7 +24,7 @@ export default async function Lideranca() {
         className="relative overflow-hidden pt-40 pb-16 px-6 sm:px-10 lg:px-16 max-w-[1200px] mx-auto">
         <WoodCross opacity={0.03} />
         <div className="relative z-10">
-          <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">
+          <span className="font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">
             Quem somos
           </span>
           <h1 className="font-display font-normal leading-[1.1] text-[#f0ede8]"
@@ -69,7 +69,7 @@ export default async function Lideranca() {
 
                     {/* Texto */}
                     <div className={`flex flex-col justify-center px-8 sm:px-12 py-12 ${inverso ? 'md:col-start-1 md:row-start-1' : ''}`}>
-                      <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-3 block">
+                      <span className="font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-3 block">
                         {l.cargo}
                       </span>
                       <h2 className="font-display font-normal leading-[1.1] text-[#f0ede8] mb-6"

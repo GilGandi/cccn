@@ -25,7 +25,7 @@ export default async function Historia() {
       <div className="relative overflow-hidden pt-40 pb-16 px-6 sm:px-10 lg:px-16 max-w-[1200px] mx-auto">
         <WoodCross opacity={0.035} />
         <div className="relative z-10">
-          <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Nossa História</span>
+          <span className="font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Nossa História</span>
           <h1 className="font-display font-normal leading-[1.1] text-[#f0ede8] mb-4" style={{ fontSize: 'clamp(2.5rem,5vw,4rem)' }}>
             {cfg.historia_titulo.split(' do ')[0]}<br /><em style={{ color: '#c8b99a' }}>do {cfg.historia_titulo.split(' do ').slice(1).join(' do ')}</em>
           </h1>
@@ -57,7 +57,7 @@ export default async function Historia() {
                     )}
                   </div>
                   {f && (f.legenda || f.ano) && (
-                    <figcaption className="font-body text-[0.72rem] text-[#888480] mt-2">
+                    <figcaption className="font-body text-[0.75rem] text-[#888480] mt-2">
                       {f.ano && <span className="text-[#c8b99a] mr-1.5">{f.ano}</span>}{f.legenda}
                     </figcaption>
                   )}
@@ -72,7 +72,7 @@ export default async function Historia() {
       {/* Liderança */}
       {lideres.length > 0 && (
         <div className="max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-16 py-16 sm:py-24 border-t border-white/[0.12]">
-          <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Liderança</span>
+          <span className="font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Liderança</span>
           <h2 className="font-display font-normal leading-[1.2] text-[#f0ede8] mb-12" style={{ fontSize: 'clamp(1.9rem,5vw,3.2rem)' }}>
             Quem conduz <em style={{ color: '#c8b99a' }}>nossa comunidade</em>
           </h2>
@@ -92,7 +92,7 @@ export default async function Historia() {
                 </div>
                 <div>
                   <div className="font-display text-[1.15rem] text-[#f0ede8]">{l.nome}</div>
-                  <div className="font-body text-[0.65rem] tracking-widest uppercase text-[#c8b99a] mt-0.5 mb-2">{l.cargo}</div>
+                  <div className="font-body text-[0.75rem] tracking-widest uppercase text-[#c8b99a] mt-0.5 mb-2">{l.cargo}</div>
                   {l.bio && <RichText html={l.bio} className="font-body font-light text-[0.85rem] text-[#888480] leading-relaxed" />}
                 </div>
               </div>

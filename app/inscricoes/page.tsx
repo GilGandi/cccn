@@ -27,7 +27,7 @@ export default async function Inscricoes() {
         className="relative overflow-hidden pt-40 pb-16 px-6 sm:px-10 lg:px-16 max-w-[1200px] mx-auto">
         <WoodCross opacity={0.03} />
         <div className="relative z-10">
-          <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Participe</span>
+          <span className="font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Participe</span>
           <h1 className="font-display font-normal leading-[1.1] text-[#f0ede8]" style={{ fontSize: 'clamp(2.5rem,5vw,4rem)' }}>
             Eventos e <em style={{ color: '#c8b99a' }}>inscrições</em>
           </h1>
@@ -70,13 +70,13 @@ export default async function Inscricoes() {
                   {/* Info */}
                   <div className={`p-5 ${bloqueado ? 'bg-[#0e0e0e]' : 'bg-[#111]'}`}>
                     <h2 className={`font-display text-[1.1rem] mb-1 ${bloqueado ? 'text-[#807c77]' : 'text-[#f0ede8]'}`}>{ev.titulo}</h2>
-                    <p className="font-body text-[0.72rem] text-[#807c77] mb-3">
+                    <p className="font-body text-[0.75rem] text-[#807c77] mb-3">
                       Encerra em {new Date(ev.dataEncerramento).toLocaleDateString('pt-BR')}
                       {ev.vagas && <span> · {ev.vagas - ev._count.inscricoes} vagas restantes</span>}
                     </p>
                     {!bloqueado && (
                       <Link href={`/inscricoes/${ev.slug}`}
-                        className="inline-block px-5 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.68rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
+                        className="inline-block px-5 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.75rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
                         Inscrever-se
                       </Link>
                     )}

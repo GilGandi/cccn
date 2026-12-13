@@ -29,7 +29,7 @@ export default function VersiculoAleatorio() {
         style={{ fontSize: 'clamp(1.4rem,4vw,2.4rem)' }}>
         "{v.texto}"
       </p>
-      <span className="font-body text-[0.65rem] tracking-[0.25em] uppercase text-[#c8b99a]">{v.referencia}</span>
+      <span className="font-body text-[0.75rem] tracking-[0.25em] uppercase text-[#c8b99a]">{v.referencia}</span>
     </div>
   )
 }

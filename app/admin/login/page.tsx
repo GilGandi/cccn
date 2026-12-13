@@ -47,18 +47,18 @@ export default function Login() {
         </div>
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <label className="font-body text-[0.62rem] tracking-[0.2em] uppercase text-[#888480]">Usuário</label>
-            <input type="text" value={username} onChange={e => setUsername(e.target.value)}
+            <label htmlFor="login-user" className="font-body text-[0.62rem] tracking-[0.2em] uppercase text-[#888480]">Usuário</label>
+            <input id="login-user" type="text" value={username} onChange={e => setUsername(e.target.value)}
               required disabled={blocked} placeholder="seu.usuario" autoComplete="username"
               className="bg-[#111] border border-[rgba(240,237,232,0.12)] text-[#f0ede8] font-body text-[0.9rem] px-4 py-3 outline-none focus:border-[#c8b99a] transition-colors rounded-md placeholder:text-[#807c77] disabled:opacity-40" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="font-body text-[0.62rem] tracking-[0.2em] uppercase text-[#888480]">Senha</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)}
+            <label htmlFor="login-pass" className="font-body text-[0.62rem] tracking-[0.2em] uppercase text-[#888480]">Senha</label>
+            <input id="login-pass" type="password" value={password} onChange={e => setPassword(e.target.value)}
               required disabled={blocked} placeholder="••••••••" autoComplete="current-password"
               className="bg-[#111] border border-[rgba(240,237,232,0.12)] text-[#f0ede8] font-body text-[0.9rem] px-4 py-3 outline-none focus:border-[#c8b99a] transition-colors rounded-md placeholder:text-[#807c77] disabled:opacity-40" />
           </div>
-          {error && <p className="font-body text-[0.8rem] text-red-400 text-center bg-red-500/[0.06] px-3 py-2 rounded-md">{error}</p>}
+          {error && <p role="alert" className="font-body text-[0.8rem] text-red-400 text-center bg-red-500/[0.06] px-3 py-2 rounded-md">{error}</p>}
           <button type="submit" disabled={loading || success || blocked}
             className="mt-2 py-3 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-colors disabled:opacity-60 flex items-center justify-center gap-2">
             {loading || success ? (<><span className="inline-block w-3.5 h-3.5 border-2 border-[#0a0a0a]/30 border-t-[#0a0a0a] rounded-full animate-spin" />Entrando...</>) : blocked ? 'Aguarde antes de tentar novamente' : 'Entrar'}

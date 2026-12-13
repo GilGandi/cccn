@@ -82,7 +82,7 @@ export default function BotaoNotificacao() {
 
   if (estado === 'inscrito') return (
     <button onClick={cancelar} title="Cancelar notificações da agenda"
-      className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#c8b99a]/40 bg-[#c8b99a]/10 text-[#c8b99a] font-body text-[0.68rem] tracking-widest uppercase transition-all hover:bg-[#c8b99a]/20">
+      className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#c8b99a]/40 bg-[#c8b99a]/10 text-[#c8b99a] font-body text-[0.75rem] tracking-widest uppercase transition-all hover:bg-[#c8b99a]/20">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/><line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" strokeWidth="2" fill="none"/></svg>
       Notificações ativas
     </button>
@@ -90,7 +90,7 @@ export default function BotaoNotificacao() {
 
   return (
     <button onClick={inscrever} title="Receber lembretes dos eventos"
-      className="flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.12] text-[#888480] font-body text-[0.68rem] tracking-widest uppercase transition-all hover:border-[#c8b99a]/40 hover:text-[#c8b99a]">
+      className="flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.12] text-[#888480] font-body text-[0.75rem] tracking-widest uppercase transition-all hover:border-[#c8b99a]/40 hover:text-[#c8b99a]">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       Receber lembretes
     </button>

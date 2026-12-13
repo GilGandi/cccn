@@ -31,7 +31,7 @@ export default function InstagramEmbed({ embedUrl, href, title }: { embedUrl: st
           }}
         />
       </div>
-      <a href={href} target="_blank" rel="noopener noreferrer" className="font-body text-[0.62rem] uppercase tracking-widest text-[#888480] transition-colors hover:text-[#c8b99a]">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="font-body text-[0.75rem] uppercase tracking-widest text-[#888480] transition-colors hover:text-[#c8b99a]">
         Abrir no Instagram ↗
       </a>
     </div>

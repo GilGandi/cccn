@@ -49,7 +49,7 @@ export default function ModalLGPD({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         <div className="px-6 pb-5 shrink-0">
-          <button onClick={onClose} className="w-full py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">Entendido</button>
+          <button onClick={onClose} className="w-full py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.75rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">Entendido</button>
         </div>
       </div>
     </div>

@@ -29,7 +29,7 @@ export default async function Agenda() {
       <div style={{ borderBottom: '1px solid rgba(240,237,232,0.12)' }} className="relative overflow-hidden pt-40 pb-16 px-6 sm:px-10 lg:px-16 max-w-[1200px] mx-auto">
         <WoodCross opacity={0.03} />
         <div className="relative z-10">
-          <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Calendário</span>
+          <span className="font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Calendário</span>
           <div className="flex items-center mb-4">
             <BotaoNotificacao />
           </div>

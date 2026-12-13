@@ -44,7 +44,7 @@ export async function criarUsuario(data: {
   if (exists) return { ok: false, error: 'Username já está em uso.', status: 400 }
 
   const passwordHash = await bcrypt.hash(data.password, 12)
-  const user = await userRepository.create({ name: data.name.trim().slice(0, 100), username: data.username.toLowerCase(), passwordHash, role, perfilId: data.perfilId ?? null, email: em.email })
+  const user = await userRepository.create({ name: data.name.trim().slice(0, 100), username: data.username.toLowerCase(), passwordHash, role, perfilId: data.perfilId ?? (role === 'EDITOR' ? 'perfil_editor' : null), email: em.email })
   return { ok: true, user }
 }
 

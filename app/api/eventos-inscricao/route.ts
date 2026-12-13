@@ -1,4 +1,3 @@
-export const revalidate = 60
 
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError } from '@/lib/apiError'
@@ -13,8 +12,11 @@ function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // Visitantes veem só eventos ativos; quem tem permissão de inscrições vê todos (painel admin)
+  const auth = await requirePermissao(req, 'inscricoes')
   const eventos = await prisma.eventoInscricao.findMany({
+    where: auth.ok ? {} : { ativo: true },
     orderBy: { dataEncerramento: 'asc' },
     include: { _count: { select: { inscricoes: true } } },
   })

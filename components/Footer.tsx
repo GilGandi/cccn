@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import Image from 'next/image'
 import FooterYear from './FooterYear'
 import { getConfigs } from '@/lib/config'
@@ -29,7 +30,7 @@ export default async function Footer() {
             <Image src="/logo.png" alt={`Logo ${cfg.nome_curto}`} width={36} height={36} className="rounded-full opacity-70" />
             <div className="font-display text-[0.9rem] text-[#f0ede8] leading-tight">
               {cfg.nome_igreja.split(' de ')[0]}
-              <span className="block font-body text-[0.62rem] tracking-[0.15em] uppercase text-[#888480] mt-0.5">
+              <span className="block font-body text-[0.75rem] tracking-[0.15em] uppercase text-[#888480] mt-0.5">
                 {cfg.nome_curto} {cfg.subtitulo.split(' ')[0]}
               </span>
             </div>
@@ -42,22 +43,22 @@ export default async function Footer() {
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <span className="font-body text-[0.65rem] tracking-[0.15em] uppercase text-[#888480]">
+          <span className="font-body text-[0.75rem] tracking-[0.15em] uppercase text-[#888480]">
             {cfg.culto_dia_exibicao || cfg.culto_dia} · {cfg.culto_horario}
           </span>
-          <span className="font-body text-[0.65rem] text-[#888480] leading-relaxed">
+          <span className="font-body text-[0.75rem] text-[#888480] leading-relaxed">
             {cfg.endereco}<br />{cfg.bairro} · {cfg.cidade_estado}
           </span>
         </div>
       </div>
       <div style={{ borderTop: '1px solid rgba(240,237,232,0.12)' }}>
       <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-10 lg:px-16 py-5 flex flex-col sm:flex-row justify-between items-start gap-3">
-        <p className="font-body text-[0.62rem] text-[#888480] leading-relaxed">
+        <p className="font-body text-[0.75rem] text-[#888480] leading-relaxed">
           CNPJ {cfg.cnpj} · {cfg.nome_igreja} — {cfg.subtitulo}<br className="hidden sm:block" />
           <span className="sm:hidden"> · </span>
           {cfg.endereco} · {cfg.bairro} · {cfg.cidade_estado} · CEP {cfg.cep} · Fundada em {cfg.ano_fundacao}
         </p>
-        <p className="font-body text-[0.62rem] text-[#888480] whitespace-nowrap shrink-0">© <FooterYear /> {cfg.nome_curto}</p>
+        <p className="font-body text-[0.75rem] text-[#888480] whitespace-nowrap shrink-0">© <FooterYear /> {cfg.nome_curto} · <Link href="/admin" className="hover:text-[#c8b99a] transition-colors">Área administrativa</Link></p>
       </div>
       </div>
     </footer>

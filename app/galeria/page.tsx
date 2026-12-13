@@ -23,7 +23,7 @@ export default async function Galeria() {
       <section className="relative mx-auto max-w-[1200px] overflow-hidden border-b border-white/[0.12] px-6 pb-16 pt-40 sm:px-10 lg:px-16">
         <WoodCross opacity={0.03} />
         <div className="relative z-10">
-          <span className="mb-4 block font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a]">Memórias</span>
+          <span className="mb-4 block font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a]">Memórias</span>
           <h1 className="font-display font-normal leading-[1.1] text-[#f0ede8]" style={{ fontSize: 'clamp(2.5rem,5vw,4rem)' }}>Nossa <em className="text-[#c8b99a]">galeria</em></h1>
           <p className="mt-3 font-body text-[0.9rem] text-[#888480]">{totalFotos} foto{totalFotos !== 1 ? 's' : ''} em {publicAlbums.length} álbum{publicAlbums.length !== 1 ? 's' : ''}</p>
         </div>
