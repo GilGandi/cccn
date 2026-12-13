@@ -30,6 +30,8 @@ export default function AdminGaleria() {
   const [salvandoId, setSalvandoId] = useState('')
   const [albumSeletorCapaId, setAlbumSeletorCapaId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [abertos, setAbertos] = useState<Set<string>>(() => new Set())
+  const [montados, setMontados] = useState<Set<string>>(() => new Set())
 
   const carregar = useCallback(async () => {
     setLoading(true)
@@ -69,6 +71,16 @@ export default function AdminGaleria() {
   const atualizarAlbum = (albumId: string, patch: Partial<Album>) => {
     setAlbuns(current => current.map(album => album.id === albumId ? { ...album, ...patch } : album))
     setAviso('')
+  }
+
+  const alternarAlbum = (albumId: string) => {
+    setAbertos(current => {
+      const next = new Set(current)
+      if (next.has(albumId)) next.delete(albumId)
+      else next.add(albumId)
+      return next
+    })
+    setMontados(current => current.has(albumId) ? current : new Set(current).add(albumId))
   }
 
   const escolherCapa = (album: Album, item: Midia | null) => {
@@ -119,19 +131,30 @@ export default function AdminGaleria() {
       ) : albuns.length === 0 && !erro ? (
         <p className="rounded-xl border border-dashed border-white/[0.14] px-5 py-16 text-center font-body text-[0.95rem] text-[#aaa]">A pasta pública não contém subpastas. Crie uma subpasta no Drive para cada álbum.</p>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-3">
           {albuns.map(album => {
+            const aberto = abertos.has(album.id)
+            const painelId = `album-painel-${album.id}`
             const imagens = album.fotos.filter(item => !isVideo(item))
             const videos = album.fotos.filter(isVideo)
             const capaSelecionada = imagens.find(item => album.capaUrl === (item.thumbnailUrl || item.url))
             const capaPreview = safeImageSrc(capaSelecionada?.thumbnailUrl || capaSelecionada?.url || imagens[0]?.thumbnailUrl || imagens[0]?.url || '')
             return (
-              <section key={album.id} aria-label={`Configurar álbum ${album.nome}`} className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#111]">
-                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-4 sm:px-6">
-                  <div>
-                    <h2 className="font-display text-xl text-[#f0ede8]">{album.nome}</h2>
-                    <p className="mt-1 font-body text-xs text-[#999]">{imagens.length} foto{imagens.length === 1 ? '' : 's'} · {videos.length} vídeo{videos.length === 1 ? '' : 's'}</p>
-                  </div>
+              <section key={album.id} className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#111]">
+                <h2>
+                  <button type="button" onClick={() => alternarAlbum(album.id)} aria-expanded={aberto} aria-controls={painelId} className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#c8b99a] sm:px-6">
+                    <span className="min-w-0 truncate font-display text-lg text-[#f0ede8]">{album.nome || 'Álbum sem título'}</span>
+                    <span className="flex shrink-0 items-center gap-3">
+                      <span className="hidden font-body text-xs text-[#807c77] sm:inline">{album.fotos.length} {album.fotos.length === 1 ? 'item' : 'itens'}</span>
+                      <svg aria-hidden="true" viewBox="0 0 20 20" className={`h-4 w-4 text-[#c8b99a] transition-transform duration-300 ${aberto ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7.5l5 5 5-5" /></svg>
+                    </span>
+                  </button>
+                </h2>
+                <div id={painelId} role="region" aria-label={`Configurar álbum ${album.nome}`} inert={!aberto} className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${aberto ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                 <div className="min-h-0 overflow-hidden">
+                  {montados.has(album.id) && (<>
+                <header className="flex flex-wrap items-center justify-between gap-3 border-y border-white/[0.08] px-4 py-4 sm:px-6">
+                  <p className="font-body text-xs text-[#999]">{imagens.length} foto{imagens.length === 1 ? '' : 's'} · {videos.length} vídeo{videos.length === 1 ? '' : 's'}</p>
                   <button type="button" onClick={() => void salvarAlbum(album)} disabled={salvandoId === album.id} className="rounded-md bg-[#c8b99a] px-4 py-2.5 font-body text-[0.7rem] font-medium uppercase tracking-widest text-[#0a0a0a] transition hover:bg-[#d4c8b0] disabled:cursor-wait disabled:opacity-50 disabled:cursor-not-allowed">
                     {salvandoId === album.id ? 'Salvando…' : 'Salvar álbum'}
                   </button>
@@ -187,6 +210,9 @@ export default function AdminGaleria() {
                       <div className="flex min-h-36 items-center justify-center rounded-lg border border-dashed border-white/10 px-4 text-center text-sm text-[#888]">Adicione fotos ou vídeos a esta subpasta no Google Drive. Uma foto pode ser escolhida como capa.</div>
                     )}
                   </div>
+                </div>
+                  </>)}
+                 </div>
                 </div>
               </section>
             )
