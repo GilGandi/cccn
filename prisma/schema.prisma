@@ -215,3 +215,20 @@ model HistoriaFoto {
   ordem     Int      @default(0)
   createdAt DateTime @default(now())
 }
+
+model LinkPagina {
+  id        String   @id @default(cuid())
+  titulo    String
+  url       String
+  icone     String?  // null = automático (detectado pelo domínio); "prefixo:nome" (Iconify) ou URL https de imagem
+  ativo     Boolean  @default(true)
+  ordem     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model LinksPerfil {
+  id      String  @id @default("singleton")
+  nome    String?
+  frase   String?
+  fotoUrl String?
+}
