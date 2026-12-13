@@ -17,17 +17,17 @@ export function canManageRole(managerRole: string, targetRole: string): boolean 
   return roleLevel(managerRole) > roleLevel(targetRole)
 }
 
-export async function requireAuth(req: NextRequest): Promise<AuthResult> {
+export async function requireAuth(req: NextRequest, opts?: { permitirContaIncompleta?: boolean }): Promise<AuthResult> {
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
   if (!token?.id) return { ok: false, response: NextResponse.json({ error: 'Não autorizado' }, { status: 401 }) }
 
   // Papel e permissões vêm SEMPRE do banco: o token (válido por até 8 h) pode estar desatualizado
   // (usuário excluído, rebaixado ou com perfil alterado depois do login).
-  let user: { id: string; role: string; passwordChangedAt: Date | null; perfil: { permissoes: string } | null } | null = null
+  let user: { id: string; role: string; passwordChangedAt: Date | null; email: string | null; perfil: { permissoes: string } | null } | null = null
   try {
     user = await prisma.user.findUnique({
       where: { id: token.id as string },
-      select: { id: true, role: true, passwordChangedAt: true, perfil: { select: { permissoes: true } } },
+      select: { id: true, role: true, passwordChangedAt: true, email: true, perfil: { select: { permissoes: true } } },
     })
   } catch {
     return { ok: false, response: NextResponse.json({ error: 'Erro ao validar sessão.' }, { status: 503 }) }
@@ -36,6 +36,10 @@ export async function requireAuth(req: NextRequest): Promise<AuthResult> {
   // Senha trocada/redefinida depois que este login foi emitido: a sessão antiga deixa de valer
   if (user.passwordChangedAt && typeof token.iat === 'number' && token.iat < Math.floor(user.passwordChangedAt.getTime() / 1000))
     return { ok: false, response: NextResponse.json({ error: 'Sessão expirada. Entre novamente.' }, { status: 401 }) }
+
+  // Conta sem e-mail: precisa definir e-mail e senha segura antes de usar qualquer coisa
+  if (!user.email && !opts?.permitirContaIncompleta)
+    return { ok: false, response: NextResponse.json({ error: 'Complete sua conta (e-mail e nova senha) para continuar.', code: 'CONTA_INCOMPLETA' }, { status: 403 }) }
 
   let permissoes: Record<string, boolean> = {}
   let temPerfil = false

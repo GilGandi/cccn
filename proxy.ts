@@ -23,6 +23,10 @@ export async function proxy(req: NextRequest) {
 
   const role = (token.role as string) || ''
 
+  // Sem e-mail cadastrado: só a tela de completar a conta
+  if (token.contaIncompleta && pathname !== '/admin/completar-conta')
+    return NextResponse.redirect(new URL('/admin/completar-conta', req.url))
+
   // Verificar acesso a rotas restritas
   if (ADMIN_ONLY.some(r => pathname === r || pathname.startsWith(r + '/')) && role === 'EDITOR') {
     return NextResponse.redirect(new URL('/admin/agenda', req.url))
