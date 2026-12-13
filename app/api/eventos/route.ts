@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma'
 import { isValidCuid } from '@/lib/validators'
 import { gerarOcorrencias } from '@/lib/domain/rules'
 import { cleanRich } from '@/lib/richtext'
+import { hojeBrasilia } from '@/lib/domain/hoje'
 import { validarFim, somarDias } from '@/lib/domain/agendaFim'
 
 export async function GET(req: NextRequest) {
@@ -14,8 +15,7 @@ export async function GET(req: NextRequest) {
   const todos = searchParams.get('todos') === 'true'
 
   const where = todos ? {} : (() => {
-    const hoje = new Date()
-    hoje.setHours(0, 0, 0, 0)
+    const hoje = hojeBrasilia()
     const seisM = new Date()
     seisM.setMonth(seisM.getMonth() + 6)
     return { data: { gte: hoje, lte: seisM } }

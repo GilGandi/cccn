@@ -9,7 +9,7 @@
     "lint": "tsc --noEmit",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "test": "node --test lib/domain/agendaCopy.test.mjs lib/domain/agendaFim.test.mjs lib/domain/senha.test.mjs lib/domain/cor.test.mjs"
+    "test": "node --test lib/domain/agendaCopy.test.mjs lib/domain/agendaFim.test.mjs lib/domain/senha.test.mjs lib/domain/cor.test.mjs lib/domain/hoje.test.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",

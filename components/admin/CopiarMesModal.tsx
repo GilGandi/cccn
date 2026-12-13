@@ -6,6 +6,7 @@ import {
   aplicarPadrao, descreverPadrao, detectarSeries, ehDuplicado, fmt, padraoDeData,
   type Modo, type Padrao, type Serie,
 } from '@/lib/domain/agendaCopy'
+import { hojeBrasilia } from '@/lib/domain/hoje'
 
 type Evento = { id: string; titulo: string; horario: string; categoriaId?: string | null; categoria?: { nome: string; cor: string }; data: string }
 type Linha = { serie: Serie; incluir: boolean; padrao: Padrao; datas: string[] }
@@ -23,9 +24,9 @@ const chipData = (iso: string) => {
 }
 
 export default function CopiarMesModal({ eventos, onClose, onDone }: { eventos: Evento[]; onClose: () => void; onDone: () => void }) {
-  const hoje = new Date()
-  const [origem, setOrigem] = useState({ ano: hoje.getFullYear(), mes: hoje.getMonth() + 1 })
-  const prox = new Date(Date.UTC(hoje.getFullYear(), hoje.getMonth() + 1, 1))
+  const hoje = hojeBrasilia()
+  const [origem, setOrigem] = useState({ ano: hoje.getUTCFullYear(), mes: hoje.getUTCMonth() + 1 })
+  const prox = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 1, 1))
   const [destino, setDestino] = useState({ ano: prox.getUTCFullYear(), mes: prox.getUTCMonth() + 1 })
   const [etapa, setEtapa] = useState<'config' | 'revisao'>('config')
   const [linhas, setLinhas] = useState<Linha[]>([])
