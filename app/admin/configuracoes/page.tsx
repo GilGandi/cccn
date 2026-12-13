@@ -109,7 +109,7 @@ export default function AdminConfiguracoes() {
     const r = await fetch('/api/config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(Object.entries(cfg).filter(([k]) => !k.startsWith('historia_')))),
+      body: JSON.stringify(Object.fromEntries(Object.entries(cfg).filter(([k]) => !k.startsWith('historia_') && !k.startsWith('home_')))),
     })
     setMsg(r.ok ? '✓ Salvo com sucesso!' : '✗ Erro ao salvar.')
     setSaving(false)
@@ -285,38 +285,6 @@ export default function AdminConfiguracoes() {
           <Campo id="doacoes_texto" label="Texto explicativo" rich
             placeholder="Sua contribuição sustenta o ministério..."
             value={get('doacoes_texto')} onChange={v => set('doacoes_texto', v)} />
-        </Secao>
-
-        {/* Nossa História */}
-        <Secao titulo="Home: resumo e pilares" icon="📖">
-          <p className="font-body text-[0.7rem] text-[#666]">O título e o texto da página de história, e as fotos, ficam em <a href="/admin/historia" className="text-[#c8b99a] underline">Admin → História</a>.</p>
-
-          <div className="border-t border-white/[0.06] pt-4">
-            <Campo id="home_historia" label="Resumo na home"
-              hint="Texto curto exibido na página inicial."
-              textarea value={get('home_historia')} onChange={v => set('home_historia', v)} />
-          </div>
-          <div className="border-t border-white/[0.06] pt-4">
-            <p className={lbl + ' mb-3'}>3 pilares (cards da seção Nossa História)</p>
-            <div className="flex flex-col gap-3">
-              {[1,2,3].map(n => (
-                <div key={n} className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-lg bg-white/[0.02] border border-white/[0.05]">
-                  <div>
-                    <label className={lbl}>Título {n}</label>
-                    <input className={inp} placeholder={['Fé','Família','Missão'][n-1]}
-                      value={get(`home_card${n}_titulo`)}
-                      onChange={e => set(`home_card${n}_titulo`, e.target.value)} />
-                  </div>
-                  <div className="col-span-2">
-                    <label className={lbl}>Descrição {n}</label>
-                    <input className={inp} placeholder="Descrição breve..."
-                      value={get(`home_card${n}_desc`)}
-                      onChange={e => set(`home_card${n}_desc`, e.target.value)} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
         </Secao>
 
       </div>
