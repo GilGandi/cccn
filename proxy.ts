@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
 // Rotas que exigem ADMIN ou SUPERADMIN (EDITOR não acessa)
-const ADMIN_ONLY = ['/admin/usuarios', '/admin/configuracoes', '/admin/perfis']
+const ADMIN_ONLY = ['/admin/usuarios', '/admin/configuracoes', '/admin/home', '/admin/perfis']
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
