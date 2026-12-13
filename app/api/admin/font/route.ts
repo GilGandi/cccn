@@ -3,6 +3,7 @@ import { revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/apiAuth";
 import { prisma } from "@/lib/prisma";
 import { isFontKey } from "@/lib/font-options";
+import { parseJson } from "@/lib/parseJson";
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
@@ -17,7 +18,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
-  const body = await req.json().catch(() => null);
+  const parsed = await parseJson(req);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
   if (!isFontKey(body?.fontKey)) {
     return NextResponse.json({ error: "Fonte inválida" }, { status: 400 });
   }

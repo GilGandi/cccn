@@ -58,6 +58,26 @@ describe('POST /api/senha/esqueci', () => {
     expect(prisma.user.findFirst).not.toHaveBeenCalled()
   })
 
+  test('link usa NEXTAUTH_URL, nunca o Host da requisição', async () => {
+    prisma.user.findFirst.mockResolvedValue({ id: 'u1', name: 'Ana', email: 'ana@x.com' })
+    vi.stubEnv('NEXTAUTH_URL', 'https://site.oficial/')
+    await go({ identificador: 'ana@x.com' }, { ...ipN(), host: 'atacante.com' } as any)
+    expect((mail.enviarEmail.mock.calls[0] as unknown as string[])[2]).toContain('https://site.oficial/admin/redefinir-senha?token=')
+    vi.unstubAllEnvs()
+  })
+
+  test('em produção sem NEXTAUTH_URL não envia o e-mail (resposta neutra)', async () => {
+    prisma.user.findFirst.mockResolvedValue({ id: 'u1', name: 'Ana', email: 'ana@x.com' })
+    vi.stubEnv('NEXTAUTH_URL', '')
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const res = await go({ identificador: 'ana@x.com' })
+    vi.unstubAllEnvs()
+    expect(res.status).toBe(200)
+    expect(mail.enviarEmail).not.toHaveBeenCalled()
+    expect(prisma.passwordReset.create).not.toHaveBeenCalled()
+  })
+
   test('JSON inválido', async () => {
     expect((await ESQUECI(req('/s', { method: 'POST', raw: 'x', headers: { ...ipN(), 'content-type': 'application/json' } }))).status).toBe(400)
   })

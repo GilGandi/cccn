@@ -37,10 +37,12 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
   const usernameLower = username.toLowerCase().trim()
   const em = email === undefined ? { ok: true as const, email: undefined } : normalizarEmail(email)
   if (!em.ok) return NextResponse.json({ error: em.error }, { status: 400 })
-  // Trocar a PRÓPRIA senha exige a senha atual (uma sessão esquecida aberta não basta para tomar a conta)
-  if (password && id === auth.userId) {
+  // Trocar a PRÓPRIA senha ou o PRÓPRIO e-mail exige a senha atual: uma sessão esquecida aberta (ou roubada)
+  // não basta para tomar a conta. Sem isso, bastaria trocar o e-mail e pedir "esqueci a senha".
+  const trocaEmail = em.email !== undefined && em.email !== target.email
+  if ((password || trocaEmail) && id === auth.userId) {
     if (typeof senhaAtual !== 'string' || !senhaAtual || senhaAtual.length > 200)
-      return NextResponse.json({ error: 'Informe sua senha atual para definir uma nova.' }, { status: 400 })
+      return NextResponse.json({ error: password ? 'Informe sua senha atual para definir uma nova.' : 'Informe sua senha atual para trocar o e-mail.' }, { status: 400 })
     if (!rateLimit(`troca-senha:${auth.userId}`, 5, 15 * 60 * 1000))
       return NextResponse.json({ error: 'Muitas tentativas. Tente novamente em 15 minutos.' }, { status: 429 })
     if (!(await bcrypt.compare(senhaAtual, target.password)))

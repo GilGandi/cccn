@@ -52,9 +52,11 @@ describe('parseJson', () => {
 
   test('aceita objeto JSON', async () => {
     expect(await parseJson(post('{"a":1}'))).toEqual({ ok: true, data: { a: 1 } })
+    expect(await parseJson(post('{"a":1}', { 'content-type': 'Application/JSON; charset=utf-8' }))).toEqual({ ok: true, data: { a: 1 } })
   })
   test.each([
     ['content-type errado', () => post('{}', { 'content-type': 'text/plain' }), 400],
+    ['text/plain disfarçado (CSRF)', () => post('{}', { 'content-type': 'text/plain; x=application/json' }), 400],
     ['JSON inválido', () => post('{'), 400],
     ['array', () => post('[1]'), 400],
     ['null', () => post('null'), 400],

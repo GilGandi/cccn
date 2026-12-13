@@ -24,6 +24,10 @@ export async function POST(req: NextRequest) {
   const auth = await requirePermissao(req, 'galeria')
   if (!auth.ok) return auth.response
 
+  // Recusa antes de ler o corpo: req.formData() carrega tudo na memória
+  const cl = Number(req.headers.get('content-length') || 0)
+  if (cl > MAX_BYTES + 64 * 1024) return NextResponse.json({ error: 'Imagem acima de 3 MB.' }, { status: 413 })
+
   let form: FormData
   try { form = await req.formData() } catch { return NextResponse.json({ error: 'Envio inválido.' }, { status: 400 }) }
   const file = form.get('file')

@@ -125,6 +125,8 @@ describe('/api/historia-fotos', () => {
     expect((await HF_UPLOAD(upload('texto'))).status).toBe(400)
     expect((await json(await HF_UPLOAD(upload(new Blob([Buffer.from('GIF89a....')])))) ).error).toContain('JPG')
     expect((await HF_UPLOAD(upload(new Blob([Buffer.alloc(3 * 1024 * 1024 + 1)])))).status).toBe(413)
+    // Content-Length enorme é recusado antes de ler o corpo
+    expect((await HF_UPLOAD(new (require('next/server').NextRequest)('http://localhost/x', { method: 'POST', body: 'x', headers: { 'content-type': 'multipart/form-data; boundary=x', 'content-length': String(50 * 1024 * 1024) } }))).status).toBe(413)
     expect((await HF_UPLOAD(new (require('next/server').NextRequest)('http://localhost/x', { method: 'POST', body: 'x', headers: { 'content-type': 'multipart/form-data; boundary=x' } }))).status).toBe(400)
   })
   test('POST respeita o limite de 40 fotos', async () => {
@@ -221,6 +223,8 @@ describe('/api/push/send', () => {
     [{ titulo: 'a'.repeat(101), corpo: 'b' }, 'longo'],
     [{ titulo: 'a', corpo: 'b'.repeat(501) }, 'longo'],
     [{ titulo: 'a', corpo: 'b', url: 'https://evil.com' }, 'relativo'],
+    [{ titulo: 'a', corpo: 'b', url: '//evil.com' }, 'relativo'],
+    [{ titulo: 'a', corpo: 'b', url: '/\\evil.com' }, 'relativo'],
   ])('valida %#', async (body, msg) => {
     loginAs('ADMIN')
     const res = await go(body)

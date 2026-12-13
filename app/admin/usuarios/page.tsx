@@ -61,7 +61,7 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
   const openNovo = () => { setForm({ name:'', username:'', password:'', email:'', role:'EDITOR', perfilId:'' }); setEditId(null); setMsg(''); setModal('novo') }
   const openEditar = (u: User) => {
     const perfilSistema = u.role === 'SUPERADMIN' ? 'perfil_superadmin' : u.role === 'ADMIN' ? 'perfil_admin' : 'perfil_editor'
-    setForm({ name:u.name, username:u.username, email:(u as any).email||'', password:'', role:u.role, perfilId:u.perfilId || perfilSistema })
+    setForm({ name:u.name, username:u.username, email:(u as any).email||'', emailOriginal:(u as any).email||'', password:'', role:u.role, perfilId:u.perfilId || perfilSistema })
     setEditId(u.id); setMsg(''); setModal('editar')
   }
 
@@ -83,12 +83,14 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
     const roleFromPerfil = form.perfilId === 'perfil_superadmin' ? 'SUPERADMIN'
       : form.perfilId === 'perfil_admin' ? 'ADMIN' : 'EDITOR'
     const podeAlterarPerfil = isSuperAdmin && editId !== currentUserId
+    const trocouEmail = (form.email || '').trim().toLowerCase() !== (form.emailOriginal || '').trim().toLowerCase()
     const body = editId
       ? {
           name: form.name,
           username: form.username,
           email: form.email,
-          ...(form.password ? { password: form.password, ...(editId === currentUserId ? { senhaAtual: form.senhaAtual || '' } : {}) } : {}),
+          ...(form.password ? { password: form.password } : {}),
+          ...(editId === currentUserId && (form.password || trocouEmail) ? { senhaAtual: form.senhaAtual || '' } : {}),
           ...(podeAlterarPerfil ? { role: roleFromPerfil, perfilId: form.perfilId || null } : {}),
         }
       : { name:form.name, username:form.username, email:form.email, password:form.password, role:roleFromPerfil, perfilId:form.perfilId||null }
@@ -174,7 +176,7 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
               <label className={lbl}>{modal==='editar'?'Nova senha (em branco = manter)':'Senha *'}</label>
               <input type="password" className={inp} placeholder="Mínimo 10 caracteres, com letras e números" value={form.password} onChange={e => setForm({...form,password:e.target.value})} />
             </div>
-            {modal==='editar' && editId===currentUserId && form.password && (
+            {modal==='editar' && editId===currentUserId && (form.password || (form.email||'').trim().toLowerCase() !== (form.emailOriginal||'').trim().toLowerCase()) && (
               <div>
                 <label className={lbl}>Senha atual *</label>
                 <input type="password" className={inp} autoComplete="current-password" value={form.senhaAtual||''} onChange={e => setForm({...form,senhaAtual:e.target.value})} />
