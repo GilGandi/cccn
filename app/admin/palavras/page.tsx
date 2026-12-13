@@ -136,7 +136,7 @@ export default function AdminPalavras() {
             <div>
               <label className={lbl}>Descrição</label>
               <RichTextEditor label="Descrição" rows={3} placeholder="Resumo ou tema da mensagem"
-                value={form.descricao} onChange={html => setForm(f => ({ ...f, descricao: html }))} />
+                value={form.descricao} onChange={html => setForm((f: any) => ({ ...f, descricao: html }))} />
             </div>
             <label className="flex items-center gap-2.5 cursor-pointer select-none">
               <div className={`w-9 h-5 rounded-full transition-colors relative ${form.publicado ? 'bg-[#c8b99a]' : 'bg-white/10'}`}
