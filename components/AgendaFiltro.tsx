@@ -2,7 +2,7 @@
 import { useState } from 'react'
 
 type Categoria = { id: string; nome: string; cor: string; fotoUrl: string | null }
-type Evento = { id: string; titulo: string; descricao: string | null; data: string; horario: string; categoria: Categoria | null; destaque: boolean; recorrencia?: string }
+type Evento = { id: string; titulo: string; descricao: string | null; data: string; horario: string; dataFim?: string | null; horarioFim?: string | null; categoria: Categoria | null; destaque: boolean; recorrencia?: string }
 
 const MESES_ABREVIADOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 const DIAS_ABREVIADOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
@@ -81,10 +81,10 @@ export default function AgendaFiltro({ eventos, categorias }: { eventos: Evento[
                           ↻
                         </span>
                       )}
-                      <span className="font-body text-[0.62rem] text-[#888480]">{ev.horario}</span>
+                      <span className="font-body text-[0.62rem] text-[#888480]">{ev.horarioFim ? `${ev.horario} – ${ev.horarioFim}` : ev.horario}</span>
                     </div>
                   </div>
-                  <div className="font-body text-[0.72rem] tracking-wide text-[#c8b99a] mb-3">{dataAbreviada(data)}</div>
+                  <div className="font-body text-[0.72rem] tracking-wide text-[#c8b99a] mb-3">{dataAbreviada(data)}{ev.dataFim && ev.dataFim.slice(0, 10) !== ev.data.slice(0, 10) ? ` → ${dataAbreviada(new Date(ev.dataFim))}` : ''}</div>
                   <div className="font-display text-[1.2rem] text-[#f0ede8] mb-1">{ev.titulo}</div>
                   {ev.descricao && <div className="rich-content font-body font-light text-[0.8rem] text-[#888480] leading-relaxed" dangerouslySetInnerHTML={{ __html: ev.descricao }} />}
                 </div>

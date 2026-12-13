@@ -11,10 +11,11 @@ type Categoria = { id: string; nome: string; cor: string }
 type Evento = {
   id: string; titulo: string; descricao?: string
   data: string; horario: string
+  dataFim?: string | null; horarioFim?: string | null
   categoriaId?: string; categoria?: Categoria
 }
 
-const emptyForm = { titulo: '', descricao: '', data: '', horario: '', categoriaId: '', recorrencia: 'NENHUMA', recorrenciaFim: '' }
+const emptyForm = { titulo: '', descricao: '', data: '', horario: '', dataFim: '', horarioFim: '', categoriaId: '', recorrencia: 'NENHUMA', recorrenciaFim: '' }
 function Badge({ label, cor }: { label: string; cor: string }) {
   return (
     <span className="inline-block font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded-full"
@@ -64,7 +65,7 @@ export default function AdminAgenda() {
 
   const openNovo = () => { setForm(emptyForm); setEditId(null); setMsg(''); setModal('novo') }
   const openEditar = (e: Evento) => {
-    setForm({ titulo: e.titulo, descricao: e.descricao || '', data: e.data.slice(0, 10), horario: e.horario, categoriaId: e.categoriaId || '', recorrencia: (e as any).recorrencia || 'NENHUMA', recorrenciaFim: '' })
+    setForm({ titulo: e.titulo, descricao: e.descricao || '', data: e.data.slice(0, 10), horario: e.horario, dataFim: e.dataFim ? e.dataFim.slice(0, 10) : '', horarioFim: e.horarioFim || '', categoriaId: e.categoriaId || '', recorrencia: (e as any).recorrencia || 'NENHUMA', recorrenciaFim: '' })
     setEditId(e.id); setMsg(''); setModal('editar')
   }
 
@@ -191,7 +192,7 @@ export default function AdminAgenda() {
                     <span className="font-body text-[0.9rem] text-[#f0ede8] truncate">{ev.titulo}</span>
                     {ev.categoria && <Badge label={ev.categoria.nome} cor={ev.categoria.cor} />}
                   </div>
-                  <div className="font-body text-[0.75rem] text-[#807c77] mt-0.5">{ev.horario}{ev.descricao ? ` · ${ev.descricao}` : ''}</div>
+                  <div className="font-body text-[0.75rem] text-[#807c77] mt-0.5">{ev.horario}{ev.horarioFim ? ` – ${ev.horarioFim}` : ''}{ev.dataFim && ev.dataFim.slice(0, 10) !== ev.data.slice(0, 10) ? ` (até ${ev.dataFim.slice(8, 10)}/${ev.dataFim.slice(5, 7)})` : ''}{ev.descricao ? ` · ${ev.descricao}` : ''}</div>
                 </div>
                 <div className="flex gap-1.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button onClick={() => openEditar(ev)}
@@ -228,6 +229,16 @@ export default function AdminAgenda() {
                 <label className={lbl}>Horário *</label>
                 <input type="time" className={inp} value={form.horario}
                   onChange={e => setForm({ ...form, horario: e.target.value })} />
+              </div>
+              <div>
+                <label className={lbl}>Data final <span className="opacity-60">(opcional)</span></label>
+                <input type="date" className={inp} value={form.dataFim} min={form.data || undefined}
+                  onChange={e => setForm({ ...form, dataFim: e.target.value })} />
+              </div>
+              <div>
+                <label className={lbl}>Horário final <span className="opacity-60">(opcional)</span></label>
+                <input type="time" className={inp} value={form.horarioFim}
+                  onChange={e => setForm({ ...form, horarioFim: e.target.value })} />
               </div>
             </div>
             <div>

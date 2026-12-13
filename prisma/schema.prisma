@@ -47,6 +47,8 @@ model Evento {
   descricao   String?
   data        DateTime
   horario     String
+  dataFim     DateTime?
+  horarioFim  String?
   categoriaId String?
   categoria   Categoria?  @relation(fields: [categoriaId], references: [id])
   destaque    Boolean     @default(false)
