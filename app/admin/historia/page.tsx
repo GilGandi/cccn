@@ -1,5 +1,6 @@
 'use client'
-import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
+import RichTextEditor from '@/components/admin/RichTextEditor'
+import { toEditorHtml } from '@/lib/richtext-shared'
 import { useEffect, useRef, useState } from 'react'
 
 type Foto = { id: string; legenda: string | null; ano: string | null; ordem: number }
@@ -31,11 +32,9 @@ export default function AdminHistoria() {
     Promise.all([fetch('/api/config').then(r => r.json()), loadFotos()]).then(([d]) => { setCfg(d); setLoaded(true) })
   }, [])
 
-  const texto = [cfg.historia_p1, cfg.historia_p2, cfg.historia_p3].filter(Boolean).join('\n\n')
-  const setTexto = (v: string) => {
-    const partes = v.split(/\n\s*\n/)
-    setCfg(p => ({ ...p, historia_p1: partes[0]?.trim() || '', historia_p2: partes[1]?.trim() || '', historia_p3: partes.slice(2).join('\n\n').trim() }))
-  }
+  // O texto fica todo em historia_p1 (HTML); p2 e p3 só existem em textos antigos e são unidos ao abrir.
+  const texto = [cfg.historia_p1, cfg.historia_p2, cfg.historia_p3].filter(Boolean).map(toEditorHtml).join('')
+  const setTexto = (v: string) => setCfg(p => ({ ...p, historia_p1: v, historia_p2: '', historia_p3: '' }))
 
   const salvar = async () => {
     setSaving(true); setMsg('')
@@ -92,9 +91,9 @@ export default function AdminHistoria() {
         </div>
         <div>
           <label className={lbl}>Texto da história</label>
-          <ExpandableTextarea label="Texto da história" className={inp + ' resize-y'} rows={12} value={texto} onChange={e => setTexto(e.target.value)}
-            placeholder={'Parágrafo 1...\n\nParágrafo 2...'} />
-          <p className="font-body text-[0.6rem] text-[#555] mt-1">Separe os parágrafos com uma linha em branco. Os 3 primeiros blocos têm até 2000 caracteres cada.</p>
+          <RichTextEditor label="Texto da história" rows={12} value={texto} onChange={setTexto}
+            placeholder="Conte a história da igreja…" />
+          <p className="font-body text-[0.6rem] text-[#555] mt-1">Use a barra de ferramentas para formatar (negrito, cores, fontes, listas, emojis…). Toque no ícone de expandir para escrever em tela cheia.</p>
         </div>
         <div className="flex items-center gap-4">
           <button onClick={salvar} disabled={saving} className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] disabled:opacity-50">

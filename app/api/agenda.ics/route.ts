@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { rateLimit } from '@/lib/rateLimit'
 import { getClientIP } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
+import { richToText } from '@/lib/richtext'
 
 function toIcal(date: Date, horario: string): string {
   const [h, m] = horario.split(':').map(Number)
@@ -51,7 +52,7 @@ export async function GET(req: NextRequest) {
         `DTSTART:${dtstart}`,
         `DTEND:${dtend}`,
         `SUMMARY:${escapeIcal(ev.titulo)}`,
-        ev.descricao ? `DESCRIPTION:${escapeIcal(ev.descricao)}` : '',
+        ev.descricao ? `DESCRIPTION:${escapeIcal(richToText(ev.descricao))}` : '',
         ev.categoria?.nome ? `CATEGORIES:${escapeIcal(ev.categoria.nome)}` : '',
         `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`,
         'END:VEVENT',

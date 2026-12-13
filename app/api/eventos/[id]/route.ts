@@ -3,6 +3,7 @@ import { parseJson } from '@/lib/parseJson'
 import { requireAuth } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidCuid } from '@/lib/validators'
+import { cleanRich } from '@/lib/richtext'
 
 type Params = Promise<{ id: string }>
 
@@ -34,7 +35,7 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
       where: { id },
       data: {
         titulo:      titulo.trim().slice(0, 200),
-        descricao:   descricao?.trim().slice(0, 1000) || null,
+        descricao:   cleanRich(descricao),
         data:        dataObj,
         horario:     horario.trim().slice(0, 20),
         categoriaId: categoriaId || null,

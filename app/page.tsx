@@ -9,6 +9,7 @@ import CopyPix from '@/components/CopyPix'
 import VersiculoAleatorio from '@/components/VersiculoAleatorio'
 import { getConfigs } from '@/lib/config'
 import { safeExternalHref } from '@/lib/safeUrl'
+import RichText from '@/components/RichText'
 
 export const revalidate = 0
 
@@ -155,7 +156,7 @@ export default async function Home() {
                     <div className="absolute top-6 right-6 font-body text-[0.62rem] text-[#888480]">{item.horario}</div>
                     <div className="font-body text-[0.72rem] tracking-wide text-[#c8b99a] mb-3">{dataAbreviada(data)}</div>
                     <div className="font-display text-[1.2rem] text-[#f0ede8] mb-1">{item.titulo}</div>
-                    <p className="font-body font-light text-[0.8rem] text-[#888480] leading-relaxed">{item.descricao}</p>
+                    <RichText html={item.descricao} className="font-body font-light text-[0.8rem] text-[#888480] leading-relaxed" />
                   </div>
                 )
               })}
@@ -219,7 +220,7 @@ export default async function Home() {
               <h2 className="font-display font-normal leading-[1.2] text-[#f0ede8] mb-5" style={{ fontSize: 'clamp(1.9rem,5vw,3.2rem)' }}>
                 Apoie a obra de <em style={{ color: '#c8b99a' }}>Deus</em>
               </h2>
-              <p className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480]">{cfg.doacoes_texto}</p>
+              <RichText html={cfg.doacoes_texto} className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480]" />
             </div>
             <div className="flex flex-col gap-5 p-7 sm:p-10" style={{ border: '1px solid rgba(240,237,232,0.12)' }}>
               <div>

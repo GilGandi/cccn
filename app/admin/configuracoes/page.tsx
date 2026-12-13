@@ -1,5 +1,6 @@
 'use client'
 import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
+import RichTextEditor from '@/components/admin/RichTextEditor'
 import { useEffect, useState } from 'react'
 import FontSelector from './FontSelector'
 
@@ -10,15 +11,17 @@ const head = "font-display text-[1rem] text-[#f0ede8] mb-5 pb-2.5 border-b borde
 const DIAS_SEMANA = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']
 const HORAS = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2,'0')}h`)
 
-function Campo({ id, label, placeholder, textarea, hint, value, onChange }: {
+function Campo({ id, label, placeholder, textarea, rich, hint, value, onChange }: {
   id: string; label: string; placeholder?: string
-  textarea?: boolean; hint?: string
+  textarea?: boolean; rich?: boolean; hint?: string
   value: string; onChange: (v: string) => void
 }) {
   return (
     <div>
       <label className={lbl}>{label}</label>
-      {textarea ? (
+      {rich ? (
+        <RichTextEditor label={label} rows={3} placeholder={placeholder} value={value} onChange={onChange} />
+      ) : textarea ? (
         <ExpandableTextarea label={label} className={inp + ' resize-none'} rows={3}
           placeholder={placeholder} value={value}
           onChange={e => onChange(e.target.value)} />
@@ -279,7 +282,7 @@ export default function AdminConfiguracoes() {
             placeholder="18.702.714/0001-07"
             hint="Se a chave Pix for o CNPJ, preencha os dois iguais."
             value={get('cnpj')} onChange={v => set('cnpj', v)} />
-          <Campo id="doacoes_texto" label="Texto explicativo" textarea
+          <Campo id="doacoes_texto" label="Texto explicativo" rich
             placeholder="Sua contribuição sustenta o ministério..."
             value={get('doacoes_texto')} onChange={v => set('doacoes_texto', v)} />
         </Secao>

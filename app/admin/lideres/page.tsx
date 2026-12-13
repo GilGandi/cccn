@@ -1,5 +1,5 @@
 'use client'
-import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
+import RichTextEditor from '@/components/admin/RichTextEditor'
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Modal from '@/components/admin/Modal'
@@ -132,8 +132,8 @@ export default function AdminLideres() {
             </div>
             <div>
               <label className={lbl}>Biografia</label>
-              <ExpandableTextarea label="Biografia" className={inp + ' resize-none'} rows={4} placeholder="Texto sobre o líder..."
-                value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} />
+              <RichTextEditor label="Biografia" rows={4} placeholder="Texto sobre o líder..."
+                value={form.bio} onChange={html => setForm(f => ({ ...f, bio: html }))} />
             </div>
             <div>
               <label className={lbl}>Ordem de exibição</label>

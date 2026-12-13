@@ -6,6 +6,7 @@ import { requireAuth } from '@/lib/apiAuth'
 import { parseJson } from '@/lib/parseJson'
 import { prisma } from '@/lib/prisma'
 import { isValidMediaUrl } from '@/lib/validators'
+import { cleanRich } from '@/lib/richtext'
 
 function slugify(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
   const evento = await prisma.eventoInscricao.create({
     data: {
       titulo: titulo.trim().slice(0, 200),
-      descricao: descricao?.trim().slice(0, 2000) || null,
+      descricao: cleanRich(descricao),
       fotoUrl: fotoUrl || null,
       slug,
       datas: JSON.stringify(Array.isArray(datas) ? datas.slice(0, 20) : []),

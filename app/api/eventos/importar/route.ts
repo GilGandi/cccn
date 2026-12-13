@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { parseJson } from '@/lib/parseJson'
 import { requireAdmin } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
+import { cleanRich } from '@/lib/richtext'
 
 export async function POST(req: NextRequest) {
   // Ação em massa — apenas ADMIN
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest) {
       return prisma.evento.create({
         data: {
           titulo:      ev.titulo,
-          descricao:   ev.descricao,
+          descricao:   cleanRich(ev.descricao),
           data:        novaData,
           horario:     ev.horario,
           categoriaId: ev.categoriaId,

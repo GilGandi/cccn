@@ -6,6 +6,7 @@ import { parseJson } from '@/lib/parseJson'
 import { requireAdmin } from '@/lib/apiAuth'
 import { getConfigs, setConfig } from '@/lib/config'
 import { isValidSocialUrl, isValidMapsUrl, isValidHandle } from '@/lib/validators'
+import { cleanRich, RICH_MAX } from '@/lib/richtext'
 
 export async function GET() {
   const configs = await getConfigs()
@@ -26,10 +27,13 @@ const ALLOWED_KEYS = new Set([
   'home_card3_titulo', 'home_card3_desc',
 ])
 
+// Campos que aceitam texto formatado (HTML sanitizado)
+const RICH_KEYS = new Set(['historia_p1', 'historia_p2', 'historia_p3', 'doacoes_texto'])
+
 // Limites por tipo de campo (caracteres)
 const LIMITS: Record<string, number> = {
-  historia_p1: 2000, historia_p2: 2000, historia_p3: 2000,
-  home_historia: 2000, doacoes_texto: 2000,
+  historia_p1: RICH_MAX, historia_p2: RICH_MAX, historia_p3: RICH_MAX, doacoes_texto: RICH_MAX,
+  home_historia: 2000,
   nome_igreja: 200, subtitulo: 200,
   default: 500,
 }
@@ -49,7 +53,8 @@ export async function POST(req: NextRequest) {
     if (typeof rawValor !== 'string') continue
 
     const limit = LIMITS[id] ?? LIMITS.default
-    const valor = rawValor.slice(0, limit)
+    // Campos com formatação: HTML sanitizado (sem quebrar tags ao limitar)
+    const valor = RICH_KEYS.has(id) ? (cleanRich(rawValor, limit) ?? '') : rawValor.slice(0, limit)
 
     // Sanitização específica para campos de texto
     let valorFinal = valor

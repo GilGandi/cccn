@@ -6,6 +6,7 @@ import { requireAuth } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidCuid } from '@/lib/validators'
 import { gerarOcorrencias } from '@/lib/domain/rules'
+import { cleanRich } from '@/lib/richtext'
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
     datas.map(d => prisma.evento.create({
       data: {
         titulo:         titulo.trim().slice(0, 200),
-        descricao:      descricao?.trim().slice(0, 1000) || null,
+        descricao:      cleanRich(descricao),
         data:           d,
         horario:        horario.trim().slice(0, 20),
         categoriaId:    categoriaId || null,

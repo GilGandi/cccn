@@ -5,6 +5,7 @@ import { parseJson } from '@/lib/parseJson'
 import { requireAuth } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidInstagramPostUrl, isValidVideoUrl } from '@/lib/validators'
+import { cleanRich } from '@/lib/richtext'
 
 export async function GET() {
   const palavras = await prisma.palavra.findMany({
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
   const palavra = await prisma.palavra.create({
     data: {
       titulo:    body.titulo.trim().slice(0, 200),
-      descricao: body.descricao?.trim().slice(0, 2000) || null,
+      descricao: cleanRich(body.descricao),
       videoUrl:  mediaUrl.slice(0, 500) || null,
       pregador:  body.pregador?.trim().slice(0, 100) || null,
       data:      dataObj ?? new Date(),
