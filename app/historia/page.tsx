@@ -7,23 +7,16 @@ import { prisma } from '@/lib/prisma'
 import Image from 'next/image'
 import { safeImageSrc } from '@/lib/safeUrl'
 import ScrollReveal from '@/components/ScrollReveal'
-import { capitulos } from '@/lib/historiaCapitulos'
 
 export default async function Historia() {
-  const [cfg, lideres] = await Promise.all([
+  const [cfg, lideres, fotosDb] = await Promise.all([
     getConfigs(),
     prisma.lider.findMany({ where: { ativo: true }, orderBy: { ordem: 'asc' } }).catch(() => []),
+    prisma.historiaFoto.findMany({ select: { id: true, legenda: true, ano: true }, orderBy: [{ ordem: 'asc' }, { createdAt: 'asc' }] }).catch(() => []),
   ])
 
   const paragrafos = [cfg.historia_p1, cfg.historia_p2, cfg.historia_p3].filter(Boolean)
-  let usados = 0
-  const itens = capitulos
-    .map(c => {
-      if (c.texto !== null) return { ...c, texto: c.texto }
-      const t = paragrafos[usados++]
-      return t ? { ...c, texto: t } : null
-    })
-    .filter((c): c is NonNullable<typeof c> => c !== null)
+  const fotos = fotosDb.map(f => ({ src: `/api/historia-fotos/${f.id}/imagem`, legenda: f.legenda ?? undefined, ano: f.ano ?? undefined }))
 
   return (
     <main className="bg-[#0a0a0a] text-[#f0ede8]">
@@ -38,40 +31,42 @@ export default async function Historia() {
         </div>
       </div>
 
-      {/* Linha do tempo */}
-      <div className="relative max-w-[1100px] mx-auto px-6 sm:px-10 lg:px-16 pb-16 sm:pb-28">
-        <div aria-hidden className="hidden md:block absolute left-1/2 top-0 bottom-24 w-px bg-gradient-to-b from-transparent via-[#c8b99a]/25 to-transparent" />
-        <div className="flex flex-col gap-20 md:gap-32">
-          {itens.map((c, i) => {
-            const foto = safeImageSrc(c.foto)
-            const inverso = i % 2 === 1
-            return (
-              <ScrollReveal key={i}>
-                <section className={`grid md:grid-cols-2 gap-8 md:gap-16 items-center ${inverso ? 'md:[&>figure]:order-2' : ''}`}>
-                  <figure>
-                    <div className={`relative aspect-[4/5] sm:aspect-[4/3] md:aspect-[4/5] rounded-xl overflow-hidden bg-[#111] border border-white/[0.06] shadow-2xl shadow-black/40 ${inverso ? 'md:rotate-[0.8deg]' : 'md:-rotate-[0.8deg]'}`}>
-                      {foto ? (
-                        <Image src={foto} alt={c.legenda} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" unoptimized />
-                      ) : (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-[#c8b99a]/50">
-                          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="m21 16-5-5-8 8" /></svg>
-                          <span className="font-body text-[0.6rem] tracking-[0.3em] uppercase">Foto em breve</span>
-                        </div>
-                      )}
-                    </div>
-                    <figcaption className="font-body text-[0.75rem] italic text-[#888480] mt-3 px-1">{c.legenda}</figcaption>
-                  </figure>
-                  <div>
-                    <div className="font-display text-[3rem] sm:text-[4rem] leading-none text-[#c8b99a]/80 mb-3">{c.ano}</div>
-                    <h2 className="font-display font-normal text-[1.5rem] sm:text-[1.9rem] leading-[1.2] text-[#f0ede8] mb-5">{c.titulo}</h2>
-                    <p className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] max-w-[460px]">{c.texto}</p>
-                  </div>
-                </section>
-              </ScrollReveal>
-            )
-          })}
+      <div className="max-w-[900px] mx-auto px-6 sm:px-10 lg:px-16 pb-16">
+        <div className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] flex flex-col gap-6 max-w-[660px]">
+          {paragrafos.map((p, i) => <p key={i}>{p}</p>)}
         </div>
       </div>
+
+      {/* Fotos */}
+      {fotos.length > 0 && (
+      <div className="max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-16 pb-16 sm:pb-24">
+        <ScrollReveal>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            {fotos.map((f, i) => {
+              const src = safeImageSrc(f.src)
+              return (
+                <figure key={i}>
+                  <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-[#111] border border-white/[0.06]">
+                    {src ? (
+                      <Image src={src} alt={f.legenda ?? 'Foto da história da igreja'} fill sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw" className="object-cover" unoptimized />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center text-[#c8b99a]/40">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="m21 16-5-5-8 8" /></svg>
+                      </div>
+                    )}
+                  </div>
+                  {f && (f.legenda || f.ano) && (
+                    <figcaption className="font-body text-[0.72rem] text-[#888480] mt-2">
+                      {f.ano && <span className="text-[#c8b99a] mr-1.5">{f.ano}</span>}{f.legenda}
+                    </figcaption>
+                  )}
+                </figure>
+              )
+            })}
+          </div>
+        </ScrollReveal>
+      </div>
+      )}
 
       {/* Liderança */}
       {lideres.length > 0 && (
