@@ -58,7 +58,7 @@ export default async function Home() {
           </p>
           <div className="w-px h-12 my-8 animate-fade-up delay-900" style={{ background: 'linear-gradient(to bottom, transparent, #c8b99a, transparent)' }} />
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto animate-fade-up delay-1100">
-            <Link href="/historia" className="px-8 py-3 bg-[#f0ede8] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-[0.18em] uppercase hover:bg-[#c8b99a] transition-colors text-center">
+            <Link href="/historia" className="px-8 py-3 rounded-md bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-[0.18em] uppercase hover:bg-[#d4c8b0] transition-colors text-center">
               Nossa história
             </Link>
             <Link href="/agenda" className="px-8 py-3 font-body font-light text-[0.72rem] tracking-[0.18em] uppercase text-[#f0ede8] transition-colors text-center" style={{ border: '1px solid rgba(240,237,232,0.3)' }}>
@@ -79,7 +79,7 @@ export default async function Home() {
           ].map((item, i) => (
             <div key={i} className="flex-1 px-6 py-7 text-center"
               style={{ borderBottom: i < 2 ? '1px solid rgba(240,237,232,0.12)' : 'none' }}>
-              <div className="font-body text-[0.6rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-2">{item.label}</div>
+              <div className="font-body text-[0.62rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-2">{item.label}</div>
               <div className="font-display text-[1.4rem] text-[#f0ede8] whitespace-pre-line leading-snug">{item.value}</div>
             </div>
           ))}
@@ -107,7 +107,7 @@ export default async function Home() {
               ].map((v) => (
                 <div key={v.num} className="bg-[#0a0a0a] p-7">
                   <span className="font-display text-[2rem] text-[#c8b99a] opacity-50 block mb-2 leading-none">{v.num}</span>
-                  <strong className="block font-body font-medium text-[0.78rem] tracking-[0.12em] uppercase text-[#f0ede8] mb-2">{v.title}</strong>
+                  <strong className="block font-body font-medium text-[0.8rem] tracking-[0.12em] uppercase text-[#f0ede8] mb-2">{v.title}</strong>
                   <p className="font-body font-light text-[0.85rem] text-[#888480] leading-relaxed">{v.desc}</p>
                 </div>
               ))}
@@ -140,7 +140,7 @@ export default async function Home() {
               style={{ border: '1px solid rgba(240,237,232,0.12)', gap: 1, background: 'rgba(240,237,232,0.12)' }}>
               {agenda.length === 0 && (
                 <div className="col-span-3 py-16 text-center">
-                  <p className="font-body text-[0.88rem] text-[#888480]">Nenhum evento cadastrado ainda.</p>
+                  <p className="font-body text-[0.9rem] text-[#888480]">Nenhum evento cadastrado ainda.</p>
                 </div>
               )}
               {agenda.map((item: any) => {
@@ -149,7 +149,7 @@ export default async function Home() {
                 const borda = item.categoria ? cor + '55' : 'rgba(240,237,232,0.25)'
                 return (
                   <div key={item.id} className="relative p-6 bg-[#0a0a0a] transition-colors">
-                    <span className="inline-block font-body text-[0.58rem] tracking-[0.2em] uppercase px-2.5 py-1 mb-4"
+                    <span className="inline-block font-body text-[0.62rem] tracking-[0.2em] uppercase px-2.5 py-1 mb-4"
                       style={{ border: `1px solid ${borda}`, color: cor }}>
                       {item.categoria?.nome || 'Evento'}
                     </span>
@@ -183,7 +183,7 @@ export default async function Home() {
               ...(tiktokUrl ? [{ label: 'TikTok', value: '@' + (cfg.tiktok_handle || ''), href: tiktokUrl }] : []),
             ].map((item) => (
               <div key={item.label} className="relative z-10">
-                <div className="font-body text-[0.6rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-1">{item.label}</div>
+                <div className="font-body text-[0.62rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-1">{item.label}</div>
                 {item.href ? (
                   <a href={item.href} target="_blank" rel="noopener noreferrer"
                     className="font-body font-light text-[0.92rem] text-[#c8b99a] leading-relaxed whitespace-pre-line hover:underline">{item.value}</a>
@@ -194,7 +194,7 @@ export default async function Home() {
             ))}
             <div className="relative z-10">
               <a href={safeExternalHref(cfg.maps_link) || "#"} target="_blank" rel="noopener noreferrer"
-                className="inline-block px-7 py-3 bg-[#f0ede8] text-[#0a0a0a] font-body font-medium text-[0.7rem] tracking-[0.18em] uppercase hover:bg-[#c8b99a] transition-colors">
+                className="inline-block px-7 py-3 rounded-md bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.7rem] tracking-[0.18em] uppercase hover:bg-[#d4c8b0] transition-colors">
                 Abrir no Google Maps
               </a>
             </div>
@@ -226,10 +226,10 @@ export default async function Home() {
               <div>
                 <div className="font-body text-[0.62rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-1">Chave Pix</div>
                 <div className="font-display text-[1.2rem] text-[#f0ede8] tracking-wide break-all">{cfg.pix_chave}</div>
-                <div className="font-body text-[0.73rem] text-[#888480] mt-0.5">{cfg.pix_tipo} — Transferência instantânea</div>
+                <div className="font-body text-[0.72rem] text-[#888480] mt-0.5">{cfg.pix_tipo} — Transferência instantânea</div>
               </div>
               <div style={{ height: 1, background: 'rgba(240,237,232,0.12)' }} />
-              <p className="font-body font-light text-[0.82rem] text-[#888480] leading-relaxed">
+              <p className="font-body font-light text-[0.8rem] text-[#888480] leading-relaxed">
                 Copie a chave e realize sua doação pelo aplicativo do banco. Toda contribuição é destinada integralmente ao ministério.
               </p>
               <CopyPix chave={cfg.pix_chave} />

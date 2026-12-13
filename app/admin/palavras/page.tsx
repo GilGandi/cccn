@@ -3,12 +3,10 @@ import RichTextEditor from '@/components/admin/RichTextEditor'
 import { useEffect, useState } from 'react'
 import Modal from '@/components/admin/Modal'
 import ErrorBox from '@/components/admin/ErrorBox'
+import { inp, lbl } from '@/components/admin/ui'
 
 type Palavra = { id: string; titulo: string; descricao: string; videoUrl: string; pregador: string; data: string; publicado: boolean }
 const empty = { titulo: '', descricao: '', videoUrl: '', pregador: '', data: new Date().toISOString().slice(0, 10), publicado: true }
-const inp = "w-full bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.85rem] px-3 py-2.5 rounded-md outline-none focus:border-[#c8b99a]/50 transition-colors placeholder:text-[#444]"
-const lbl = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
-
 function isInstagramUrl(value: string) {
   try {
     const url = new URL(value)
@@ -58,10 +56,10 @@ export default function AdminPalavras() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div>
           <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Palavras</h1>
-          <p className="font-body text-[0.8rem] text-[#555] mt-1">Gerencie mensagens e ensinamentos</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] mt-1">Gerencie mensagens e ensinamentos</p>
         </div>
         <button onClick={openNovo}
-          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
+          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
           + Nova palavra
         </button>
       </div>
@@ -74,31 +72,31 @@ export default function AdminPalavras() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
         {items.length === 0 && (
           <div className="text-center py-20 border border-dashed border-white/[0.06] rounded-xl">
-            <p className="font-body text-[0.85rem] text-[#444]">Nenhuma palavra cadastrada.</p>
+            <p className="font-body text-[0.85rem] text-[#807c77]">Nenhuma palavra cadastrada.</p>
             <button onClick={openNovo} className="mt-3 font-body text-[0.75rem] text-[#c8b99a] hover:underline">Cadastrar a primeira</button>
           </div>
         )}
         {items.map(p => (
-          <div key={p.id} className="flex items-center gap-4 p-4 rounded-xl border border-white/[0.07] bg-[#111] group hover:border-white/[0.12] transition-all">
+          <div key={p.id} className="flex items-center gap-4 p-4 rounded-xl border border-white/[0.06] bg-[#111] group hover:border-white/[0.12] transition-all">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-body text-[0.9rem] text-[#f0ede8] truncate">{p.titulo}</span>
-                {!p.publicado && <span className="font-body text-[0.55rem] tracking-widest uppercase px-2 py-0.5 rounded bg-white/[0.06] text-[#555]">Rascunho</span>}
+                {!p.publicado && <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded bg-white/[0.06] text-[#807c77]">Rascunho</span>}
                 {p.videoUrl && (
-                  <span className="font-body text-[0.55rem] tracking-widest uppercase px-2 py-0.5 rounded bg-[#c8b99a]/10 text-[#c8b99a]">{isInstagramUrl(p.videoUrl) ? 'Instagram' : 'Vídeo'}</span>
+                  <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded bg-[#c8b99a]/10 text-[#c8b99a]">{isInstagramUrl(p.videoUrl) ? 'Instagram' : 'Vídeo'}</span>
                 )}
               </div>
-              <div className="font-body text-[0.75rem] text-[#555] mt-0.5">
+              <div className="font-body text-[0.75rem] text-[#807c77] mt-0.5">
                 {p.pregador && `${p.pregador} · `}{new Date(p.data).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
               </div>
             </div>
             <div className="flex gap-1.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
               <button onClick={() => openEditar(p)}
-                className="p-2 rounded-lg text-[#555] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
+                className="p-2 rounded-lg text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 4 1-4 9.5-9.5z"/></svg>
               </button>
               <button onClick={() => del(p.id)}
-                className="p-2 rounded-lg text-[#555] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
+                className="p-2 rounded-lg text-[#807c77] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
               </button>
             </div>
@@ -131,7 +129,7 @@ export default function AdminPalavras() {
               <label className={lbl}>Link do vídeo ou publicação (YouTube / Vimeo / Instagram)</label>
               <input className={inp} type="url" placeholder="https://www.instagram.com/p/... ou https://youtube.com/watch?v=..." value={form.videoUrl}
                 onChange={e => setForm({ ...form, videoUrl: e.target.value })} />
-              <p className="font-body text-[0.68rem] text-[#666] mt-1.5">Cole o link direto de um vídeo, post ou reel público. A publicação do Instagram será exibida nesta página.</p>
+              <p className="font-body text-[0.68rem] text-[#807c77] mt-1.5">Cole o link direto de um vídeo, post ou reel público. A publicação do Instagram será exibida nesta página.</p>
             </div>
             <div>
               <label className={lbl}>Descrição</label>
@@ -143,12 +141,12 @@ export default function AdminPalavras() {
                 onClick={() => setForm({ ...form, publicado: !form.publicado })}>
                 <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${form.publicado ? 'translate-x-4' : 'translate-x-0.5'}`} />
               </div>
-              <span className="font-body text-[0.78rem] text-[#888]">Publicar no site</span>
+              <span className="font-body text-[0.8rem] text-[#888]">Publicar no site</span>
             </label>
             <ErrorBox error={msg} />
             <div className="flex gap-2 pt-1">
               <button onClick={save} disabled={saving}
-                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {saving ? 'Salvando...' : modal === 'novo' ? 'Cadastrar' : 'Salvar alterações'}
               </button>
               <button onClick={() => setModal(null)}

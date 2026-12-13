@@ -22,7 +22,7 @@ export default async function Historia() {
   return (
     <main className="bg-[#0a0a0a] text-[#f0ede8]">
       <Navbar />
-      <div className="relative overflow-hidden pt-40 pb-16 px-6 sm:px-10 lg:px-16 max-w-[900px] mx-auto" style={{ borderBottom: 'none' }}>
+      <div className="relative overflow-hidden pt-40 pb-16 px-6 sm:px-10 lg:px-16 max-w-[1200px] mx-auto">
         <WoodCross opacity={0.035} />
         <div className="relative z-10">
           <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Nossa História</span>
@@ -32,7 +32,7 @@ export default async function Historia() {
         </div>
       </div>
 
-      <div className="max-w-[900px] mx-auto px-6 sm:px-10 lg:px-16 pb-16">
+      <div className="max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-16 pb-16">
         <div className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] flex flex-col gap-6 max-w-[660px]">
           {paragrafos.map((p, i) => <RichText key={i} html={p} />)}
         </div>

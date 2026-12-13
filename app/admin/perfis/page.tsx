@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Modal from '@/components/admin/Modal'
+import { inp, lbl } from '@/components/admin/ui'
 
 type Perfil = { id: string; nome: string; descricao: string | null; permissoes: string; sistema: boolean; _count?: { users: number } }
 
@@ -18,8 +19,6 @@ const PERMISSOES = [
   { key: 'perfis',         label: 'Perfis e Permissões',      desc: 'Gerenciar perfis customizados (somente Super Admin)' },
 ]
 
-const inp = "w-full bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.85rem] px-3 py-2.5 rounded-md outline-none focus:border-[#c8b99a]/50 transition-colors placeholder:text-[#444]"
-const lbl = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
 const emptyPerm = Object.fromEntries(PERMISSOES.map(p => [p.key, false]))
 
 export default function AdminPerfis() {
@@ -72,10 +71,10 @@ export default function AdminPerfis() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div>
           <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Perfis e Permissões</h1>
-          <p className="font-body text-[0.8rem] text-[#555] mt-1">Configure o que cada tipo de usuário pode fazer</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] mt-1">Configure o que cada tipo de usuário pode fazer</p>
         </div>
         <button onClick={openNovo}
-          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
+          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
           + Novo perfil
         </button>
       </div>
@@ -90,24 +89,24 @@ export default function AdminPerfis() {
           const perm = JSON.parse(p.permissoes || '{}')
           const ativas = PERMISSOES.filter(x => perm[x.key])
           return (
-            <div key={p.id} className="bg-[#111] border border-white/[0.07] rounded-xl p-5 group hover:border-white/[0.12] transition-all">
+            <div key={p.id} className="bg-[#111] border border-white/[0.06] rounded-xl p-5 group hover:border-white/[0.12] transition-all">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-display text-[1rem] text-[#f0ede8]">{p.nome}</span>
-                    {p.sistema && <span className="font-body text-[0.55rem] tracking-widest uppercase px-2 py-0.5 rounded bg-[#c8b99a]/10 text-[#c8b99a]">Sistema</span>}
+                    {p.sistema && <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded bg-[#c8b99a]/10 text-[#c8b99a]">Sistema</span>}
                   </div>
-                  {p.descricao && <p className="font-body text-[0.75rem] text-[#555] mt-0.5">{p.descricao}</p>}
-                  {p._count && <p className="font-body text-[0.65rem] text-[#444] mt-1">{p._count.users} usuário{p._count.users !== 1 ? 's' : ''}</p>}
+                  {p.descricao && <p className="font-body text-[0.75rem] text-[#807c77] mt-0.5">{p.descricao}</p>}
+                  {p._count && <p className="font-body text-[0.65rem] text-[#807c77] mt-1">{p._count.users} usuário{p._count.users !== 1 ? 's' : ''}</p>}
                 </div>
                 <div className="flex gap-1.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button onClick={() => openEditar(p)}
-                    className="p-2 rounded-lg text-[#555] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
+                    className="p-2 rounded-lg text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   </button>
                   {!p.sistema && (
                     <button onClick={() => del(p)}
-                      className="p-2 rounded-lg text-[#555] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
+                      className="p-2 rounded-lg text-[#807c77] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                     </button>
                   )}
@@ -116,12 +115,12 @@ export default function AdminPerfis() {
               {/* Permissões ativas */}
               <div className="flex flex-wrap gap-1.5">
                 {ativas.length === PERMISSOES.length ? (
-                  <span className="font-body text-[0.6rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-green-500/10 text-green-400">Acesso total</span>
+                  <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-green-500/10 text-green-400">Acesso total</span>
                 ) : ativas.length === 0 ? (
-                  <span className="font-body text-[0.6rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-white/[0.04] text-[#555]">Sem permissões</span>
+                  <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-white/[0.04] text-[#807c77]">Sem permissões</span>
                 ) : (
                   ativas.map(a => (
-                    <span key={a.key} className="font-body text-[0.58rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-white/[0.04] text-[#888]">{a.label}</span>
+                    <span key={a.key} className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-white/[0.04] text-[#888]">{a.label}</span>
                   ))
                 )}
               </div>
@@ -156,17 +155,17 @@ export default function AdminPerfis() {
                       <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${perms[p.key] ? 'translate-x-4' : 'translate-x-0.5'}`} />
                     </div>
                     <div className="flex-1">
-                      <div className="font-body text-[0.82rem] text-[#f0ede8]">{p.label}</div>
-                      <div className="font-body text-[0.65rem] text-[#555]">{p.desc}</div>
+                      <div className="font-body text-[0.8rem] text-[#f0ede8]">{p.label}</div>
+                      <div className="font-body text-[0.65rem] text-[#807c77]">{p.desc}</div>
                     </div>
                   </label>
                 ))}
               </div>
             </div>
-            {msg && <p className="font-body text-[0.78rem] text-red-400">{msg}</p>}
+            {msg && <p className="font-body text-[0.8rem] text-red-400">{msg}</p>}
             <div className="flex gap-2">
               <button onClick={save} disabled={saving}
-                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {saving ? 'Salvando...' : modal === 'novo' ? 'Criar perfil' : 'Salvar alterações'}
               </button>
               <button onClick={() => setModal(null)}

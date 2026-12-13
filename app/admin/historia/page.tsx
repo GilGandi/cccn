@@ -2,11 +2,9 @@
 import RichTextEditor from '@/components/admin/RichTextEditor'
 import { toEditorHtml } from '@/lib/richtext-shared'
 import { useEffect, useRef, useState } from 'react'
+import { inp, lbl } from '@/components/admin/ui'
 
 type Foto = { id: string; legenda: string | null; ano: string | null; ordem: number }
-const inp = "w-full bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.85rem] px-3 py-2 rounded-md outline-none focus:border-[#c8b99a]/50 transition-colors placeholder:text-[#444]"
-const lbl = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
-
 // Reduz a foto no navegador (máx. 1800px, JPEG) para ficar leve e caber no limite de envio.
 async function reduzir(file: File): Promise<Blob> {
   const bmp = await createImageBitmap(file)
@@ -81,7 +79,7 @@ export default function AdminHistoria() {
   return (
     <div className="max-w-[900px]">
       <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">História</h1>
-      <p className="font-body text-[0.8rem] text-[#555] mt-1 mb-8">Texto e fotos da página “Nossa História”.</p>
+      <p className="font-body text-[0.8rem] text-[#807c77] mt-1 mb-8">Texto e fotos da página “Nossa História”.</p>
 
       <section className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5 mb-8 flex flex-col gap-4">
         <div>
@@ -93,10 +91,10 @@ export default function AdminHistoria() {
           <label className={lbl}>Texto da história</label>
           <RichTextEditor label="Texto da história" rows={12} value={texto} onChange={setTexto}
             placeholder="Conte a história da igreja…" />
-          <p className="font-body text-[0.6rem] text-[#555] mt-1">Use a barra de ferramentas para formatar (negrito, cores, fontes, listas, emojis…). Toque no ícone de expandir para escrever em tela cheia.</p>
+          <p className="font-body text-[0.62rem] text-[#807c77] mt-1">Use a barra de ferramentas para formatar (negrito, cores, fontes, listas, emojis…). Toque no ícone de expandir para escrever em tela cheia.</p>
         </div>
         <div className="flex items-center gap-4">
-          <button onClick={salvar} disabled={saving} className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] disabled:opacity-50">
+          <button onClick={salvar} disabled={saving} className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] disabled:opacity-50 disabled:cursor-not-allowed">
             {saving ? 'Salvando…' : 'Salvar texto'}
           </button>
           {msg && <span className="font-body text-[0.75rem] text-[#c8b99a]">{msg}</span>}
@@ -107,22 +105,22 @@ export default function AdminHistoria() {
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="font-display text-[1.2rem] text-[#f0ede8]">Fotos ({fotos.length})</h2>
-            <p className="font-body text-[0.65rem] text-[#555]">Aparecem em grade no fim da página, nesta ordem. JPG, PNG ou WebP; a foto é reduzida automaticamente.</p>
+            <p className="font-body text-[0.65rem] text-[#807c77]">Aparecem em grade no fim da página, nesta ordem. JPG, PNG ou WebP; a foto é reduzida automaticamente.</p>
           </div>
-          <label className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] cursor-pointer">
+          <label className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] cursor-pointer">
             {enviando ? 'Enviando…' : '+ Enviar fotos'}
             <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden disabled={enviando} onChange={e => enviar(e.target.files)} />
           </label>
         </div>
         {erroFotos && <p className="font-body text-[0.75rem] text-red-400 mb-3">{erroFotos}</p>}
         {fotos.length === 0 ? (
-          <p className="font-body text-[0.8rem] text-[#555] py-8 text-center">Nenhuma foto ainda. Enquanto estiver vazio, a seção de fotos não aparece no site.</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] py-8 text-center">Nenhuma foto ainda. Enquanto estiver vazio, a seção de fotos não aparece no site.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {fotos.map((f, i) => (
               <div key={f.id} className="rounded-lg border border-white/[0.06] bg-[#0f0f0f] overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/historia-fotos/${f.id}/imagem`} alt={f.legenda ?? 'Foto'} className="w-full aspect-[4/3] object-cover" />
+                <img src={`/api/historia-fotos/${f.id}/imagem`} alt={f.legenda ?? 'Foto'} loading="lazy" decoding="async" className="w-full aspect-[4/3] object-cover" />
                 <div className="p-3 flex flex-col gap-2">
                   <input className={inp} placeholder="Legenda (opcional)" value={f.legenda ?? ''} maxLength={200}
                     onChange={e => editar(f.id, 'legenda', e.target.value)} onBlur={e => patch(f.id, { legenda: e.target.value })} />
@@ -130,9 +128,9 @@ export default function AdminHistoria() {
                     <input className={inp + ' !w-24'} placeholder="Ano" value={f.ano ?? ''} maxLength={20}
                       onChange={e => editar(f.id, 'ano', e.target.value)} onBlur={e => patch(f.id, { ano: e.target.value })} />
                     <div className="flex-1" />
-                    <button onClick={() => mover(i, -1)} disabled={i === 0} aria-label="Mover para antes" className="px-2 py-1 text-[#888480] hover:text-[#f0ede8] disabled:opacity-30">←</button>
-                    <button onClick={() => mover(i, 1)} disabled={i === fotos.length - 1} aria-label="Mover para depois" className="px-2 py-1 text-[#888480] hover:text-[#f0ede8] disabled:opacity-30">→</button>
-                    <button onClick={() => excluir(f.id)} className="px-2 py-1 text-[0.7rem] text-red-400 hover:text-red-300">Excluir</button>
+                    <button onClick={() => mover(i, -1)} disabled={i === 0} aria-label="Mover para antes" className="px-2.5 py-2 text-[#888480] hover:text-[#f0ede8] disabled:opacity-30">←</button>
+                    <button onClick={() => mover(i, 1)} disabled={i === fotos.length - 1} aria-label="Mover para depois" className="px-2.5 py-2 text-[#888480] hover:text-[#f0ede8] disabled:opacity-30">→</button>
+                    <button onClick={() => excluir(f.id)} className="px-2.5 py-2 text-[0.7rem] text-red-400 hover:text-red-300">Excluir</button>
                   </div>
                 </div>
               </div>

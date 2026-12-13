@@ -45,7 +45,7 @@ export default function ErrorBox({ error, titulo }: Props) {
           <line x1="12" y1="8" x2="12" y2="12"/>
           <line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
-        <span className="font-body text-[0.82rem] text-red-400 flex-1">
+        <span className="font-body text-[0.8rem] text-red-400 flex-1">
           {titulo || texto}
         </span>
         {(detalhe || !titulo) && (
@@ -60,7 +60,7 @@ export default function ErrorBox({ error, titulo }: Props) {
       {expandido && (
         <div className="border-t border-red-500/20 px-4 pb-4 pt-3">
           <div className="flex items-center justify-between mb-2">
-            <span className="font-body text-[0.58rem] tracking-widest uppercase text-red-400/60">
+            <span className="font-body text-[0.62rem] tracking-widest uppercase text-red-400/60">
               Detalhes
             </span>
             <button

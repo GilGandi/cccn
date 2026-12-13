@@ -6,11 +6,9 @@ import Modal from '@/components/admin/Modal'
 import ErrorBox from '@/components/admin/ErrorBox'
 import ImageUpload from '@/components/admin/ImageUpload'
 import { safeImageSrc } from '@/lib/safeUrl'
+import { inp, lbl } from '@/components/admin/ui'
 
 type Evento = { id: string; titulo: string; slug: string; fotoUrl: string | null; dataEncerramento: string; ativo: boolean; vagas: number | null; _count: { inscricoes: number } }
-
-const inp = "w-full bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.85rem] px-3 py-2.5 rounded-md outline-none focus:border-[#c8b99a]/50 transition-colors placeholder:text-[#444]"
-const lbl = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
 
 const emptyForm = {
   titulo: '', descricao: '', fotoUrl: '', dataEncerramento: '',
@@ -105,10 +103,10 @@ export default function AdminEventosInscricao() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div>
           <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Eventos com Inscrição</h1>
-          <p className="font-body text-[0.8rem] text-[#555] mt-1">Gerencie eventos e participantes</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] mt-1">Gerencie eventos e participantes</p>
         </div>
         <button onClick={openNovo}
-          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
+          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
           + Novo evento
         </button>
       </div>
@@ -119,7 +117,7 @@ export default function AdminEventosInscricao() {
         </div>
       ) : items.length === 0 ? (
         <div className="text-center py-20 border border-dashed border-white/[0.06] rounded-xl">
-          <p className="font-body text-[0.85rem] text-[#444]">Nenhum evento cadastrado.</p>
+          <p className="font-body text-[0.85rem] text-[#807c77]">Nenhum evento cadastrado.</p>
           <button onClick={openNovo} className="mt-3 font-body text-[0.75rem] text-[#c8b99a] hover:underline">Criar o primeiro</button>
         </div>
       ) : (
@@ -128,7 +126,7 @@ export default function AdminEventosInscricao() {
             const enc = new Date(ev.dataEncerramento) < hoje
             const esg = ev.vagas !== null && ev._count.inscricoes >= ev.vagas
             return (
-              <div key={ev.id} className="bg-[#111] border border-white/[0.07] rounded-xl overflow-hidden group hover:border-white/[0.12] transition-all">
+              <div key={ev.id} className="bg-[#111] border border-white/[0.06] rounded-xl overflow-hidden group hover:border-white/[0.12] transition-all">
                 <div className="relative" style={{ aspectRatio: '16/9' }}>
                   {safeImageSrc(ev.fotoUrl) ? (
                     <Image src={safeImageSrc(ev.fotoUrl)!} alt={ev.titulo} fill className={`object-cover ${(enc || esg) ? 'grayscale brightness-50' : ''}`} unoptimized />
@@ -140,34 +138,34 @@ export default function AdminEventosInscricao() {
                   {(enc || esg) && (
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="rotate-[-20deg] border border-[#888]/40 px-4 py-1 rounded">
-                        <span className="font-body text-[0.6rem] tracking-widest uppercase text-[#888]/60">{esg ? 'Esgotado' : 'Encerrado'}</span>
+                        <span className="font-body text-[0.62rem] tracking-widest uppercase text-[#888]/60">{esg ? 'Esgotado' : 'Encerrado'}</span>
                       </div>
                     </div>
                   )}
-                  {!ev.ativo && <div className="absolute top-2 left-2 bg-[#0a0a0a]/80 px-2 py-0.5 rounded font-body text-[0.55rem] uppercase tracking-widest text-[#555]">Inativo</div>}
+                  {!ev.ativo && <div className="absolute top-2 left-2 bg-[#0a0a0a]/80 px-2 py-0.5 rounded font-body text-[0.62rem] uppercase tracking-widest text-[#807c77]">Inativo</div>}
                 </div>
                 <div className="p-4">
                   <div className="font-display text-[0.95rem] text-[#f0ede8] mb-1 truncate">{ev.titulo}</div>
-                  <div className="font-body text-[0.72rem] text-[#555] mb-3">
+                  <div className="font-body text-[0.72rem] text-[#807c77] mb-3">
                     Encerra {new Date(ev.dataEncerramento).toLocaleDateString('pt-BR')}
                     {ev.vagas && <span> · {ev._count.inscricoes}/{ev.vagas} vagas</span>}
                     {!ev.vagas && <span> · {ev._count.inscricoes} inscritos</span>}
                   </div>
                   <div className="flex gap-1.5">
                     <button onClick={() => openInscritos(ev)}
-                      className="flex-1 py-1.5 border border-white/[0.08] text-[#888] font-body text-[0.6rem] tracking-widest uppercase rounded hover:text-[#f0ede8] transition-all">
+                      className="flex-1 py-1.5 border border-white/[0.08] text-[#888] font-body text-[0.62rem] tracking-widest uppercase rounded hover:text-[#f0ede8] transition-all">
                       Ver inscritos
                     </button>
                     <button onClick={() => duplicar(ev)} title="Duplicar"
-                      className="p-2 rounded border border-white/[0.08] text-[#555] hover:text-[#c8b99a] hover:border-[#c8b99a]/30 transition-all">
+                      className="p-2 rounded border border-white/[0.08] text-[#807c77] hover:text-[#c8b99a] hover:border-[#c8b99a]/30 transition-all">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     </button>
                     <button onClick={() => openEditar(ev)}
-                      className="p-2 rounded border border-white/[0.08] text-[#555] hover:text-[#f0ede8] hover:border-white/20 transition-all">
+                      className="p-2 rounded border border-white/[0.08] text-[#807c77] hover:text-[#f0ede8] hover:border-white/20 transition-all">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                     </button>
                     <button onClick={() => del(ev.id)}
-                      className="p-2 rounded border border-white/[0.08] text-[#555] hover:text-red-400 hover:border-red-500/30 transition-all">
+                      className="p-2 rounded border border-white/[0.08] text-[#807c77] hover:text-red-400 hover:border-red-500/30 transition-all">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
                     </button>
                   </div>
@@ -250,12 +248,12 @@ export default function AdminEventosInscricao() {
                 onClick={() => setForm({ ...form, ativo: !form.ativo })}>
                 <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${form.ativo ? 'translate-x-4' : 'translate-x-0.5'}`} />
               </div>
-              <span className="font-body text-[0.78rem] text-[#888]">Evento ativo (aceita inscrições)</span>
+              <span className="font-body text-[0.8rem] text-[#888]">Evento ativo (aceita inscrições)</span>
             </label>
             <ErrorBox error={msg} />
             <div className="flex gap-2 pt-1">
               <button onClick={save} disabled={saving}
-                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {saving ? 'Salvando...' : modal === 'novo' ? 'Criar evento' : 'Salvar'}
               </button>
               <button onClick={() => setModal(null)}
@@ -271,17 +269,17 @@ export default function AdminEventosInscricao() {
       {modal === 'inscritos' && eventoSel && (
         <Modal title={`Inscritos — ${eventoSel.titulo}`} onClose={() => setModal(null)} size="lg">
           <div className="flex flex-col gap-2">
-            {inscritos.length === 0 && <p className="font-body text-[0.85rem] text-[#444] text-center py-8">Nenhum inscrito ainda.</p>}
+            {inscritos.length === 0 && <p className="font-body text-[0.85rem] text-[#807c77] text-center py-8">Nenhum inscrito ainda.</p>}
             {inscritos.map((ins: any) => (
-              <div key={ins.id} className="flex items-center gap-3 p-3 rounded-lg bg-white/[0.03] border border-white/[0.05] group">
+              <div key={ins.id} className="flex items-center gap-3 p-3 rounded-lg bg-white/[0.03] border border-white/[0.06] group">
                 <div className="flex-1 min-w-0">
                   <div className="font-body text-[0.85rem] text-[#f0ede8]">{ins.participante.nome}</div>
-                  <div className="font-body text-[0.72rem] text-[#555] mt-0.5">
+                  <div className="font-body text-[0.72rem] text-[#807c77] mt-0.5">
                     {[ins.participante.sexo === 'M' ? 'Masc.' : ins.participante.sexo === 'F' ? 'Fem.' : null, ins.participante.idade ? `${ins.participante.idade} anos` : null].filter(Boolean).join(' · ')}
                   </div>
                 </div>
                 <button onClick={() => delInscricao(ins.id, eventoSel.id)}
-                  className="p-1.5 rounded text-[#555] hover:text-red-400 hover:bg-red-500/[0.08] transition-all opacity-0 group-hover:opacity-100">
+                  className="p-1.5 rounded text-[#807c77] hover:text-red-400 hover:bg-red-500/[0.08] transition-all opacity-0 group-hover:opacity-100">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                 </button>
               </div>

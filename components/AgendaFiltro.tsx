@@ -53,7 +53,7 @@ export default function AgendaFiltro({ eventos, categorias }: { eventos: Evento[
       </div>
 
       {filtrados.length === 0 ? (
-        <p className="font-body text-[0.88rem] text-[#888480] py-16 text-center">Nenhum evento encontrado.</p>
+        <p className="font-body text-[0.9rem] text-[#888480] py-16 text-center">Nenhum evento encontrado.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
           style={{ border: '1px solid rgba(240,237,232,0.12)', gap: 1, background: 'rgba(240,237,232,0.12)' }}>
@@ -70,14 +70,14 @@ export default function AgendaFiltro({ eventos, categorias }: { eventos: Evento[
                 <div className="relative z-10">
                   <div className="flex items-start justify-between mb-4 gap-2">
                     {ev.categoria ? (
-                      <span className="inline-block font-body text-[0.58rem] tracking-[0.2em] uppercase px-2.5 py-1 rounded"
+                      <span className="inline-block font-body text-[0.62rem] tracking-[0.2em] uppercase px-2.5 py-1 rounded"
                         style={{ background: cor + '22', color: cor, border: `1px solid ${cor}55` }}>
                         {ev.categoria.nome}
                       </span>
                     ) : <span />}
                     <div className="flex items-center gap-1.5 shrink-0">
                       {ev.recorrencia && ev.recorrencia !== 'NENHUMA' && (
-                        <span className="font-body text-[0.55rem] tracking-widest uppercase text-[#888480]" title="Evento recorrente">
+                        <span className="font-body text-[0.62rem] tracking-widest uppercase text-[#888480]" title="Evento recorrente">
                           ↻
                         </span>
                       )}

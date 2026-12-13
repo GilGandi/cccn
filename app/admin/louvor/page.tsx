@@ -2,11 +2,10 @@
 import { useEffect, useState } from 'react'
 import Modal from '@/components/admin/Modal'
 import ErrorBox from '@/components/admin/ErrorBox'
+import { inp, lbl } from '@/components/admin/ui'
 
 type Playlist = { id: string; titulo: string; url: string; tipo: string; ativo: boolean }
 
-const inp = "w-full bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.85rem] px-3 py-2.5 rounded-md outline-none focus:border-[#c8b99a]/50 transition-colors placeholder:text-[#444]"
-const lbl = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
 const empty = { titulo: '', url: '' }
 
 function TipoIcon({ tipo }: { tipo: string }) {
@@ -20,7 +19,7 @@ function TipoIcon({ tipo }: { tipo: string }) {
       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
     </svg>
   )
-  return <span className="font-body text-[0.6rem] text-[#555]">🎵</span>
+  return <span className="font-body text-[0.62rem] text-[#807c77]">🎵</span>
 }
 
 export default function AdminLouvor() {
@@ -65,10 +64,10 @@ export default function AdminLouvor() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div>
           <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Louvor</h1>
-          <p className="font-body text-[0.8rem] text-[#555] mt-1">Playlists exibidas no site</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] mt-1">Playlists exibidas no site</p>
         </div>
         <button onClick={openNovo}
-          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
+          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
           + Nova playlist
         </button>
       </div>
@@ -79,30 +78,30 @@ export default function AdminLouvor() {
         </div>
       ) : items.length === 0 ? (
         <div className="text-center py-20 border border-dashed border-white/[0.06] rounded-xl">
-          <p className="font-body text-[0.85rem] text-[#444]">Nenhuma playlist cadastrada.</p>
+          <p className="font-body text-[0.85rem] text-[#807c77]">Nenhuma playlist cadastrada.</p>
           <button onClick={openNovo} className="mt-3 font-body text-[0.75rem] text-[#c8b99a] hover:underline">Adicionar a primeira</button>
         </div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
           {items.map(p => (
-            <div key={p.id} className="flex items-center gap-4 p-4 rounded-xl border border-white/[0.07] bg-[#111] group hover:border-white/[0.12] transition-all">
+            <div key={p.id} className="flex items-center gap-4 p-4 rounded-xl border border-white/[0.06] bg-[#111] group hover:border-white/[0.12] transition-all">
               <div className="w-8 h-8 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0">
                 <TipoIcon tipo={p.tipo} />
               </div>
               <div className="flex-1 min-w-0">
-                <span className="font-body text-[0.88rem] text-[#f0ede8] truncate block">{p.titulo}</span>
+                <span className="font-body text-[0.9rem] text-[#f0ede8] truncate block">{p.titulo}</span>
                 <a href={p.url} target="_blank" rel="noopener noreferrer"
-                  className="font-body text-[0.72rem] text-[#555] hover:text-[#c8b99a] transition-colors truncate block mt-0.5">
+                  className="font-body text-[0.72rem] text-[#807c77] hover:text-[#c8b99a] transition-colors truncate block mt-0.5">
                   {p.url}
                 </a>
               </div>
               <div className="flex gap-1.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button onClick={() => openEditar(p)}
-                  className="p-2 rounded-lg text-[#555] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
+                  className="p-2 rounded-lg text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                 </button>
                 <button onClick={() => del(p.id)}
-                  className="p-2 rounded-lg text-[#555] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
+                  className="p-2 rounded-lg text-[#807c77] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
                 </button>
               </div>
@@ -123,12 +122,12 @@ export default function AdminLouvor() {
               <label className={lbl}>URL do Spotify ou YouTube *</label>
               <input className={inp} placeholder="https://open.spotify.com/playlist/..." value={form.url}
                 onChange={e => setForm({ ...form, url: e.target.value })} />
-              <p className="font-body text-[0.6rem] text-[#555] mt-1">Cole o link da playlist — o tipo é detectado automaticamente.</p>
+              <p className="font-body text-[0.62rem] text-[#807c77] mt-1">Cole o link da playlist — o tipo é detectado automaticamente.</p>
             </div>
             <ErrorBox error={msg} />
             <div className="flex gap-2 pt-1">
               <button onClick={save} disabled={saving}
-                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {saving ? 'Salvando...' : modal === 'novo' ? 'Adicionar' : 'Salvar alterações'}
               </button>
               <button onClick={() => setModal(null)}

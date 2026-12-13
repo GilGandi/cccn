@@ -16,7 +16,7 @@ type Album = {
 }
 type GalleryResponse = { albuns?: Album[]; nomePasta?: string; error?: string }
 
-const inputClass = 'mt-1 w-full rounded-lg border border-white/10 bg-[#0b0b0b] px-3 py-2.5 text-sm text-[#f0ede8] outline-none transition focus:border-[#c8b99a]/60'
+const inputClass = 'mt-1 w-full rounded-lg border border-white/10 bg-[#0b0b0b] px-3 py-2.5 text-sm text-[#f0ede8] outline-none transition focus:border-[#c8b99a]'
 
 function isVideo(item: Midia): boolean {
   return item.tipo === 'video' || /\.(3gp|avi|m4v|mkv|mov|mp4|mpeg|mpg|webm|wmv)(?:$|[?#])/i.test(item.url)
@@ -103,12 +103,12 @@ export default function AdminGaleria() {
           <h1 className="font-display text-[1.9rem] leading-tight text-[#f0ede8]">Galeria</h1>
           <p className="mt-1 font-body text-[0.9rem] text-[#aaa]">{totalFotos} foto{totalFotos === 1 ? '' : 's'} · {totalVideos} vídeo{totalVideos === 1 ? '' : 's'} · {albuns.length} álbum{albuns.length === 1 ? '' : 's'}{nomePasta ? ` · ${nomePasta}` : ''}</p>
         </div>
-        <button type="button" onClick={() => void carregar()} disabled={loading} className="rounded-md bg-[#c8b99a] px-4 py-2.5 font-body text-[0.72rem] font-semibold uppercase tracking-widest text-[#0a0a0a] transition-all hover:bg-[#d4c8b0] disabled:opacity-50">
+        <button type="button" onClick={() => void carregar()} disabled={loading} className="rounded-md bg-[#c8b99a] px-4 py-2.5 font-body text-[0.72rem] font-medium uppercase tracking-widest text-[#0a0a0a] transition-all hover:bg-[#d4c8b0] disabled:opacity-50 disabled:cursor-not-allowed">
           {loading ? 'Atualizando…' : 'Atualizar pastas'}
         </button>
       </header>
 
-      <aside className="rounded-xl border border-white/[0.1] bg-[#111] p-4 text-[0.88rem] leading-relaxed text-[#b4b0a9] sm:p-5">
+      <aside className="rounded-xl border border-white/[0.1] bg-[#111] p-4 text-[0.9rem] leading-relaxed text-[#b4b0a9] sm:p-5">
         Fotos e vídeos são somente leitura e vêm do Google Drive. Cada subpasta é um álbum; organize os arquivos no Drive e configure aqui a capa, a descrição e a categoria que aparecerão no site. Os nomes dos arquivos não são exibidos.
       </aside>
 
@@ -132,7 +132,7 @@ export default function AdminGaleria() {
                     <h2 className="font-display text-xl text-[#f0ede8]">{album.nome}</h2>
                     <p className="mt-1 font-body text-xs text-[#999]">{imagens.length} foto{imagens.length === 1 ? '' : 's'} · {videos.length} vídeo{videos.length === 1 ? '' : 's'}</p>
                   </div>
-                  <button type="button" onClick={() => void salvarAlbum(album)} disabled={salvandoId === album.id} className="rounded-md bg-[#c8b99a] px-4 py-2.5 font-body text-[0.7rem] font-semibold uppercase tracking-widest text-[#0a0a0a] transition hover:bg-[#d4c8b0] disabled:cursor-wait disabled:opacity-50">
+                  <button type="button" onClick={() => void salvarAlbum(album)} disabled={salvandoId === album.id} className="rounded-md bg-[#c8b99a] px-4 py-2.5 font-body text-[0.7rem] font-medium uppercase tracking-widest text-[#0a0a0a] transition hover:bg-[#d4c8b0] disabled:cursor-wait disabled:opacity-50 disabled:cursor-not-allowed">
                     {salvandoId === album.id ? 'Salvando…' : 'Salvar álbum'}
                   </button>
                 </header>
@@ -214,7 +214,7 @@ export default function AdminGaleria() {
                       {previewSrc ? <Image src={previewSrc} alt={`Opção de capa ${index + 1}`} fill loading="lazy" className="object-cover" unoptimized sizes="(max-width: 640px) 50vw, 20vw" /> : <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-4xl text-white/60">✧</span>}
                     </div>
                     <div className="p-2">
-                      <button type="button" onClick={() => escolherCapa(albumSeletorCapa, item)} aria-pressed={selecionada} className={`w-full rounded-md px-2 py-2 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${selecionada ? 'bg-[#c8b99a] text-[#0a0a0a]' : 'border border-white/15 text-white hover:border-[#c8b99a]/60 hover:bg-white/5'}`}>
+                      <button type="button" onClick={() => escolherCapa(albumSeletorCapa, item)} aria-pressed={selecionada} className={`w-full rounded-md px-2 py-2 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${selecionada ? 'bg-[#c8b99a] text-[#0a0a0a]' : 'border border-white/15 text-white hover:border-[#c8b99a]/60 hover:bg-white/5'}`}>
                         {selecionada ? 'Capa atual' : 'Usar como capa'}
                       </button>
                     </div>

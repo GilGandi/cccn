@@ -13,7 +13,7 @@ export default function ImageUpload({ value, onChange, label = 'Foto de fundo' }
 
   return (
     <div className="flex flex-col gap-2">
-      <label className="font-body text-[0.6rem] uppercase tracking-widest text-[#888480]">{label}</label>
+      <label className="font-body text-[0.62rem] uppercase tracking-widest text-[#888480]">{label}</label>
       {safePreview && (
         <div className="relative h-28 w-full overflow-hidden rounded border border-[rgba(240,237,232,0.12)]">
           <Image src={safePreview} alt="Prévia da imagem" fill className="object-cover" unoptimized />
@@ -26,9 +26,9 @@ export default function ImageUpload({ value, onChange, label = 'Foto de fundo' }
         onChange={event => onChange(event.target.value)}
         placeholder="https://…"
         aria-label={`URL de ${label.toLowerCase()}`}
-        className="w-full rounded-md border border-[rgba(240,237,232,0.12)] bg-[#0f0f0f] px-3 py-2.5 font-body text-[0.8rem] text-[#f0ede8] outline-none transition-colors placeholder:text-[#666] focus:border-[#c8b99a]"
+        className="w-full rounded-md border border-[rgba(240,237,232,0.12)] bg-[#0f0f0f] px-3 py-2.5 font-body text-[0.8rem] text-[#f0ede8] outline-none transition-colors placeholder:text-[#807c77] focus:border-[#c8b99a]"
       />
-      <p className="font-body text-[0.62rem] text-[#888480]/70">Cole uma URL HTTPS acessível publicamente. O upload de arquivos não está habilitado.</p>
+      <p className="font-body text-[0.62rem] text-[#888480]">Cole uma URL HTTPS acessível publicamente. O upload de arquivos não está habilitado.</p>
     </div>
   )
 }

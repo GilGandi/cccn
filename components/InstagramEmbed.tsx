@@ -2,9 +2,9 @@
 // O iframe é ampliado e deslocado dentro de uma moldura 9:16 com overflow oculto.
 export default function InstagramEmbed({ embedUrl, href, title }: { embedUrl: string; href: string; title: string }) {
   return (
-    <div className="relative flex w-full flex-col items-center gap-3 bg-gradient-to-b from-[#1a1713] to-[#0d0c0b] px-6 pb-4 pt-6">
+    <div className="relative flex w-full flex-col items-center gap-3 bg-gradient-to-b from-[#111] to-[#0a0a0a] px-6 pb-4 pt-6">
       <div
-        className="relative w-full max-w-[300px] overflow-hidden rounded-2xl bg-black shadow-[0_12px_40px_rgba(0,0,0,0.6)] ring-1 ring-[#c8b99a]/25"
+        className="relative w-full max-w-[300px] overflow-hidden rounded-xl bg-black shadow-[0_12px_40px_rgba(0,0,0,0.6)] ring-1 ring-[#c8b99a]/25"
         style={{ aspectRatio: '100 / 147', containerType: 'inline-size' }}
       >
         <iframe
