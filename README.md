@@ -55,6 +55,22 @@ npx prisma migrate dev
 npm run dev
 ```
 
+## Testes automatizados
+
+Os testes usam [Vitest](https://vitest.dev) e ficam ao lado do código (`*.test.ts` / `*.test.mjs` em `lib/`).
+Não precisam de banco: as regras de negócio são puras e os casos de uso usam o Prisma simulado (mock).
+
+```bash
+npm test               # roda todos os testes uma vez
+npm run test:watch     # modo observação, enquanto desenvolve
+npm run test:coverage  # relatório de cobertura
+npm run lint           # checagem de tipos (tsc)
+```
+
+Toda pull request (e todo push na `main`) roda o workflow **CI** (`.github/workflows/ci.yml`):
+instalação, `prisma generate`, checagem de tipos, testes e `next build`. Se qualquer etapa falhar,
+o check **Testes, tipos e build** fica vermelho e a regra de proteção da `main` bloqueia o merge.
+
 ---
 
 ## Dados da Igreja
