@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 import { rateLimit } from '@/lib/rateLimit'
 import { getClientIP } from '@/lib/apiAuth'
 import { parseJson } from '@/lib/parseJson'
@@ -10,9 +10,10 @@ import { isValidCuid } from '@/lib/validators'
 type Params = Promise<{ id: string }>
 
 export async function GET(req: NextRequest, { params }: { params: Params }) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'inscricoes')
   if (!auth.ok) return auth.response
   const { id } = await params
+  if (!isValidCuid(id)) return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
   const inscricoes = await inscricaoRepository.findByEvento(id)
   return NextResponse.json(inscricoes)
 }
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: Params }) {
   if (!parsed.ok) return parsed.response
 
   const result = await executarInscricao(eventoId, parsed.data)
-  if (!result.ok) return NextResponse.json({ error: result.error, ...(result.inscricaoId ? { inscricaoId: result.inscricaoId } : {}) }, { status: result.status })
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status })
 
   return NextResponse.json(result.inscricao)
 }

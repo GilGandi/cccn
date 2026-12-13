@@ -38,12 +38,9 @@ No serviço: **Variables → New Variable**
 ### 4. Deploy
 O Railway faz automaticamente após configurar as variáveis.
 
-### 5. Criar admin
-```bash
-curl -X POST https://SEU-DOMINIO.up.railway.app/api/seed
-```
-- Email: `admin@cccn.com.br` / Senha: `cccn@2024`
-- **Mude a senha após o primeiro login!**
+### 5. Criar o primeiro admin
+O repositório não cria nenhuma conta padrão. Crie o primeiro usuário SUPERADMIN diretamente no banco, com uma senha forte
+e única (hash bcrypt, custo 12), e troque-a periodicamente. **Nunca publique senhas neste arquivo.**
 
 ---
 

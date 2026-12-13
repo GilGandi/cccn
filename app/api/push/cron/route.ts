@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { rateLimit } from '@/lib/rateLimit'
-import { getClientIP } from '@/lib/apiAuth'
+import { getClientIP, safeEqual } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 // @ts-ignore
 import webpush from 'web-push'
@@ -9,19 +9,17 @@ if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails('mailto:admin@cccn.com.br', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY)
 }
 
+const BRT_OFFSET_H = 3 // America/Sao_Paulo = UTC-3 (sem horário de verão desde 2019)
+const JANELA_MS = 2 * 60 * 60 * 1000 // tolera atraso do cron; o dedupe evita reenvio
+
+/** Instante (UTC) em que o aviso deve sair, interpretando os horários em Brasília. */
 function calcularHoraEnvio(dataEvento: Date, horario: string): Date {
   const match = horario.match(/(\d{1,2})/)
   const horaEvento = match ? parseInt(match[1]) : 19
-  const envio = new Date(dataEvento)
-  if (horaEvento >= 18) {
-    envio.setHours(12, 30, 0, 0)
-  } else if (horaEvento >= 8) {
-    envio.setHours(8, 0, 0, 0)
-  } else {
-    envio.setDate(envio.getDate() - 1)
-    envio.setHours(20, 0, 0, 0)
-  }
-  return envio
+  const y = dataEvento.getUTCFullYear(), m = dataEvento.getUTCMonth(), d = dataEvento.getUTCDate()
+  if (horaEvento >= 18) return new Date(Date.UTC(y, m, d, 12 + BRT_OFFSET_H, 30))
+  if (horaEvento >= 8) return new Date(Date.UTC(y, m, d, 8 + BRT_OFFSET_H, 0))
+  return new Date(Date.UTC(y, m, d - 1, 20 + BRT_OFFSET_H, 0))
 }
 
 export async function GET(req: NextRequest) {
@@ -30,17 +28,19 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Muitas requisições.' }, { status: 429 })
   }
 
-  if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  // Sem CRON_SECRET configurado a rota fica fechada (antes "Bearer undefined" passava)
+  const secret = process.env.CRON_SECRET
+  if (!secret || !safeEqual(req.headers.get('authorization') ?? '', `Bearer ${secret}`)) {
     return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
   }
 
   const agora = new Date()
-  const em30min = new Date(agora.getTime() + 30 * 60 * 1000)
-  const hoje = new Date(agora); hoje.setHours(0,0,0,0)
-  const amanha = new Date(hoje); amanha.setDate(amanha.getDate() + 2)
+  const brt = new Date(agora.getTime() - BRT_OFFSET_H * 3600 * 1000)
+  const hoje = new Date(Date.UTC(brt.getUTCFullYear(), brt.getUTCMonth(), brt.getUTCDate()))
+  const limite = new Date(hoje.getTime() + 2 * 24 * 3600 * 1000)
 
   const [eventos, subscriptions] = await Promise.all([
-    prisma.evento.findMany({ where: { data: { gte: hoje, lte: amanha } }, take: 50 }),
+    prisma.evento.findMany({ where: { data: { gte: hoje, lte: limite } }, take: 50 }),
     prisma.pushSubscription.findMany(),
   ])
 
@@ -51,10 +51,18 @@ export async function GET(req: NextRequest) {
 
   for (const evento of eventos) {
     const horaEnvio = calcularHoraEnvio(evento.data, evento.horario)
-    if (horaEnvio < agora || horaEnvio > em30min) continue
+    if (horaEnvio > agora || agora.getTime() - horaEnvio.getTime() > JANELA_MS) continue
 
-    const dataFormatada = evento.data.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long' })
-    const payload = JSON.stringify({ titulo: evento.titulo, corpo: `Hoje, ${evento.horario} — ${dataFormatada}`, url: '/agenda' })
+    // Dedupe sem migration: marca o evento como avisado na tabela Config
+    const chave = `push_enviado:${evento.id}:${evento.data.toISOString().slice(0, 10)}`
+    const ja = await prisma.config.findUnique({ where: { id: chave } })
+    if (ja) continue
+    await prisma.config.create({ data: { id: chave, valor: agora.toISOString() } }).catch(() => null)
+
+    const diasAte = Math.round((evento.data.getTime() - hoje.getTime()) / (24 * 3600 * 1000))
+    const quando = diasAte <= 0 ? 'Hoje' : diasAte === 1 ? 'Amanhã' : 'Em breve'
+    const dataFormatada = evento.data.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', timeZone: 'UTC' })
+    const payload = JSON.stringify({ titulo: evento.titulo, corpo: `${quando}, ${evento.horario} — ${dataFormatada}`, url: '/agenda' })
 
     for (const sub of subscriptions) {
       const p = webpush.sendNotification(
@@ -70,5 +78,7 @@ export async function GET(req: NextRequest) {
   }
 
   await Promise.allSettled(promises)
+  // Limpa marcações antigas (> 7 dias)
+  await prisma.config.deleteMany({ where: { id: { startsWith: 'push_enviado:' }, valor: { lt: new Date(agora.getTime() - 7 * 24 * 3600 * 1000).toISOString() } } }).catch(() => null)
   return NextResponse.json({ enviados })
 }

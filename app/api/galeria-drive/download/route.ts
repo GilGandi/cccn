@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rateLimit } from '@/lib/rateLimit'
+import { getClientIP } from '@/lib/apiAuth'
+import { getGoogleDriveGallery } from '@/lib/googleDriveGallery'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -9,6 +12,16 @@ const MIME_EXTENSIONS: Record<string, string> = {
   'image/avif': 'avif', 'image/heic': 'heic', 'image/heif': 'heif', 'image/tiff': 'tif', 'image/bmp': 'bmp',
   'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/x-msvideo': 'avi',
   'video/x-matroska': 'mkv', 'video/3gpp': '3gp', 'video/mpeg': 'mpeg', 'video/x-ms-wmv': 'wmv',
+}
+
+// Só arquivos da pasta configurada da galeria (evita virar proxy aberto de qualquer arquivo do Drive)
+let permitidos: { ids: Set<string>; ate: number } | null = null
+async function idPermitido(id: string): Promise<boolean> {
+  if (!permitidos || Date.now() > permitidos.ate) {
+    const albuns = await getGoogleDriveGallery()
+    permitidos = { ids: new Set(albuns.flatMap(a => a.fotos.map(f => f.id))), ate: Date.now() + 5 * 60 * 1000 }
+  }
+  return permitidos.ids.has(id)
 }
 
 function safeBaseName(value: string | null): string {
@@ -22,6 +35,9 @@ function safeBaseName(value: string | null): string {
 }
 
 export async function GET(req: NextRequest) {
+  if (!rateLimit(`drive-dl:${getClientIP(req)}`, 120, 60 * 1000)) {
+    return NextResponse.json({ error: 'Muitas requisições.' }, { status: 429 })
+  }
   const { searchParams } = new URL(req.url)
   const id = searchParams.get('id') || ''
   if (!DRIVE_ID_PATTERN.test(id)) {
@@ -29,6 +45,9 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    if (!(await idPermitido(id))) {
+      return NextResponse.json({ error: 'Arquivo não pertence à galeria.' }, { status: 404 })
+    }
     const url = new URL('https://drive.google.com/uc')
     url.searchParams.set('export', 'download')
     url.searchParams.set('id', id)

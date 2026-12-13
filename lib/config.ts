@@ -43,6 +43,8 @@ export async function getConfigs(): Promise<Record<string, string>> {
   const map: Record<string, string> = { ...DEFAULTS }
   const chavesRemovidas = new Set(['telefone', 'telefone_link', 'whatsapp'])
   for (const row of rows) {
+    // 'push_enviado:*' é controle interno do cron de notificações, não é configuração do site
+    if (row.id.startsWith('push_enviado:')) continue
     if (!chavesRemovidas.has(row.id)) map[row.id] = row.valor
   }
   return map
