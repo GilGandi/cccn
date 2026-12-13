@@ -191,7 +191,7 @@ export default function AdminEventosInscricao() {
             <div>
               <label className={lbl}>Descrição</label>
               <RichTextEditor label="Descrição" rows={3} value={form.descricao}
-                onChange={html => setForm(f => ({ ...f, descricao: html }))} />
+                onChange={html => setForm((f: typeof form) => ({ ...f, descricao: html }))} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
