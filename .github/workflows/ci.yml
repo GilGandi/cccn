@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    # Este nome é o "status check" exigido pela regra de proteção da main.
+    name: Testes, tipos e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci --legacy-peer-deps
+
+      - name: Gerar Prisma Client
+        run: npx prisma generate
+
+      - name: Checar tipos (tsc)
+        run: npm run lint
+
+      - name: Testes automatizados
+        run: npm test
+
+      - name: Build do Next.js
+        run: npx next build
