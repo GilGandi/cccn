@@ -84,8 +84,8 @@ export default function AdminParticipantes() {
           <div className="w-6 h-6 border-2 border-[#c8b99a]/30 border-t-[#c8b99a] rounded-full animate-spin" />
         </div>
       ) : (
-      <div className="flex flex-col gap-1.5">
-        {items.length === 0 && <p className="text-center py-16 font-body text-[0.85rem] text-[#807c77]">Nenhum participante encontrado.</p>}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-1.5">
+        {items.length === 0 && <p className="col-span-full text-center py-16 font-body text-[0.85rem] text-[#807c77]">Nenhum participante encontrado.</p>}
         {items.map(p => (
           <div key={p.id} className="flex items-center gap-4 p-4 rounded-xl border border-white/[0.06] bg-[#111] group hover:border-white/[0.12] transition-all">
             <div className="w-8 h-8 rounded-full bg-[#c8b99a]/10 flex items-center justify-center text-[#c8b99a] font-display text-[0.85rem] shrink-0">

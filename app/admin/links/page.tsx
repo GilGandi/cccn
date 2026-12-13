@@ -180,7 +180,7 @@ export default function AdminLinks() {
         {links.length === 0 ? (
           <p className="font-body text-[0.8rem] text-[#807c77] py-8 text-center">Nenhum link ainda.</p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="grid grid-cols-1 xl:grid-cols-2 gap-3">
             {links.map((l, i) => (
               <li key={l.id} className={`rounded-lg border border-white/[0.06] bg-[#0f0f0f] p-3 ${l.ativo ? '' : 'opacity-60'}`}>
                 {editando === l.id ? (
