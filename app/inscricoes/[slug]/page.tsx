@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import WoodCross from '@/components/WoodCross'
 import FormInscricao from '@/components/FormInscricao'
+import RichText from '@/components/RichText'
 
 export const revalidate = 60
 
@@ -58,7 +59,7 @@ export default async function EventoPage({ params }: Props) {
           )}
 
           {evento.descricao && (
-            <p className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] mb-8">{evento.descricao}</p>
+            <RichText html={evento.descricao} className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] mb-8" />
           )}
 
           {/* Vagas */}

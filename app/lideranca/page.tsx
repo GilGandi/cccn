@@ -7,6 +7,7 @@ import WoodCross from '@/components/WoodCross'
 import ScrollReveal from '@/components/ScrollReveal'
 import { prisma } from '@/lib/prisma'
 import { safeImageSrc } from '@/lib/safeUrl'
+import RichText from '@/components/RichText'
 
 export default async function Lideranca() {
   const lideres = await prisma.lider.findMany({
@@ -76,9 +77,7 @@ export default async function Lideranca() {
                         {l.nome}
                       </h2>
                       {l.bio && (
-                        <p className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480]">
-                          {l.bio}
-                        </p>
+                        <RichText html={l.bio} className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480]" />
                       )}
                     </div>
                   </div>

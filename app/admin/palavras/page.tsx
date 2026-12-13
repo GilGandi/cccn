@@ -1,5 +1,5 @@
 'use client'
-import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
+import RichTextEditor from '@/components/admin/RichTextEditor'
 import { useEffect, useState } from 'react'
 import Modal from '@/components/admin/Modal'
 import ErrorBox from '@/components/admin/ErrorBox'
@@ -135,8 +135,8 @@ export default function AdminPalavras() {
             </div>
             <div>
               <label className={lbl}>Descrição</label>
-              <ExpandableTextarea label="Descrição" className={inp + ' resize-none'} rows={3} placeholder="Resumo ou tema da mensagem"
-                value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} />
+              <RichTextEditor label="Descrição" rows={3} placeholder="Resumo ou tema da mensagem"
+                value={form.descricao} onChange={html => setForm(f => ({ ...f, descricao: html }))} />
             </div>
             <label className="flex items-center gap-2.5 cursor-pointer select-none">
               <div className={`w-9 h-5 rounded-full transition-colors relative ${form.publicado ? 'bg-[#c8b99a]' : 'bg-white/10'}`}

@@ -4,6 +4,7 @@ import Footer from '@/components/Footer'
 import WoodCross from '@/components/WoodCross'
 import CopyPix from '@/components/CopyPix'
 import { getConfigs } from '@/lib/config'
+import RichText from '@/components/RichText'
 
 export default async function Doacoes() {
   const cfg = await getConfigs()
@@ -18,7 +19,7 @@ export default async function Doacoes() {
             <h1 className="font-display font-normal leading-[1.1] text-[#f0ede8] mb-6" style={{ fontSize: 'clamp(2.5rem,5vw,4rem)' }}>
               Apoie a obra<br /><em style={{ color: '#c8b99a' }}>de Deus</em>
             </h1>
-            <p className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480]">{cfg.doacoes_texto}</p>
+            <RichText html={cfg.doacoes_texto} className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480]" />
           </div>
           <div className="flex flex-col gap-5 p-8" style={{ border: '1px solid rgba(240,237,232,0.12)' }}>
             <div>

@@ -3,6 +3,7 @@ import { parseJson } from '@/lib/parseJson'
 import { requireAuth } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidCuid, isValidInstagramPostUrl, isValidVideoUrl } from '@/lib/validators'
+import { cleanRich } from '@/lib/richtext'
 
 type Params = Promise<{ id: string }>
 
@@ -21,7 +22,7 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
 
   const data: any = {
     titulo:    body.titulo.trim().slice(0, 200),
-    descricao: body.descricao?.trim().slice(0, 2000) || null,
+    descricao: cleanRich(body.descricao),
     pregador:  body.pregador?.trim().slice(0, 100) || null,
     publicado: typeof body.publicado === 'boolean' ? body.publicado : true,
     videoUrl:  null,

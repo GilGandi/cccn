@@ -3,6 +3,7 @@ import { requireAuth } from '@/lib/apiAuth'
 import { parseJson } from '@/lib/parseJson'
 import { prisma } from '@/lib/prisma'
 import { isValidCuid, isValidMediaUrl } from '@/lib/validators'
+import { cleanRich } from '@/lib/richtext'
 
 type Params = Promise<{ id: string }>
 
@@ -27,7 +28,7 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
 
   const data: any = {}
   if (titulo?.trim()) data.titulo = titulo.trim().slice(0, 200)
-  if (typeof descricao === 'string') data.descricao = descricao.trim().slice(0, 2000) || null
+  if (typeof descricao === 'string') data.descricao = cleanRich(descricao)
   if (fotoUrl !== undefined) {
     if (fotoUrl && !isValidMediaUrl(fotoUrl)) return NextResponse.json({ error: 'URL de foto inválida.' }, { status: 400 })
     data.fotoUrl = fotoUrl || null

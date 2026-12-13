@@ -6,6 +6,7 @@ import { parseJson } from '@/lib/parseJson'
 import { requireAuth } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidMediaUrl } from '@/lib/validators'
+import { cleanRich } from '@/lib/richtext'
 
 export async function GET() {
   const lideres = await prisma.lider.findMany({
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
     data: {
       nome:   nome.trim().slice(0, 100),
       cargo:  cargo.trim().slice(0, 100),
-      bio:    bio?.trim().slice(0, 1000) || null,
+      bio:    cleanRich(bio),
       fotoUrl: fotoUrl || null,
       ordem:  ordemNum,
     }

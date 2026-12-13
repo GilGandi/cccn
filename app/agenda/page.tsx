@@ -6,6 +6,7 @@ import WoodCross from '@/components/WoodCross'
 import AgendaFiltro from '@/components/AgendaFiltro'
 import BotaoNotificacao from '@/components/BotaoNotificacao'
 import { prisma } from '@/lib/prisma'
+import { toSafeHtml } from '@/lib/richtext'
 
 export default async function Agenda() {
   const hoje = new Date()
@@ -37,7 +38,7 @@ export default async function Agenda() {
           </h1>
         </div>
       </div>
-      <AgendaFiltro eventos={JSON.parse(JSON.stringify(eventos))} categorias={JSON.parse(JSON.stringify(categorias))} />
+      <AgendaFiltro eventos={JSON.parse(JSON.stringify(eventos.map(ev => ({ ...ev, descricao: toSafeHtml(ev.descricao) || null }))))} categorias={JSON.parse(JSON.stringify(categorias))} />
       <Footer />
     </main>
   )

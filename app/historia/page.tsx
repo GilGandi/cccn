@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma'
 import Image from 'next/image'
 import { safeImageSrc } from '@/lib/safeUrl'
 import ScrollReveal from '@/components/ScrollReveal'
+import RichText from '@/components/RichText'
 
 export default async function Historia() {
   const [cfg, lideres, fotosDb] = await Promise.all([
@@ -33,7 +34,7 @@ export default async function Historia() {
 
       <div className="max-w-[900px] mx-auto px-6 sm:px-10 lg:px-16 pb-16">
         <div className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] flex flex-col gap-6 max-w-[660px]">
-          {paragrafos.map((p, i) => <p key={i}>{p}</p>)}
+          {paragrafos.map((p, i) => <RichText key={i} html={p} />)}
         </div>
       </div>
 
@@ -92,7 +93,7 @@ export default async function Historia() {
                 <div>
                   <div className="font-display text-[1.15rem] text-[#f0ede8]">{l.nome}</div>
                   <div className="font-body text-[0.65rem] tracking-widest uppercase text-[#c8b99a] mt-0.5 mb-2">{l.cargo}</div>
-                  {l.bio && <p className="font-body font-light text-[0.85rem] text-[#888480] leading-relaxed">{l.bio}</p>}
+                  {l.bio && <RichText html={l.bio} className="font-body font-light text-[0.85rem] text-[#888480] leading-relaxed" />}
                 </div>
               </div>
             ))}

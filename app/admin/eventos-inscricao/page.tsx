@@ -1,5 +1,5 @@
 'use client'
-import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
+import RichTextEditor from '@/components/admin/RichTextEditor'
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Modal from '@/components/admin/Modal'
@@ -190,8 +190,8 @@ export default function AdminEventosInscricao() {
             </div>
             <div>
               <label className={lbl}>Descrição</label>
-              <ExpandableTextarea label="Descrição" className={inp + ' resize-none'} rows={3} value={form.descricao}
-                onChange={e => setForm({ ...form, descricao: e.target.value })} />
+              <RichTextEditor label="Descrição" rows={3} value={form.descricao}
+                onChange={html => setForm(f => ({ ...f, descricao: html }))} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
