@@ -1,13 +1,13 @@
 export const revalidate = 0
 
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 import { parseJson } from '@/lib/parseJson'
 import { participanteRepository } from '@/lib/repositories/participanteRepository'
 import { apiError } from '@/lib/apiError'
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'participantes')
   if (!auth.ok) return auth.response
 
   const q = req.nextUrl.searchParams.get('q')?.trim() || ''
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   // Cadastro pelo admin (não pelo formulário público)
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'participantes')
   if (!auth.ok) return auth.response
 
   const parsed = await parseJson(req)

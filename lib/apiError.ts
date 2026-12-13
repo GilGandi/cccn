@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-/** Retorna um erro 500 com detalhes do Prisma/Node para facilitar debug */
+/** Retorna um erro 500 genérico; os detalhes ficam só no log do servidor. */
 export function apiError(e: any, context: string): NextResponse {
   const message = e?.message || 'Erro desconhecido'
   const code    = e?.code    || null
@@ -9,15 +9,8 @@ export function apiError(e: any, context: string): NextResponse {
   // Log no servidor
   console.error(`[${context}]`, message, code, meta)
 
-  // Detalhes na resposta — ajuda a diagnosticar sem precisar de console
-  const detail = [
-    message,
-    code    ? `Código: ${code}` : null,
-    meta    ? `Meta: ${meta}`   : null,
-  ].filter(Boolean).join(' | ')
-
   return NextResponse.json(
-    { error: 'Erro interno no servidor.', detail },
+    { error: 'Erro interno no servidor.' },
     { status: 500 }
   )
 }

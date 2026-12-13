@@ -50,7 +50,7 @@ export const participanteRepository = {
   },
 
   async findByNomeApenas(nomeNorm: string) {
-    const todos = await prisma.participante.findMany({ take: 500 })
+    const todos = await prisma.participante.findMany({ select: { id: true, nome: true }, take: 500 })
     return todos.find(p => normalizarNome(p.nome) === nomeNorm) ?? null
   },
 

@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getToken } from 'next-auth/jwt'
+import { prisma } from '@/lib/prisma'
+import { timingSafeEqual } from 'crypto'
 
 export type AuthResult =
-  | { ok: true; userId: string; role: string; permissoes: Record<string, boolean> }
+  | { ok: true; userId: string; role: string; permissoes: Record<string, boolean>; temPerfil: boolean }
   | { ok: false; response: NextResponse }
 
 const ROLE_LEVEL: Record<string, number> = { SUPERADMIN: 3, ADMIN: 2, EDITOR: 1 }
@@ -16,17 +18,29 @@ export function canManageRole(managerRole: string, targetRole: string): boolean 
 }
 
 export async function requireAuth(req: NextRequest): Promise<AuthResult> {
-  const token = await getToken({
-    req,
-    secret: process.env.NEXTAUTH_SECRET,
-    cookieName: '__Secure-next-auth.session-token',
-  })
-  if (!token) return { ok: false, response: NextResponse.json({ error: 'Não autorizado' }, { status: 401 }) }
+  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
+  if (!token?.id) return { ok: false, response: NextResponse.json({ error: 'Não autorizado' }, { status: 401 }) }
+
+  // Papel e permissões vêm SEMPRE do banco: o token (válido por até 8 h) pode estar desatualizado
+  // (usuário excluído, rebaixado ou com perfil alterado depois do login).
+  let user: { id: string; role: string; perfil: { permissoes: string } | null } | null = null
+  try {
+    user = await prisma.user.findUnique({
+      where: { id: token.id as string },
+      select: { id: true, role: true, perfil: { select: { permissoes: true } } },
+    })
+  } catch {
+    return { ok: false, response: NextResponse.json({ error: 'Erro ao validar sessão.' }, { status: 503 }) }
+  }
+  if (!user) return { ok: false, response: NextResponse.json({ error: 'Não autorizado' }, { status: 401 }) }
 
   let permissoes: Record<string, boolean> = {}
-  try { permissoes = (token.permissoes as any) || {} } catch {}
-
-  return { ok: true, userId: (token.id as string) ?? '', role: (token.role as string) ?? 'EDITOR', permissoes }
+  let temPerfil = false
+  if (user.perfil) {
+    temPerfil = true
+    try { permissoes = JSON.parse(user.perfil.permissoes) || {} } catch { permissoes = {} }
+  }
+  return { ok: true, userId: user.id, role: user.role, permissoes, temPerfil }
 }
 
 export async function requireAdmin(req: NextRequest): Promise<AuthResult> {
@@ -48,13 +62,30 @@ export async function requirePermissao(req: NextRequest, permissao: string): Pro
   const auth = await requireAuth(req)
   if (!auth.ok) return auth
   // SUPERADMIN sempre tem tudo
-  if (auth.role === 'SUPERADMIN') return auth
+  if (auth.role === 'SUPERADMIN' || auth.role === 'ADMIN') return auth
+  // Usuário sem perfil associado mantém o comportamento legado (acesso de editor)
+  if (!auth.temPerfil) return auth
   if (!auth.permissoes[permissao]) return { ok: false, response: NextResponse.json({ error: `Sem permissão: ${permissao}` }, { status: 403 }) }
   return auth
 }
 
+/** Comparação de segredos em tempo constante. */
+export function safeEqual(a: string, b: string): boolean {
+  const ba = Buffer.from(a), bb = Buffer.from(b)
+  return ba.length === bb.length && timingSafeEqual(ba, bb)
+}
+
+/**
+ * IP do cliente. Atrás de proxy o ÚLTIMO valor de X-Forwarded-For é o que o proxy da hospedagem
+ * acrescentou (o primeiro pode ser forjado pelo cliente). Configure TRUSTED_PROXY_HOPS se houver
+ * mais de um proxy na frente (padrão 1).
+ */
 export function getClientIP(req: NextRequest): string {
   const xff = req.headers.get('x-forwarded-for')
-  if (xff) return xff.split(',')[0].trim()
+  if (xff) {
+    const parts = xff.split(',').map(p => p.trim()).filter(Boolean)
+    const hops = Math.max(1, parseInt(process.env.TRUSTED_PROXY_HOPS || '1', 10) || 1)
+    if (parts.length) return parts[Math.max(0, parts.length - hops)]
+  }
   return req.headers.get('x-real-ip') || 'unknown'
 }

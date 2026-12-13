@@ -2,7 +2,7 @@ export const revalidate = 60
 
 import { NextRequest, NextResponse } from 'next/server'
 import { parseJson } from '@/lib/parseJson'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidInstagramPostUrl, isValidVideoUrl } from '@/lib/validators'
 import { cleanRich } from '@/lib/richtext'
@@ -17,14 +17,14 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'palavras')
   if (!auth.ok) return auth.response
 
   const parsed = await parseJson(req)
   if (!parsed.ok) return parsed.response
   const body = parsed.data
 
-  if (!body.titulo?.trim()) return NextResponse.json({ error: 'Título é obrigatório.' }, { status: 400 })
+  if (typeof body.titulo !== 'string' || !body.titulo.trim()) return NextResponse.json({ error: 'Título é obrigatório.' }, { status: 400 })
   const mediaUrl = typeof body.videoUrl === 'string' ? body.videoUrl.trim() : ''
   if (mediaUrl && !isValidVideoUrl(mediaUrl) && !isValidInstagramPostUrl(mediaUrl))
     return NextResponse.json({ error: 'Link inválido. Use um vídeo do YouTube/Vimeo ou uma publicação/reel do Instagram.' }, { status: 400 })
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
       titulo:    body.titulo.trim().slice(0, 200),
       descricao: cleanRich(body.descricao),
       videoUrl:  mediaUrl.slice(0, 500) || null,
-      pregador:  body.pregador?.trim().slice(0, 100) || null,
+      pregador:  (typeof body.pregador === 'string' ? body.pregador.trim().slice(0, 100) : '') || null,
       data:      dataObj ?? new Date(),
       publicado: body.publicado ?? true,
     }

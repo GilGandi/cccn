@@ -4,15 +4,23 @@ import { getClientIP } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { richToText } from '@/lib/richtext'
 
+/** Extrai hora e minuto de "19:30", "19h30" ou "19h"; valores inválidos viram 0. */
+function horaMinuto(horario: string): [number, number] {
+  const mt = horario.match(/(\d{1,2})\s*(?:[:h]\s*(\d{2}))?/)
+  const h = mt ? Math.min(23, parseInt(mt[1], 10)) : 0
+  const m = mt?.[2] ? Math.min(59, parseInt(mt[2], 10)) : 0
+  return [h, m]
+}
+
 function toIcal(date: Date, horario: string): string {
-  const [h, m] = horario.split(':').map(Number)
+  const [h, m] = horaMinuto(horario)
   const d = new Date(date)
   d.setUTCHours((h || 0) + 3, m || 0, 0, 0) // BRT → UTC
   return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 }
 
 function escapeIcal(str: string): string {
-  return str.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
+  return str.replace(/\r\n?/g, '\n').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
 }
 
 export async function GET(req: NextRequest) {
@@ -42,7 +50,7 @@ export async function GET(req: NextRequest) {
     'X-WR-TIMEZONE:America/Sao_Paulo',
     ...eventos.map(ev => {
       const dtstart = toIcal(ev.data, ev.horario)
-      const [h, m] = ev.horario.split(':').map(Number)
+      const [h, m] = horaMinuto(ev.horario)
       const fim = new Date(ev.data)
       fim.setUTCHours((h || 0) + 3 + 2, m || 0, 0, 0)
       const dtend = fim.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')

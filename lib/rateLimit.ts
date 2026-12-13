@@ -18,6 +18,22 @@ export function rateLimit(key: string, max: number, windowMs: number): boolean {
   return true
 }
 
+/** true se a chave já atingiu o limite (não consome). */
+export function isRateLimited(key: string, max: number, _windowMs?: number): boolean {
+  const e = store.get(key)
+  return !!e && Date.now() <= e.reset && e.count >= max
+}
+
+/** Registra uma ocorrência (ex.: tentativa de login falha). */
+export function rateLimitHit(key: string, windowMs: number): void {
+  const now = Date.now()
+  const e = store.get(key)
+  if (!e || now > e.reset) store.set(key, { count: 1, reset: now + windowMs })
+  else e.count++
+}
+
+export function rateLimitReset(key: string): void { store.delete(key) }
+
 // Limpeza periódica para evitar memory leak
 if (typeof globalThis !== 'undefined' && !(globalThis as any).__rateLimitCleanup) {
   ;(globalThis as any).__rateLimitCleanup = setInterval(() => {

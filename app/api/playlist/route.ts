@@ -3,7 +3,7 @@ export const revalidate = 300
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError } from '@/lib/apiError'
 import { parseJson } from '@/lib/parseJson'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidPlaylistUrl } from '@/lib/validators'
 
@@ -17,7 +17,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'louvor')
   if (!auth.ok) return auth.response
 
   const parsed = await parseJson(req)
@@ -25,13 +25,15 @@ export async function POST(req: NextRequest) {
   const body = parsed.data
 
   const { titulo, url } = body
-  if (!titulo?.trim()) return NextResponse.json({ error: 'Título é obrigatório.' }, { status: 400 })
-  if (!url?.trim())    return NextResponse.json({ error: 'URL é obrigatória.' }, { status: 400 })
+  if (typeof titulo !== 'string' || !titulo.trim()) return NextResponse.json({ error: 'Título é obrigatório.' }, { status: 400 })
+  if (typeof url !== 'string' || !url.trim()) return NextResponse.json({ error: 'URL é obrigatória.' }, { status: 400 })
   if (!isValidPlaylistUrl(url))
     return NextResponse.json({ error: 'URL inválida. Use Spotify ou YouTube.' }, { status: 400 })
 
-  const tipo = url.includes('spotify') ? 'spotify'
-    : (url.includes('youtube') || url.includes('youtu.be')) ? 'youtube'
+  // Tipo pelo HOST (validado), não por trecho do texto da URL
+  const host = new URL(url.trim()).hostname
+  const tipo = host.endsWith('spotify.com') ? 'spotify'
+    : (host.endsWith('youtube.com') || host === 'youtu.be' || host === 'www.youtu.be') ? 'youtube'
     : 'outro'
 
   const playlist = await prisma.playlist.create({
