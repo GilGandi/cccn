@@ -23,16 +23,19 @@ export async function requireAuth(req: NextRequest): Promise<AuthResult> {
 
   // Papel e permissões vêm SEMPRE do banco: o token (válido por até 8 h) pode estar desatualizado
   // (usuário excluído, rebaixado ou com perfil alterado depois do login).
-  let user: { id: string; role: string; perfil: { permissoes: string } | null } | null = null
+  let user: { id: string; role: string; passwordChangedAt: Date | null; perfil: { permissoes: string } | null } | null = null
   try {
     user = await prisma.user.findUnique({
       where: { id: token.id as string },
-      select: { id: true, role: true, perfil: { select: { permissoes: true } } },
+      select: { id: true, role: true, passwordChangedAt: true, perfil: { select: { permissoes: true } } },
     })
   } catch {
     return { ok: false, response: NextResponse.json({ error: 'Erro ao validar sessão.' }, { status: 503 }) }
   }
   if (!user) return { ok: false, response: NextResponse.json({ error: 'Não autorizado' }, { status: 401 }) }
+  // Senha trocada/redefinida depois que este login foi emitido: a sessão antiga deixa de valer
+  if (user.passwordChangedAt && typeof token.iat === 'number' && token.iat < Math.floor(user.passwordChangedAt.getTime() / 1000))
+    return { ok: false, response: NextResponse.json({ error: 'Sessão expirada. Entre novamente.' }, { status: 401 }) }
 
   let permissoes: Record<string, boolean> = {}
   let temPerfil = false

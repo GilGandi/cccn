@@ -30,6 +30,8 @@ No serviço: **Variables → New Variable**
 | `DATABASE_URL` | Gerado automaticamente |
 | `NEXTAUTH_URL` | `https://SEU-DOMINIO.up.railway.app` |
 | `NEXTAUTH_SECRET` | `openssl rand -base64 32` |
+| `RESEND_API_KEY` | Chave da API do Resend (envio do e-mail de redefinição de senha) |
+| `MAIL_FROM` | Remetente verificado no Resend, ex.: `CCCN <nao-responder@seudominio.com>` |
 | `CLOUDINARY_CLOUD_NAME` | Seu cloud name |
 | `CLOUDINARY_API_KEY` | Sua API key |
 | `CLOUDINARY_API_SECRET` | Seu API secret |

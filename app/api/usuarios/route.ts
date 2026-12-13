@@ -25,14 +25,14 @@ export async function POST(req: NextRequest) {
   if (!parsed.ok) return parsed.response
 
   try {
-    const { name, username, password, role, perfilId } = parsed.data
-    const result = await criarUsuario({ name, username, password, role, perfilId, actorRole: auth.role })
+    const { name, username, password, role, perfilId, email } = parsed.data
+    const result = await criarUsuario({ name, username, password, role, perfilId, email, actorRole: auth.role })
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status })
     return NextResponse.json(result.user)
   } catch (e: any) {
     console.error('[POST /api/usuarios]', e?.message, e?.code)
     // Erros conhecidos do Prisma
-    if (e?.code === 'P2002') return NextResponse.json({ error: 'Username já está em uso.' }, { status: 400 })
+    if (e?.code === 'P2002') return NextResponse.json({ error: 'Username ou e-mail já está em uso.' }, { status: 400 })
     if (e?.message?.includes('invalid input value for enum')) {
       return NextResponse.json({ error: 'Role inválido. Refaça login e tente novamente.' }, { status: 400 })
     }

@@ -7,7 +7,7 @@ const ADMIN_ONLY = ['/admin/usuarios', '/admin/configuracoes', '/admin/home', '/
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
-  if (pathname === '/admin/login' || pathname.startsWith('/api/')) {
+  if (pathname === '/admin/login' || pathname === '/admin/esqueci-senha' || pathname === '/admin/redefinir-senha' || pathname.startsWith('/api/')) {
     return NextResponse.next()
   }
 

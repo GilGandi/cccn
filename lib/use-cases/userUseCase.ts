@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { userRepository } from '@/lib/repositories/userRepository'
 import { validateUsername } from '@/lib/domain/rules'
+import { validarSenha, normalizarEmail } from '@/lib/domain/senha'
 
 export async function criarUsuario(data: {
   name: string
@@ -9,6 +10,7 @@ export async function criarUsuario(data: {
   password: string
   role: string
   perfilId?: string | null
+  email?: unknown
   actorRole: string
 }) {
   if (typeof data.username !== 'string' || typeof data.password !== 'string' || typeof data.name !== 'string')
@@ -17,8 +19,12 @@ export async function criarUsuario(data: {
   if (usernameError) return { ok: false, error: usernameError, status: 400 }
 
   if (!data.name?.trim()) return { ok: false, error: 'Nome é obrigatório.', status: 400 }
-  if (!data.password || data.password.length < 8)
-    return { ok: false, error: 'Senha deve ter mínimo 8 caracteres.', status: 400 }
+  const em = normalizarEmail(data.email)
+  if (!em.ok) return { ok: false, error: em.error, status: 400 }
+  const erroSenha = validarSenha(data.password, { username: data.username, email: em.email })
+  if (erroSenha) return { ok: false, error: erroSenha, status: 400 }
+  if (em.email && await prisma.user.findUnique({ where: { email: em.email }, select: { id: true } }))
+    return { ok: false, error: 'E-mail já está em uso.', status: 400 }
 
   const allowedRoles = ['EDITOR', ...(data.actorRole === 'SUPERADMIN' ? ['ADMIN'] : [])]
   const role = allowedRoles.includes(data.role) ? data.role : 'EDITOR'
@@ -38,7 +44,7 @@ export async function criarUsuario(data: {
   if (exists) return { ok: false, error: 'Username já está em uso.', status: 400 }
 
   const passwordHash = await bcrypt.hash(data.password, 12)
-  const user = await userRepository.create({ name: data.name.trim().slice(0, 100), username: data.username.toLowerCase(), passwordHash, role, perfilId: data.perfilId ?? null })
+  const user = await userRepository.create({ name: data.name.trim().slice(0, 100), username: data.username.toLowerCase(), passwordHash, role, perfilId: data.perfilId ?? null, email: em.email })
   return { ok: true, user }
 }
 
