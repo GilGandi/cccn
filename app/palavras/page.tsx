@@ -2,6 +2,7 @@ export const revalidate = 0
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import WoodCross from '@/components/WoodCross'
+import InstagramEmbed from '@/components/InstagramEmbed'
 import { prisma } from '@/lib/prisma'
 
 function getEmbedUrl(rawUrl: string): { url: string; isInstagram: boolean } | null {
@@ -65,12 +66,15 @@ export default async function Palavras() {
               const media = palavra.videoUrl ? getEmbedUrl(palavra.videoUrl) : null
               return (
                 <article key={palavra.id} className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111]">
-                  {media && (
-                    <div className={`relative w-full overflow-hidden bg-black ${media.isInstagram ? 'min-h-[540px]' : ''}`} style={media.isInstagram ? undefined : { aspectRatio: '16 / 9' }}>
+                  {media && media.isInstagram && palavra.videoUrl && (
+                    <InstagramEmbed embedUrl={media.url} href={palavra.videoUrl} title={palavra.titulo} />
+                  )}
+                  {media && !media.isInstagram && (
+                    <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
                       <iframe
                         src={media.url}
-                        title={`${media.isInstagram ? 'Publicação do Instagram' : 'Vídeo'}: ${palavra.titulo}`}
-                        className={media.isInstagram ? 'absolute inset-0 h-full w-full min-h-[540px] border-0' : 'absolute inset-0 h-full w-full border-0'}
+                        title={`Vídeo: ${palavra.titulo}`}
+                        className="absolute inset-0 h-full w-full border-0"
                         loading="lazy"
                         allow="encrypted-media; picture-in-picture; fullscreen"
                         allowFullScreen
