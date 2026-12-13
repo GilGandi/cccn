@@ -1,19 +1,12 @@
-import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
+import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
-import { authOptions } from "@/lib/auth";
+import { requireAdmin } from "@/lib/apiAuth";
 import { prisma } from "@/lib/prisma";
 import { isFontKey } from "@/lib/font-options";
 
-async function isLogged() {
-  const session = await getServerSession(authOptions);
-  return !!session?.user;
-}
-
-export async function GET() {
-  if (!(await isLogged())) {
-    return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
-  }
+export async function GET(req: NextRequest) {
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
   const settings = await prisma.siteSettings.findUnique({
     where: { id: "singleton" },
   });
@@ -21,10 +14,9 @@ export async function GET() {
   return NextResponse.json({ fontKey });
 }
 
-export async function POST(req: Request) {
-  if (!(await isLogged())) {
-    return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
-  }
+export async function POST(req: NextRequest) {
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
   const body = await req.json().catch(() => null);
   if (!isFontKey(body?.fontKey)) {
     return NextResponse.json({ error: "Fonte inválida" }, { status: 400 });

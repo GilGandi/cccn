@@ -2,7 +2,7 @@ export const revalidate = 60
 
 import { NextRequest, NextResponse } from 'next/server'
 import { parseJson } from '@/lib/parseJson'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidCuid } from '@/lib/validators'
 import { gerarOcorrencias } from '@/lib/domain/rules'
@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
 const RECORRENCIAS = ['NENHUMA','SEMANAL','QUINZENAL','MENSAL']
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'agenda')
   if (!auth.ok) return auth.response
 
   const parsed = await parseJson(req)
@@ -43,8 +43,8 @@ export async function POST(req: NextRequest) {
 
   const { titulo, descricao, data, horario, categoriaId, recorrencia, recorrenciaFim } = body
 
-  if (!titulo?.trim()) return NextResponse.json({ error: 'Título é obrigatório.' }, { status: 400 })
-  if (!horario?.trim()) return NextResponse.json({ error: 'Horário é obrigatório.' }, { status: 400 })
+  if (typeof titulo !== 'string' || !titulo.trim()) return NextResponse.json({ error: 'Título é obrigatório.' }, { status: 400 })
+  if (typeof horario !== 'string' || !horario.trim() || !/^\d{1,2}:\d{2}$/.test(horario.trim())) return NextResponse.json({ error: 'Horário é obrigatório.' }, { status: 400 })
 
   const dataObj = new Date(data)
   if (!data || isNaN(dataObj.getTime())) return NextResponse.json({ error: 'Data inválida.' }, { status: 400 })

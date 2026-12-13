@@ -2,7 +2,7 @@ export const revalidate = 60
 
 import { NextRequest, NextResponse } from 'next/server'
 import { parseJson } from '@/lib/parseJson'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidHexColor, isValidMediaUrl } from '@/lib/validators'
 
@@ -15,7 +15,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'agenda')
   if (!auth.ok) return auth.response
 
   const parsed = await parseJson(req)

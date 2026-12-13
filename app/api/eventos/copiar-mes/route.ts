@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { parseJson } from '@/lib/parseJson'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidCuid } from '@/lib/validators'
 import { cleanRich } from '@/lib/richtext'
 import { ehDuplicado } from '@/lib/domain/agendaCopy'
 
 const MAX_DATAS = 300
+const MAX_ITENS = 100
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 
 // Copia eventos escolhidos para as datas escolhidas. Os dados do evento vêm do banco (não do cliente);
 // o cliente só informa quais eventos e para quais datas.
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'agenda')
   if (!auth.ok) return auth.response
 
   const parsed = await parseJson(req)
@@ -21,12 +22,13 @@ export async function POST(req: NextRequest) {
   if (!Array.isArray(itens) || itens.length === 0)
     return NextResponse.json({ error: 'Nada selecionado para copiar.' }, { status: 400 })
 
+  if (itens.length > MAX_ITENS) return NextResponse.json({ error: 'Itens demais.' }, { status: 400 })
   let total = 0
   for (const it of itens) {
     if (!it || !isValidCuid(it.eventoId) || !Array.isArray(it.datas))
       return NextResponse.json({ error: 'Item inválido.' }, { status: 400 })
     for (const d of it.datas) {
-      if (typeof d !== 'string' || !ISO.test(d) || isNaN(new Date(d).getTime()))
+      if (typeof d !== 'string' || !ISO.test(d) || isNaN(new Date(d).getTime()) || new Date(d).toISOString().slice(0, 10) !== d || +d.slice(0, 4) < 2000 || +d.slice(0, 4) > 2100)
         return NextResponse.json({ error: `Data inválida: ${String(d).slice(0, 20)}` }, { status: 400 })
       total++
     }

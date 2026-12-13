@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs'
+import { prisma } from '@/lib/prisma'
 import { userRepository } from '@/lib/repositories/userRepository'
 import { canDeleteUser, validateUsername } from '@/lib/domain/rules'
 
@@ -10,6 +11,8 @@ export async function criarUsuario(data: {
   perfilId?: string | null
   actorRole: string
 }) {
+  if (typeof data.username !== 'string' || typeof data.password !== 'string' || typeof data.name !== 'string')
+    return { ok: false, error: 'Dados inválidos.', status: 400 }
   const usernameError = validateUsername(data.username)
   if (usernameError) return { ok: false, error: usernameError, status: 400 }
 
@@ -22,6 +25,14 @@ export async function criarUsuario(data: {
 
   if (data.actorRole === 'ADMIN' && role === 'ADMIN')
     return { ok: false, error: 'Somente o Super Admin pode criar administradores.', status: 403 }
+
+  if (data.perfilId != null) {
+    if (typeof data.perfilId !== 'string') return { ok: false, error: 'Perfil de acesso inválido.', status: 400 }
+    const perfil = await prisma.perfil.findUnique({ where: { id: data.perfilId }, select: { id: true } })
+    if (!perfil) return { ok: false, error: 'O perfil selecionado não existe.', status: 400 }
+    const esperado = data.perfilId === 'perfil_superadmin' ? 'SUPERADMIN' : data.perfilId === 'perfil_admin' ? 'ADMIN' : 'EDITOR'
+    if (esperado !== role) return { ok: false, error: 'O papel e o perfil selecionados não correspondem.', status: 400 }
+  }
 
   const exists = await userRepository.usernameExists(data.username)
   if (exists) return { ok: false, error: 'Username já está em uso.', status: 400 }

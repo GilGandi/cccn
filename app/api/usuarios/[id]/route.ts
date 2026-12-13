@@ -29,8 +29,8 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
   if (!parsed.ok) return parsed.response
   const { name, username, password, role, perfilId } = parsed.data
 
-  if (!name?.trim()) return NextResponse.json({ error: 'Nome é obrigatório.' }, { status: 400 })
-  if (!username?.trim() || !/^[a-z0-9._-]{3,50}$/i.test(username))
+  if (typeof name !== 'string' || !name.trim()) return NextResponse.json({ error: 'Nome é obrigatório.' }, { status: 400 })
+  if (typeof username !== 'string' || !username.trim() || !/^[a-z0-9._-]{3,50}$/i.test(username))
     return NextResponse.json({ error: 'Username inválido.' }, { status: 400 })
   if (password && (typeof password !== 'string' || password.length < 8 || password.length > 200))
     return NextResponse.json({ error: 'Senha deve ter entre 8 e 200 caracteres.' }, { status: 400 })

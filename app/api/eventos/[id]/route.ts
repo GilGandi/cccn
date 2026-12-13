@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { parseJson } from '@/lib/parseJson'
-import { requireAuth } from '@/lib/apiAuth'
+import { requirePermissao } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidCuid } from '@/lib/validators'
 import { cleanRich } from '@/lib/richtext'
@@ -8,7 +8,7 @@ import { cleanRich } from '@/lib/richtext'
 type Params = Promise<{ id: string }>
 
 export async function PUT(req: NextRequest, { params }: { params: Params }) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'agenda')
   if (!auth.ok) return auth.response
 
   const { id } = await params
@@ -20,8 +20,8 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
 
   const { titulo, descricao, data, horario, categoriaId } = body
 
-  if (!titulo?.trim()) return NextResponse.json({ error: 'Título é obrigatório.' }, { status: 400 })
-  if (!horario?.trim()) return NextResponse.json({ error: 'Horário é obrigatório.' }, { status: 400 })
+  if (typeof titulo !== 'string' || !titulo.trim()) return NextResponse.json({ error: 'Título é obrigatório.' }, { status: 400 })
+  if (typeof horario !== 'string' || !horario.trim() || !/^\d{1,2}:\d{2}$/.test(horario.trim())) return NextResponse.json({ error: 'Horário é obrigatório.' }, { status: 400 })
 
   const dataObj = new Date(data)
   if (!data || isNaN(dataObj.getTime())) return NextResponse.json({ error: 'Data inválida.' }, { status: 400 })
@@ -49,7 +49,7 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: Params }) {
-  const auth = await requireAuth(req)
+  const auth = await requirePermissao(req, 'agenda')
   if (!auth.ok) return auth.response
   const { id } = await params
   if (!isValidCuid(id)) return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
