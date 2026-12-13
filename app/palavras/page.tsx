@@ -1,4 +1,6 @@
 export const revalidate = 0
+import type { Metadata } from 'next'
+import { OG_BASE } from '@/lib/site'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import WoodCross from '@/components/WoodCross'
@@ -33,6 +35,13 @@ function getEmbedUrl(rawUrl: string): { url: string; isInstagram: boolean } | nu
     return null
   }
   return null
+}
+
+export const metadata: Metadata = {
+  title: 'Palavras',
+  description: 'Mensagens e palavras ministradas na Comunidade Cristã de Campos Novos (CCCN).',
+  alternates: { canonical: '/palavras' },
+  openGraph: { ...OG_BASE, title: 'Palavras — CCCN', description: 'Mensagens e palavras ministradas na Comunidade Cristã de Campos Novos (CCCN).', url: '/palavras' },
 }
 
 export default async function Palavras() {

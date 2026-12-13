@@ -1,10 +1,19 @@
 export const revalidate = 0
+import type { Metadata } from 'next'
+import { OG_BASE } from '@/lib/site'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import WoodCross from '@/components/WoodCross'
 import CopyPix from '@/components/CopyPix'
 import { getConfigs } from '@/lib/config'
 import RichText from '@/components/RichText'
+
+export const metadata: Metadata = {
+  title: 'Doações e ofertas',
+  description: 'Contribua com a Comunidade Cristã de Campos Novos (CCCN): dízimos e ofertas via PIX.',
+  alternates: { canonical: '/doacoes' },
+  openGraph: { ...OG_BASE, title: 'Doações e ofertas — CCCN', description: 'Contribua com a Comunidade Cristã de Campos Novos (CCCN): dízimos e ofertas via PIX.', url: '/doacoes' },
+}
 
 export default async function Doacoes() {
   const cfg = await getConfigs()

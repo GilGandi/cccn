@@ -9,7 +9,7 @@ export const revalidate = 0
 
 // Página "secreta": só quem tem o endereço acessa. Fora do menu, rodapé e buscadores.
 export const metadata: Metadata = {
-  title: 'Links — CCCN',
+  title: { absolute: 'Links — CCCN' },
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
 }
 

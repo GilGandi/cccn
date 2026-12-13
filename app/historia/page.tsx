@@ -1,4 +1,6 @@
 export const revalidate = 0
+import type { Metadata } from 'next'
+import { OG_BASE } from '@/lib/site'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import WoodCross from '@/components/WoodCross'
@@ -8,6 +10,13 @@ import Image from 'next/image'
 import { safeImageSrc } from '@/lib/safeUrl'
 import ScrollReveal from '@/components/ScrollReveal'
 import RichText from '@/components/RichText'
+
+export const metadata: Metadata = {
+  title: 'Nossa história',
+  description: 'Conheça a história da Comunidade Cristã de Campos Novos (CCCN), Ministério Apostólico do Coração de Deus, fundada em 2013 em Campos Novos – SC.',
+  alternates: { canonical: '/historia' },
+  openGraph: { ...OG_BASE, title: 'Nossa história — CCCN', description: 'Conheça a história da Comunidade Cristã de Campos Novos (CCCN), Ministério Apostólico do Coração de Deus, fundada em 2013 em Campos Novos – SC.', url: '/historia' },
+}
 
 export default async function Historia() {
   const [cfg, lideres, fotosDb] = await Promise.all([
