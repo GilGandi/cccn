@@ -7,16 +7,16 @@ import { prisma } from '@/lib/prisma'
 import Image from 'next/image'
 import { safeImageSrc } from '@/lib/safeUrl'
 import ScrollReveal from '@/components/ScrollReveal'
-import { fotosHistoria } from '@/lib/historiaFotos'
 
 export default async function Historia() {
-  const [cfg, lideres] = await Promise.all([
+  const [cfg, lideres, fotosDb] = await Promise.all([
     getConfigs(),
     prisma.lider.findMany({ where: { ativo: true }, orderBy: { ordem: 'asc' } }).catch(() => []),
+    prisma.historiaFoto.findMany({ select: { id: true, legenda: true, ano: true }, orderBy: [{ ordem: 'asc' }, { createdAt: 'asc' }] }).catch(() => []),
   ])
 
   const paragrafos = [cfg.historia_p1, cfg.historia_p2, cfg.historia_p3].filter(Boolean)
-  const fotos = fotosHistoria.length > 0 ? fotosHistoria : Array.from({ length: 12 }, () => null)
+  const fotos = fotosDb.map(f => ({ src: `/api/historia-fotos/${f.id}/imagem`, legenda: f.legenda ?? undefined, ano: f.ano ?? undefined }))
 
   return (
     <main className="bg-[#0a0a0a] text-[#f0ede8]">
@@ -38,15 +38,16 @@ export default async function Historia() {
       </div>
 
       {/* Fotos */}
+      {fotos.length > 0 && (
       <div className="max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-16 pb-16 sm:pb-24">
         <ScrollReveal>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {fotos.map((f, i) => {
-              const src = f ? safeImageSrc(f.src) : null
+              const src = safeImageSrc(f.src)
               return (
                 <figure key={i}>
                   <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-[#111] border border-white/[0.06]">
-                    {src && f ? (
+                    {src ? (
                       <Image src={src} alt={f.legenda ?? 'Foto da história da igreja'} fill sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw" className="object-cover" unoptimized />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center text-[#c8b99a]/40">
@@ -65,6 +66,7 @@ export default async function Historia() {
           </div>
         </ScrollReveal>
       </div>
+      )}
 
       {/* Liderança */}
       {lideres.length > 0 && (

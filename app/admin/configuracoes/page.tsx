@@ -105,7 +105,7 @@ export default function AdminConfiguracoes() {
     const r = await fetch('/api/config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(cfg),
+      body: JSON.stringify(Object.fromEntries(Object.entries(cfg).filter(([k]) => !k.startsWith('historia_')))),
     })
     setMsg(r.ok ? '✓ Salvo com sucesso!' : '✗ Erro ao salvar.')
     setSaving(false)
@@ -284,29 +284,8 @@ export default function AdminConfiguracoes() {
         </Secao>
 
         {/* Nossa História */}
-        <Secao titulo="Nossa História" icon="📖">
-          <Campo id="historia_titulo" label="Título da página"
-            placeholder="Ministério Apostólico do Coração de Deus"
-            value={get('historia_titulo')} onChange={v => set('historia_titulo', v)} />
-
-          {/* Parágrafos como um textarea só, separados por linha em branco */}
-          <div>
-            <label className={lbl}>Texto completo</label>
-            <textarea className={inp + ' resize-y'} rows={10}
-              placeholder={'Parágrafo 1...\n\nParágrafo 2...\n\nParágrafo 3...'}
-              value={[get('historia_p1'), get('historia_p2'), get('historia_p3')].filter(Boolean).join('\n\n')}
-              onChange={e => {
-                // Divide por linhas em branco e salva nos 3 campos individuais
-                const partes = e.target.value.split(/\n\s*\n/)
-                set('historia_p1', partes[0]?.trim() || '')
-                set('historia_p2', partes[1]?.trim() || '')
-                set('historia_p3', partes[2]?.trim() || '')
-              }}
-            />
-            <p className="font-body text-[0.6rem] text-[#555] mt-1">
-              Separe os parágrafos com uma linha em branco.
-            </p>
-          </div>
+        <Secao titulo="Home: resumo e pilares" icon="📖">
+          <p className="font-body text-[0.7rem] text-[#666]">O título e o texto da página de história, e as fotos, ficam em <a href="/admin/historia" className="text-[#c8b99a] underline">Admin → História</a>.</p>
 
           <div className="border-t border-white/[0.06] pt-4">
             <Campo id="home_historia" label="Resumo na home"

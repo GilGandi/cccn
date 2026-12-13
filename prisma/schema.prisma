@@ -205,3 +205,13 @@ model SiteSettings {
   fontKey   String   @default("default")
   updatedAt DateTime @updatedAt
 }
+
+model HistoriaFoto {
+  id        String   @id @default(cuid())
+  legenda   String?
+  ano       String?
+  mime      String
+  dados     Bytes
+  ordem     Int      @default(0)
+  createdAt DateTime @default(now())
+}
