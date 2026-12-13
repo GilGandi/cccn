@@ -57,13 +57,18 @@ npm run dev
 
 ## Testes automatizados
 
-Os testes usam [Vitest](https://vitest.dev) e ficam ao lado do código (`*.test.ts` / `*.test.mjs` em `lib/`).
-Não precisam de banco: as regras de negócio são puras e os casos de uso usam o Prisma simulado (mock).
+Os testes usam [Vitest](https://vitest.dev) e ficam ao lado do código (`*.test.ts` / `*.test.mjs`).
+Não precisam de banco: as regras de negócio são puras e o Prisma é simulado (`test/mocks.ts`).
+Nos testes das rotas da API, `loginAs('EDITOR', { agenda: true })` define quem está logado, o que
+permite testar as regras de acesso de cada rota (visitante, editor com/sem permissão, admin, super admin).
+
+A cobertura é medida sobre a lógica de servidor: `lib/`, `app/api/` e `proxy.ts`. Páginas e componentes
+React ainda não têm testes de interface.
 
 ```bash
 npm test               # roda todos os testes uma vez
 npm run test:watch     # modo observação, enquanto desenvolve
-npm run test:coverage  # relatório de cobertura
+npm run test:coverage  # relatório de cobertura (falha abaixo de 90% de linhas/instruções)
 npm run lint           # checagem de tipos (tsc)
 ```
 
