@@ -1,4 +1,5 @@
 'use client'
+import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
 import { useEffect, useRef, useState } from 'react'
 
 type Foto = { id: string; legenda: string | null; ano: string | null; ordem: number }
@@ -91,7 +92,7 @@ export default function AdminHistoria() {
         </div>
         <div>
           <label className={lbl}>Texto da história</label>
-          <textarea className={inp + ' resize-y'} rows={12} value={texto} onChange={e => setTexto(e.target.value)}
+          <ExpandableTextarea label="Texto da história" className={inp + ' resize-y'} rows={12} value={texto} onChange={e => setTexto(e.target.value)}
             placeholder={'Parágrafo 1...\n\nParágrafo 2...'} />
           <p className="font-body text-[0.6rem] text-[#555] mt-1">Separe os parágrafos com uma linha em branco. Os 3 primeiros blocos têm até 2000 caracteres cada.</p>
         </div>

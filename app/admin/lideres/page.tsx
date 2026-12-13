@@ -1,4 +1,5 @@
 'use client'
+import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Modal from '@/components/admin/Modal'
@@ -131,7 +132,7 @@ export default function AdminLideres() {
             </div>
             <div>
               <label className={lbl}>Biografia</label>
-              <textarea className={inp + ' resize-none'} rows={4} placeholder="Texto sobre o líder..."
+              <ExpandableTextarea label="Biografia" className={inp + ' resize-none'} rows={4} placeholder="Texto sobre o líder..."
                 value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} />
             </div>
             <div>

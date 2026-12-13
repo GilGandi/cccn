@@ -1,4 +1,5 @@
 'use client'
+import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Modal from '@/components/admin/Modal'
@@ -189,7 +190,7 @@ export default function AdminEventosInscricao() {
             </div>
             <div>
               <label className={lbl}>Descrição</label>
-              <textarea className={inp + ' resize-none'} rows={3} value={form.descricao}
+              <ExpandableTextarea label="Descrição" className={inp + ' resize-none'} rows={3} value={form.descricao}
                 onChange={e => setForm({ ...form, descricao: e.target.value })} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

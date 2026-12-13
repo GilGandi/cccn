@@ -1,4 +1,5 @@
 'use client'
+import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
@@ -144,7 +145,7 @@ export default function AdminGaleria() {
                     </label>
                     <label className="block font-body text-sm text-[#d6d2cc]">
                       Descrição
-                      <textarea rows={3} maxLength={500} value={album.descricao ?? ''} onChange={event => atualizarAlbum(album.id, { descricao: event.target.value })} className={inputClass} placeholder="Conte um pouco sobre este álbum" />
+                      <ExpandableTextarea label="Descrição do álbum" rows={3} maxLength={500} value={album.descricao ?? ''} onChange={event => atualizarAlbum(album.id, { descricao: event.target.value })} className={inputClass} placeholder="Conte um pouco sobre este álbum" />
                     </label>
                     <label className="block font-body text-sm text-[#d6d2cc]">
                       Categoria
