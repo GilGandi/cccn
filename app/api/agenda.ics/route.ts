@@ -3,6 +3,7 @@ import { rateLimit } from '@/lib/rateLimit'
 import { getClientIP } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { richToText } from '@/lib/richtext'
+import { hojeBrasilia } from '@/lib/domain/hoje'
 
 /** Extrai hora e minuto de "19:30", "19h30" ou "19h"; valores inválidos viram 0. */
 function horaMinuto(horario: string): [number, number] {
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Muitas requisições.' }, { status: 429 })
   }
 
-  const hoje = new Date(); hoje.setHours(0, 0, 0, 0)
+  const hoje = hojeBrasilia()
   const seisM = new Date(); seisM.setMonth(seisM.getMonth() + 6)
 
   const eventos = await prisma.evento.findMany({

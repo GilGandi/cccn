@@ -7,6 +7,7 @@ import ErrorBox from '@/components/admin/ErrorBox'
 import CopiarMesModal from '@/components/admin/CopiarMesModal'
 import { inp, lbl } from '@/components/admin/ui'
 import { corLegivel } from '@/lib/domain/cor'
+import { hojeBrasiliaISO, hojeBrasilia } from '@/lib/domain/hoje'
 
 type Categoria = { id: string; nome: string; cor: string }
 type Evento = {
@@ -59,9 +60,10 @@ export default function AdminAgenda() {
   }
   useEffect(() => { load() }, [])
 
-  const hoje = new Date(); hoje.setHours(0, 0, 0, 0)
+  // Compara pela data (YYYY-MM-DD) de Brasília: o evento de hoje não é "passado"
+  const hojeISO = hojeBrasiliaISO()
   const lista = filtro === 'proximos'
-    ? eventos.filter(e => new Date(e.data) >= hoje)
+    ? eventos.filter(e => e.data.slice(0, 10) >= hojeISO)
     : eventos
 
   const openNovo = () => { setForm(emptyForm); setEditId(null); setMsg(''); setModal('novo') }
@@ -119,7 +121,7 @@ export default function AdminAgenda() {
   }
 
   // Conta eventos mais antigos que 1 mês para mostrar no botão
-  const umMesAtras = new Date(); umMesAtras.setMonth(umMesAtras.getMonth() - 1)
+  const umMesAtras = hojeBrasilia(); umMesAtras.setUTCMonth(umMesAtras.getUTCMonth() - 1)
   const qtdAntigos = eventos.filter(e => new Date(e.data) < umMesAtras).length
 
   return (
@@ -178,7 +180,7 @@ export default function AdminAgenda() {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
           {lista.map(ev => {
             const { dia, mes, dow } = formatData(ev.data)
-            const passado = new Date(ev.data) < hoje
+            const passado = ev.data.slice(0, 10) < hojeISO
             return (
               <div key={ev.id}
                 className={`flex items-center gap-4 p-4 rounded-xl border transition-all group

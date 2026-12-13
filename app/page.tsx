@@ -11,6 +11,7 @@ import { getConfigs } from '@/lib/config'
 import { safeExternalHref } from '@/lib/safeUrl'
 import RichText from '@/components/RichText'
 import { corLegivel } from '@/lib/domain/cor'
+import { hojeBrasilia } from '@/lib/domain/hoje'
 
 export const revalidate = 0
 
@@ -21,8 +22,7 @@ function dataAbreviada(data: Date) {
 }
 
 export default async function Home() {
-  const hoje = new Date()
-  hoje.setHours(0, 0, 0, 0)
+  const hoje = hojeBrasilia()
   const seisM = new Date()
   seisM.setMonth(seisM.getMonth() + 6)
 

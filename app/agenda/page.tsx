@@ -7,10 +7,10 @@ import AgendaFiltro from '@/components/AgendaFiltro'
 import BotaoNotificacao from '@/components/BotaoNotificacao'
 import { prisma } from '@/lib/prisma'
 import { toSafeHtml } from '@/lib/richtext'
+import { hojeBrasilia } from '@/lib/domain/hoje'
 
 export default async function Agenda() {
-  const hoje = new Date()
-  hoje.setHours(0, 0, 0, 0)
+  const hoje = hojeBrasilia()
   const seisM = new Date()
   seisM.setMonth(seisM.getMonth() + 6)
 
