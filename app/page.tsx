@@ -10,6 +10,7 @@ import VersiculoAleatorio from '@/components/VersiculoAleatorio'
 import { getConfigs } from '@/lib/config'
 import { safeExternalHref } from '@/lib/safeUrl'
 import RichText from '@/components/RichText'
+import { corLegivel } from '@/lib/domain/cor'
 
 export const revalidate = 0
 
@@ -140,7 +141,7 @@ export default async function Home() {
                 return (
                   <div key={item.id} className="relative p-6 bg-[#0a0a0a] transition-colors">
                     <span className="inline-block font-body text-[0.62rem] tracking-[0.2em] uppercase px-2.5 py-1 mb-4"
-                      style={{ border: `1px solid ${borda}`, color: cor }}>
+                      style={{ border: `1px solid ${borda}`, color: corLegivel(cor) }}>
                       {item.categoria?.nome || 'Evento'}
                     </span>
                     <div className="absolute top-6 right-6 font-body text-[0.62rem] text-[#888480]">{item.horarioFim ? `${item.horario} – ${item.horarioFim}` : item.horario}</div>
