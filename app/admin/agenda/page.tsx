@@ -238,7 +238,7 @@ export default function AdminAgenda() {
             <div>
               <label className={lbl}>Descrição</label>
               <RichTextEditor label="Descrição" rows={2} placeholder="Detalhes opcionais..."
-                value={form.descricao} onChange={html => setForm(f => ({ ...f, descricao: html }))} />
+                value={form.descricao} onChange={html => setForm((f: any) => ({ ...f, descricao: html }))} />
             </div>
             <div>
               <label className={lbl}>Recorrência</label>

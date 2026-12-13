@@ -133,7 +133,7 @@ export default function AdminLideres() {
             <div>
               <label className={lbl}>Biografia</label>
               <RichTextEditor label="Biografia" rows={4} placeholder="Texto sobre o líder..."
-                value={form.bio} onChange={html => setForm(f => ({ ...f, bio: html }))} />
+                value={form.bio} onChange={html => setForm((f: any) => ({ ...f, bio: html }))} />
             </div>
             <div>
               <label className={lbl}>Ordem de exibição</label>
