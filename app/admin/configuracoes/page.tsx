@@ -286,11 +286,12 @@ export default function AdminConfiguracoes() {
             value={get('doacoes_texto')} onChange={v => set('doacoes_texto', v)} />
         </Secao>
 
-      </div>
+        {/* Aparência */}
+        <Secao titulo="Aparência" icon="🔤">
+          <FontSelector />
+        </Secao>
 
-    <Secao titulo="Aparência" icon="🔤">
-      <FontSelector />
-    </Secao>
+      </div>
 
       {/* Salvar flutuante */}
       <div className="fixed bottom-6 right-6 z-30 flex items-center gap-3">
