@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { isValidCuid } from '@/lib/validators'
 import { cleanRich } from '@/lib/richtext'
 import { ehDuplicado } from '@/lib/domain/agendaCopy'
+import { somarDias } from '@/lib/domain/agendaFim'
 
 const MAX_DATAS = 300
 const MAX_ITENS = 100
@@ -57,6 +58,9 @@ export async function POST(req: NextRequest) {
       vistos.push({ titulo: ev.titulo, data: d, horario: ev.horario })
       criar.push({
         titulo: ev.titulo, descricao: cleanRich(ev.descricao), data: new Date(d), horario: ev.horario,
+        // Mantém a duração: data final fica a N dias da nova data inicial.
+        dataFim: ev.dataFim ? somarDias(new Date(d), Math.round((ev.dataFim.getTime() - ev.data.getTime()) / 86400000)) : null,
+        horarioFim: ev.horarioFim,
         categoriaId: ev.categoriaId, destaque: ev.destaque,
         // Cada cópia é um evento avulso; a recorrência já foi expandida em datas.
         recorrencia: 'NENHUMA' as const, recorrenciaFim: null,

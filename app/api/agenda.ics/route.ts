@@ -51,8 +51,17 @@ export async function GET(req: NextRequest) {
     ...eventos.map(ev => {
       const dtstart = toIcal(ev.data, ev.horario)
       const [h, m] = horaMinuto(ev.horario)
-      const fim = new Date(ev.data)
+      // Sem data/hora final: mantém o padrão de 2h de duração.
+      let fim = new Date(ev.data)
       fim.setUTCHours((h || 0) + 3 + 2, m || 0, 0, 0)
+      if (ev.dataFim || ev.horarioFim) {
+        const [fh, fm] = ev.horarioFim ? horaMinuto(ev.horarioFim) : [h, m]
+        fim = new Date(ev.dataFim ?? ev.data)
+        fim.setUTCHours(fh + 3, fm, 0, 0)
+        if (fim.getTime() <= new Date(ev.data).setUTCHours(h + 3, m, 0, 0)) {
+          fim = new Date(ev.data); fim.setUTCHours((h || 0) + 3 + 2, m || 0, 0, 0)
+        }
+      }
       const dtend = fim.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
       return [
         'BEGIN:VEVENT',

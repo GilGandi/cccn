@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma'
 import { isValidCuid } from '@/lib/validators'
 import { gerarOcorrencias } from '@/lib/domain/rules'
 import { cleanRich } from '@/lib/richtext'
+import { validarFim, somarDias } from '@/lib/domain/agendaFim'
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl
@@ -49,6 +50,9 @@ export async function POST(req: NextRequest) {
   const dataObj = new Date(data)
   if (!data || isNaN(dataObj.getTime())) return NextResponse.json({ error: 'Data inválida.' }, { status: 400 })
 
+  const fim = validarFim(dataObj, horario.trim(), body.dataFim, body.horarioFim)
+  if (!fim.ok) return NextResponse.json({ error: fim.error }, { status: 400 })
+
   // Validar categoria se enviada
   if (categoriaId && !isValidCuid(categoriaId))
     return NextResponse.json({ error: 'Categoria inválida.' }, { status: 400 })
@@ -68,6 +72,8 @@ export async function POST(req: NextRequest) {
         descricao:      cleanRich(descricao),
         data:           d,
         horario:        horario.trim().slice(0, 20),
+        dataFim:        fim.dias === null ? null : somarDias(d, fim.dias),
+        horarioFim:     fim.horarioFim,
         categoriaId:    categoriaId || null,
         recorrencia:    rec as any,
         recorrenciaFim: recFim,
