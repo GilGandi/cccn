@@ -149,7 +149,7 @@ export default function AdminLinks() {
   if (!loaded) return <div className="flex justify-center py-32"><div className="w-6 h-6 border-2 border-[#c8b99a]/30 border-t-[#c8b99a] rounded-full animate-spin" /></div>
 
   return (
-    <div className="max-w-[900px]">
+    <div className="w-full">
       <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Links</h1>
       <p className="font-body text-[0.8rem] text-[#807c77] mt-1 mb-2">Página de links no estilo Linktree, acessível só por quem souber o endereço. Não aparece no menu, no rodapé nem nos buscadores.</p>
       <p className="font-body text-[0.8rem] mb-8">

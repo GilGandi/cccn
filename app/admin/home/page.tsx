@@ -47,7 +47,7 @@ export default function AdminHome() {
         </div>
       </div>
 
-      <div className="bg-[#111] border border-white/[0.06] rounded-xl p-6 flex flex-col gap-6 max-w-3xl">
+      <div className="bg-[#111] border border-white/[0.06] rounded-xl p-6 flex flex-col gap-6">
         <p className="font-body text-[0.7rem] text-[#807c77]">O título, o texto completo e as fotos da história ficam em <a href="/admin/historia" className="text-[#c8b99a] underline">Admin → História</a>.</p>
         <div>
           <label className={lbl}>Resumo na home</label>
@@ -57,15 +57,15 @@ export default function AdminHome() {
         </div>
         <div className="border-t border-white/[0.06] pt-4">
           <p className={lbl + ' mb-3'}>3 pilares (cards da seção Nossa História)</p>
-          <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
             {[1, 2, 3].map(n => (
-              <div key={n} className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
+              <div key={n} className="flex flex-col gap-2 p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
                 <div>
                   <label className={lbl}>Título {n}</label>
                   <input className={inp} placeholder={['Fé', 'Família', 'Missão'][n - 1]}
                     value={get(`home_card${n}_titulo`)} onChange={e => set(`home_card${n}_titulo`, e.target.value)} />
                 </div>
-                <div className="sm:col-span-2">
+                <div>
                   <label className={lbl}>Descrição {n}</label>
                   <input className={inp} placeholder="Descrição breve..."
                     value={get(`home_card${n}_desc`)} onChange={e => set(`home_card${n}_desc`, e.target.value)} />

@@ -77,7 +77,7 @@ export default function AdminHistoria() {
   if (!loaded) return <div className="flex justify-center py-32"><div className="w-6 h-6 border-2 border-[#c8b99a]/30 border-t-[#c8b99a] rounded-full animate-spin" /></div>
 
   return (
-    <div className="max-w-[900px]">
+    <div className="w-full">
       <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">História</h1>
       <p className="font-body text-[0.8rem] text-[#807c77] mt-1 mb-8">Texto e fotos da página “Nossa História”.</p>
 
@@ -116,7 +116,7 @@ export default function AdminHistoria() {
         {fotos.length === 0 ? (
           <p className="font-body text-[0.8rem] text-[#807c77] py-8 text-center">Nenhuma foto ainda. Enquanto estiver vazio, a seção de fotos não aparece no site.</p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
             {fotos.map((f, i) => (
               <div key={f.id} className="rounded-lg border border-white/[0.06] bg-[#0f0f0f] overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
