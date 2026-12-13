@@ -12,8 +12,8 @@
     "test": "node --test lib/domain/agendaCopy.test.mjs lib/domain/agendaFim.test.mjs lib/domain/senha.test.mjs lib/domain/cor.test.mjs lib/domain/hoje.test.mjs"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.8.0",
-    "@prisma/client": "^7.8.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@tiptap/extension-placeholder": "^3.35.2",
     "@tiptap/extension-text-align": "^3.35.2",
     "@tiptap/extension-text-style": "^3.35.2",
@@ -22,10 +22,10 @@
     "@tiptap/starter-kit": "^3.35.2",
     "autoprefixer": "^10.0.1",
     "bcryptjs": "^3.0.3",
-    "next": "16.2.4",
+    "next": "^16.5.1",
     "next-auth": "^4.24.14",
     "postcss": "^8",
-    "prisma": "^7.8.0",
+    "prisma": "^7.10.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "sanitize-html": "^2.18.2",
@@ -43,5 +43,8 @@
     "@types/sanitize-html": "^2.16.2",
     "@types/web-push": "^3.6.4",
     "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "effect": "^3.22.6"
   }
 }

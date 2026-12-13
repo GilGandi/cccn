@@ -14,6 +14,9 @@ export async function GET(req: NextRequest, { params }: { params: Params }) {
     include: { _count: { select: { inscricoes: true } } },
   })
   if (!evento) return NextResponse.json({ error: 'Evento não encontrado.' }, { status: 404 })
+  // Evento desativado só aparece para quem gerencia inscrições
+  if (!evento.ativo && !(await requirePermissao(req, 'inscricoes')).ok)
+    return NextResponse.json({ error: 'Evento não encontrado.' }, { status: 404 })
   return NextResponse.json(evento)
 }
 

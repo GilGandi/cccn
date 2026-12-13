@@ -24,7 +24,7 @@ function saveInscricao(slug: string, data: { inscricaoId: string; nome: string }
 
 
 const inp = "w-full bg-[#111] border border-white/[0.08] text-[#f0ede8] font-body text-[0.9rem] px-4 py-3 rounded-md outline-none focus:border-[#c8b99a] transition-colors placeholder:text-[#807c77]"
-const lbl = "block font-body text-[0.65rem] tracking-[0.18em] uppercase text-[#888480] mb-2"
+const lbl = "block font-body text-[0.75rem] tracking-[0.18em] uppercase text-[#888480] mb-2"
 
 export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeObrig, enderecoObrig, vagasRestantes }: Props) {
   const [nome, setNome]         = useState('')
@@ -78,7 +78,7 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
       </div>
       <p className="font-display text-[1.1rem] text-[#f0ede8] mb-1">Você já está inscrito!</p>
       <p className="font-body text-[0.8rem] text-[#888480]">Inscrição realizada para <strong className="text-[#f0ede8]">{jaCadastrado.nome}</strong></p>
-      <p className="font-body text-[0.7rem] text-[#807c77] mt-2">Seus dados estão salvos neste dispositivo.</p>
+      <p className="font-body text-[0.75rem] text-[#807c77] mt-2">Seus dados estão salvos neste dispositivo.</p>
     </div>
   )
 
@@ -98,17 +98,17 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
         <h2 className="font-display text-[1.2rem] text-[#f0ede8]">Preencha seus dados</h2>
 
         <div>
-          <label className={lbl}>Nome completo *</label>
-          <input className={inp} placeholder="Nome e sobrenome" value={nome}
+          <label htmlFor="insc-nome" className={lbl}>Nome completo *</label>
+          <input id="insc-nome" autoComplete="name" className={inp} placeholder="Nome e sobrenome" value={nome}
             onChange={e => setNome(e.target.value)} required />
-          <p className="font-body text-[0.62rem] text-[#807c77] mt-1">Informe nome e sobrenome.</p>
+          <p className="font-body text-[0.75rem] text-[#807c77] mt-1">Informe nome e sobrenome.</p>
         </div>
 
         <div>
-          <label className={lbl}>Sexo {sexoObrig ? '*' : '(opcional)'}</label>
-          <div className="grid grid-cols-2 gap-3">
+          <label id="insc-sexo-lbl" className={lbl}>Sexo {sexoObrig ? '*' : '(opcional)'}</label>
+          <div role="group" aria-labelledby="insc-sexo-lbl" className="grid grid-cols-2 gap-3">
             {[{ v: 'M', l: 'Masculino' }, { v: 'F', l: 'Feminino' }].map(s => (
-              <button key={s.v} type="button" onClick={() => setSexo(sexo === s.v ? '' : s.v)}
+              <button key={s.v} type="button" aria-pressed={sexo === s.v} onClick={() => setSexo(sexo === s.v ? '' : s.v)}
                 className={`py-3 rounded-md font-body text-[0.8rem] border transition-all
                   ${sexo === s.v ? 'bg-[#c8b99a]/10 border-[#c8b99a]/50 text-[#c8b99a]' : 'border-white/[0.08] text-[#807c77] hover:text-[#888]'}`}>
                 {s.l}
@@ -118,8 +118,8 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
         </div>
 
         <div>
-          <label className={lbl}>Idade {idadeObrig ? '*' : '(opcional)'}</label>
-          <input type="number" min="0" max="150" className={inp} placeholder="Ex: 25" value={idade}
+          <label htmlFor="insc-idade" className={lbl}>Idade {idadeObrig ? '*' : '(opcional)'}</label>
+          <input id="insc-idade" type="number" min="0" max="150" className={inp} placeholder="Ex: 25" value={idade}
             onChange={e => setIdade(e.target.value)} />
         </div>
 
@@ -127,29 +127,29 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
         <div className="flex flex-col gap-4">
           {enderecoObrig && (
             <div className="p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] flex flex-col gap-3">
-              <p className="font-body text-[0.62rem] tracking-widest uppercase text-[#888480]">Endereço {enderecoObrig ? '*' : '(opcional)'}</p>
+              <p className="font-body text-[0.75rem] tracking-widest uppercase text-[#888480]">Endereço {enderecoObrig ? '*' : '(opcional)'}</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label className={lbl}>Logradouro</label>
-                  <input className={inp} placeholder="Rua, Av..." value={logradouro} onChange={e => setLogradouro(e.target.value)} />
+                  <label htmlFor="insc-logradouro" className={lbl}>Logradouro</label>
+                  <input id="insc-logradouro" className={inp} placeholder="Rua, Av..." value={logradouro} onChange={e => setLogradouro(e.target.value)} />
                 </div>
                 <div>
-                  <label className={lbl}>Número</label>
-                  <input className={inp} placeholder="123" value={numero} onChange={e => setNumero(e.target.value)} />
+                  <label htmlFor="insc-numero" className={lbl}>Número</label>
+                  <input id="insc-numero" className={inp} placeholder="123" value={numero} onChange={e => setNumero(e.target.value)} />
                 </div>
               </div>
               <div>
-                <label className={lbl}>Bairro</label>
-                <input className={inp} placeholder="Bairro" value={bairro} onChange={e => setBairro(e.target.value)} />
+                <label htmlFor="insc-bairro" className={lbl}>Bairro</label>
+                <input id="insc-bairro" className={inp} placeholder="Bairro" value={bairro} onChange={e => setBairro(e.target.value)} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={lbl}>Cidade</label>
-                  <input className={inp} placeholder="Campos Novos" value={cidade} onChange={e => setCidade(e.target.value)} />
+                  <label htmlFor="insc-cidade" className={lbl}>Cidade</label>
+                  <input id="insc-cidade" className={inp} placeholder="Campos Novos" value={cidade} onChange={e => setCidade(e.target.value)} />
                 </div>
                 <div>
-                  <label className={lbl}>Estado</label>
-                  <input className={inp} placeholder="SC" maxLength={2} value={estado} onChange={e => setEstado(e.target.value.toUpperCase())} />
+                  <label htmlFor="insc-estado" className={lbl}>Estado</label>
+                  <input id="insc-estado" className={inp} placeholder="SC" maxLength={2} value={estado} onChange={e => setEstado(e.target.value.toUpperCase())} />
                 </div>
               </div>
             </div>
@@ -159,9 +159,9 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
         {/* Checkbox LGPD */}
         <div className={`p-4 rounded-xl border transition-all ${lgpdOk ? 'border-[#c8b99a]/30 bg-[#c8b99a]/[0.04]' : 'border-white/[0.08] bg-white/[0.02]'}`}>
           <label className="flex items-start gap-3 cursor-pointer select-none">
-            <div
-              onClick={() => setLgpdOk(!lgpdOk)}
-              className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-all
+            <input type="checkbox" checked={lgpdOk} onChange={e => setLgpdOk(e.target.checked)} className="peer sr-only" required />
+            <div aria-hidden="true"
+              className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-[#c8b99a]
                 ${lgpdOk ? 'bg-[#c8b99a] border-[#c8b99a]' : 'border-white/20 bg-transparent'}`}>
               {lgpdOk && (
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>

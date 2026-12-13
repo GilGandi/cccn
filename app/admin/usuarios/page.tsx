@@ -88,7 +88,7 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
           name: form.name,
           username: form.username,
           email: form.email,
-          ...(form.password ? { password: form.password } : {}),
+          ...(form.password ? { password: form.password, ...(editId === currentUserId ? { senhaAtual: form.senhaAtual || '' } : {}) } : {}),
           ...(podeAlterarPerfil ? { role: roleFromPerfil, perfilId: form.perfilId || null } : {}),
         }
       : { name:form.name, username:form.username, email:form.email, password:form.password, role:roleFromPerfil, perfilId:form.perfilId||null }
@@ -174,6 +174,12 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
               <label className={lbl}>{modal==='editar'?'Nova senha (em branco = manter)':'Senha *'}</label>
               <input type="password" className={inp} placeholder="Mínimo 10 caracteres, com letras e números" value={form.password} onChange={e => setForm({...form,password:e.target.value})} />
             </div>
+            {modal==='editar' && editId===currentUserId && form.password && (
+              <div>
+                <label className={lbl}>Senha atual *</label>
+                <input type="password" className={inp} autoComplete="current-password" value={form.senhaAtual||''} onChange={e => setForm({...form,senhaAtual:e.target.value})} />
+              </div>
+            )}
 
             {modal==='editar' && isSuperAdmin && (
               <div>

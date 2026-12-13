@@ -3,6 +3,7 @@ import { requireAuth, canManageRole } from '@/lib/apiAuth'
 import { parseJson } from '@/lib/parseJson'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
+import { rateLimit } from '@/lib/rateLimit'
 import { isValidCuid } from '@/lib/validators'
 import { validarSenha, normalizarEmail } from '@/lib/domain/senha'
 
@@ -15,7 +16,7 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
   const { id } = await params
   if (!isValidCuid(id)) return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
 
-  const target = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, perfilId: true, username: true, email: true } })
+  const target = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, perfilId: true, username: true, email: true, password: true } })
   if (!target) return NextResponse.json({ error: 'Usuário não encontrado.' }, { status: 404 })
 
   // EDITOR só pode editar a si próprio
@@ -28,7 +29,7 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
 
   const parsed = await parseJson(req)
   if (!parsed.ok) return parsed.response
-  const { name, username, password, role, perfilId, email } = parsed.data
+  const { name, username, password, role, perfilId, email, senhaAtual } = parsed.data
 
   if (typeof name !== 'string' || !name.trim()) return NextResponse.json({ error: 'Nome é obrigatório.' }, { status: 400 })
   if (typeof username !== 'string' || !username.trim() || !/^[a-z0-9._-]{3,50}$/i.test(username))
@@ -36,6 +37,15 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
   const usernameLower = username.toLowerCase().trim()
   const em = email === undefined ? { ok: true as const, email: undefined } : normalizarEmail(email)
   if (!em.ok) return NextResponse.json({ error: em.error }, { status: 400 })
+  // Trocar a PRÓPRIA senha exige a senha atual (uma sessão esquecida aberta não basta para tomar a conta)
+  if (password && id === auth.userId) {
+    if (typeof senhaAtual !== 'string' || !senhaAtual || senhaAtual.length > 200)
+      return NextResponse.json({ error: 'Informe sua senha atual para definir uma nova.' }, { status: 400 })
+    if (!rateLimit(`troca-senha:${auth.userId}`, 5, 15 * 60 * 1000))
+      return NextResponse.json({ error: 'Muitas tentativas. Tente novamente em 15 minutos.' }, { status: 429 })
+    if (!(await bcrypt.compare(senhaAtual, target.password)))
+      return NextResponse.json({ error: 'Senha atual incorreta.' }, { status: 400 })
+  }
   if (password) {
     const erroSenha = validarSenha(password, { username: usernameLower, email: em.email === undefined ? target.email : em.email })
     if (erroSenha) return NextResponse.json({ error: erroSenha }, { status: 400 })

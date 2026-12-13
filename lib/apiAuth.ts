@@ -70,8 +70,8 @@ export async function requirePermissao(req: NextRequest, permissao: string): Pro
   if (!auth.ok) return auth
   // SUPERADMIN sempre tem tudo
   if (auth.role === 'SUPERADMIN' || auth.role === 'ADMIN') return auth
-  // Usuário sem perfil associado mantém o comportamento legado (acesso de editor)
-  if (!auth.temPerfil) return auth
+  // Sem perfil associado = sem permissões (negar por padrão). A migration atribui o perfil Editor
+  // aos usuários antigos e a criação de usuários já define um perfil.
   if (!auth.permissoes[permissao]) return { ok: false, response: NextResponse.json({ error: `Sem permissão: ${permissao}` }, { status: 403 }) }
   return auth
 }

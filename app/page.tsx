@@ -59,10 +59,10 @@ export default async function Home() {
           </p>
           <div className="w-px h-8 my-5 animate-fade-up delay-900" style={{ background: 'linear-gradient(to bottom, transparent, #c8b99a, transparent)' }} />
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto animate-fade-up delay-1100">
-            <Link href="/historia" className="px-8 py-3 rounded-md bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-[0.18em] uppercase hover:bg-[#d4c8b0] transition-colors text-center">
+            <Link href="/historia" className="px-8 py-3 rounded-md bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.75rem] tracking-[0.18em] uppercase hover:bg-[#d4c8b0] transition-colors text-center">
               Nossa história
             </Link>
-            <Link href="/agenda" className="px-8 py-3 font-body font-light text-[0.72rem] tracking-[0.18em] uppercase text-[#f0ede8] transition-colors text-center" style={{ border: '1px solid rgba(240,237,232,0.3)' }}>
+            <Link href="/agenda" className="px-8 py-3 font-body font-light text-[0.75rem] tracking-[0.18em] uppercase text-[#f0ede8] transition-colors text-center" style={{ border: '1px solid rgba(240,237,232,0.3)' }}>
               Ver agenda
             </Link>
           </div>
@@ -80,7 +80,7 @@ export default async function Home() {
           ].map((item, i) => (
             <div key={i} className="flex-1 px-6 py-5 text-center"
               style={{ borderBottom: i < 2 ? '1px solid rgba(240,237,232,0.12)' : 'none' }}>
-              <div className="font-body text-[0.62rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-2">{item.label}</div>
+              <div className="font-body text-[0.75rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-2">{item.label}</div>
               <div className="font-display text-[1.4rem] text-[#f0ede8] whitespace-pre-line leading-snug">{item.value}</div>
             </div>
           ))}
@@ -92,7 +92,7 @@ export default async function Home() {
         <WoodCross opacity={0.035} />
         <ScrollReveal>
           <div className="relative z-10 max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-16 py-10 sm:py-14">
-            <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Nossa História</span>
+            <span className="font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-4 block">Nossa História</span>
             <h2 className="font-display font-normal leading-[1.2] text-[#f0ede8] mb-4" style={{ fontSize: 'clamp(1.7rem,4vw,2.6rem)' }}>
               Uma comunidade <em style={{ color: '#c8b99a' }}>enraizada na fé,</em><br />
               aberta ao mundo
@@ -100,7 +100,7 @@ export default async function Home() {
             <p className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] max-w-[640px] mb-6 line-clamp-3">
               {cfg.home_historia}
             </p>
-            <Link href="/historia" className="inline-block font-body text-[0.68rem] tracking-[0.18em] uppercase text-[#c8b99a] hover:underline">
+            <Link href="/historia" className="inline-block font-body text-[0.75rem] tracking-[0.18em] uppercase text-[#c8b99a] hover:underline">
               Ler nossa história →
             </Link>
           </div>
@@ -117,12 +117,12 @@ export default async function Home() {
           <div className="relative z-10 max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-16 py-10 sm:py-14">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-6">
               <div>
-                <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-2 block">Calendário</span>
+                <span className="font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-2 block">Calendário</span>
                 <h2 className="font-display font-normal leading-[1.2] text-[#f0ede8]" style={{ fontSize: 'clamp(1.9rem,5vw,3.2rem)' }}>
                   Agenda de <em style={{ color: '#c8b99a' }}>cultos e eventos</em>
                 </h2>
               </div>
-              <Link href="/agenda" className="shrink-0 px-6 py-2.5 font-body font-light text-[0.68rem] tracking-[0.18em] uppercase text-[#f0ede8] transition-colors"
+              <Link href="/agenda" className="shrink-0 px-6 py-2.5 font-body font-light text-[0.75rem] tracking-[0.18em] uppercase text-[#f0ede8] transition-colors"
                 style={{ border: '1px solid rgba(240,237,232,0.3)' }}>
                 Ver todos
               </Link>
@@ -140,12 +140,12 @@ export default async function Home() {
                 const borda = item.categoria ? cor + '55' : 'rgba(240,237,232,0.25)'
                 return (
                   <div key={item.id} className="relative p-6 bg-[#0a0a0a] transition-colors">
-                    <span className="inline-block font-body text-[0.62rem] tracking-[0.2em] uppercase px-2.5 py-1 mb-4"
+                    <span className="inline-block font-body text-[0.75rem] tracking-[0.2em] uppercase px-2.5 py-1 mb-4"
                       style={{ border: `1px solid ${borda}`, color: corLegivel(cor) }}>
                       {item.categoria?.nome || 'Evento'}
                     </span>
-                    <div className="absolute top-6 right-6 font-body text-[0.62rem] text-[#888480]">{item.horarioFim ? `${item.horario} – ${item.horarioFim}` : item.horario}</div>
-                    <div className="font-body text-[0.72rem] tracking-wide text-[#c8b99a] mb-3">{dataAbreviada(data)}{item.dataFim && new Date(item.dataFim).toISOString().slice(0, 10) !== data.toISOString().slice(0, 10) ? ` → ${dataAbreviada(new Date(item.dataFim))}` : ''}</div>
+                    <div className="absolute top-6 right-6 font-body text-[0.75rem] text-[#888480]">{item.horarioFim ? `${item.horario} – ${item.horarioFim}` : item.horario}</div>
+                    <div className="font-body text-[0.75rem] tracking-wide text-[#c8b99a] mb-3">{dataAbreviada(data)}{item.dataFim && new Date(item.dataFim).toISOString().slice(0, 10) !== data.toISOString().slice(0, 10) ? ` → ${dataAbreviada(new Date(item.dataFim))}` : ''}</div>
                     <div className="font-display text-[1.2rem] text-[#f0ede8] mb-1">{item.titulo}</div>
                     <RichText html={item.descricao} className="font-body font-light text-[0.8rem] text-[#888480] leading-relaxed" />
                   </div>
@@ -163,7 +163,7 @@ export default async function Home() {
           <div className="relative overflow-hidden px-6 sm:px-10 lg:px-16 py-10 flex flex-col gap-5">
             <WoodCross opacity={0.04} />
             <div className="relative z-10">
-              <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-2 block">Como chegar</span>
+              <span className="font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-2 block">Como chegar</span>
               <h2 className="font-display font-normal leading-[1.2] text-[#f0ede8]" style={{ fontSize: 'clamp(1.7rem,4vw,2.4rem)' }}>
                 Venha nos <em style={{ color: '#c8b99a' }}>visitar</em>
               </h2>
@@ -175,7 +175,7 @@ export default async function Home() {
               ...(tiktokUrl ? [{ label: 'TikTok', value: '@' + (cfg.tiktok_handle || ''), href: tiktokUrl }] : []),
             ].map((item) => (
               <div key={item.label} className="relative z-10">
-                <div className="font-body text-[0.62rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-1">{item.label}</div>
+                <div className="font-body text-[0.75rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-1">{item.label}</div>
                 {item.href ? (
                   <a href={item.href} target="_blank" rel="noopener noreferrer"
                     className="font-body font-light text-[0.92rem] text-[#c8b99a] leading-relaxed whitespace-pre-line hover:underline">{item.value}</a>
@@ -186,7 +186,7 @@ export default async function Home() {
             ))}
             <div className="relative z-10">
               <a href={safeExternalHref(cfg.maps_link) || "#"} target="_blank" rel="noopener noreferrer"
-                className="inline-block px-7 py-3 rounded-md bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.7rem] tracking-[0.18em] uppercase hover:bg-[#d4c8b0] transition-colors">
+                className="inline-block px-7 py-3 rounded-md bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.75rem] tracking-[0.18em] uppercase hover:bg-[#d4c8b0] transition-colors">
                 Abrir no Google Maps
               </a>
             </div>
@@ -196,7 +196,7 @@ export default async function Home() {
           <div className="relative overflow-hidden px-6 sm:px-10 lg:px-16 py-10 flex flex-col gap-5 md:border-l border-t md:border-t-0 border-[rgba(240,237,232,0.12)]" style={{ background: 'rgba(200,185,154,0.02)' }}>
             <WoodCross opacity={0.04} />
             <div className="relative z-10">
-              <span className="font-body text-[0.62rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-2 block">Contribua</span>
+              <span className="font-body text-[0.75rem] tracking-[0.3em] uppercase text-[#c8b99a] mb-2 block">Contribua</span>
               <h2 className="font-display font-normal leading-[1.2] text-[#f0ede8] mb-3" style={{ fontSize: 'clamp(1.7rem,4vw,2.4rem)' }}>
                 Apoie a obra de <em style={{ color: '#c8b99a' }}>Deus</em>
               </h2>
@@ -204,9 +204,9 @@ export default async function Home() {
             </div>
             <div className="relative z-10 flex flex-col gap-4 p-6" style={{ border: '1px solid rgba(240,237,232,0.12)' }}>
               <div>
-                <div className="font-body text-[0.62rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-1">Chave Pix</div>
+                <div className="font-body text-[0.75rem] tracking-[0.25em] uppercase text-[#c8b99a] mb-1">Chave Pix</div>
                 <div className="font-display text-[1.2rem] text-[#f0ede8] tracking-wide break-all">{cfg.pix_chave}</div>
-                <div className="font-body text-[0.72rem] text-[#888480] mt-0.5">{cfg.pix_tipo} — Transferência instantânea</div>
+                <div className="font-body text-[0.75rem] text-[#888480] mt-0.5">{cfg.pix_tipo} — Transferência instantânea</div>
               </div>
               <CopyPix chave={cfg.pix_chave} />
             </div>

@@ -34,7 +34,7 @@ export default async function EventoPage({ params }: Props) {
       <div className="max-w-[700px] mx-auto px-6 sm:px-10 pt-40 pb-24">
         <WoodCross opacity={0.025} />
         <div className="relative z-10">
-          <Link href="/inscricoes" className="font-body text-[0.65rem] tracking-widest uppercase text-[#807c77] hover:text-[#c8b99a] transition-colors mb-8 block">
+          <Link href="/inscricoes" className="font-body text-[0.75rem] tracking-widest uppercase text-[#807c77] hover:text-[#c8b99a] transition-colors mb-8 block">
             ← Todos os eventos
           </Link>
 
@@ -51,7 +51,7 @@ export default async function EventoPage({ params }: Props) {
           {datas.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-4">
               {datas.map((d, i) => (
-                <span key={i} className="font-body text-[0.68rem] tracking-widest uppercase px-3 py-1 rounded-full border border-[#c8b99a]/30 text-[#c8b99a]">
+                <span key={i} className="font-body text-[0.75rem] tracking-widest uppercase px-3 py-1 rounded-full border border-[#c8b99a]/30 text-[#c8b99a]">
                   {new Date(d).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' })}
                 </span>
               ))}
