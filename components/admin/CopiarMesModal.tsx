@@ -13,8 +13,8 @@ type Linha = { serie: Serie; incluir: boolean; padrao: Padrao; datas: string[] }
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
 const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']
 const DIAS_LONGOS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado']
-const inp = "bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.8rem] px-2.5 py-2 rounded-md outline-none focus:border-[#c8b99a]/50"
-const lbl = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
+const inp = "bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.8rem] px-2.5 py-2 rounded-md outline-none focus:border-[#c8b99a]"
+const lbl = "block font-body text-[0.62rem] tracking-[0.18em] uppercase text-[#807c77] mb-1.5"
 
 const chipData = (iso: string) => {
   const [, m, d] = iso.split('-').map(Number)
@@ -106,7 +106,7 @@ export default function CopiarMesModal({ eventos, onClose, onDone }: { eventos: 
           {igual && <ErrorBox error="Origem e destino devem ser meses diferentes." />}
           <div className="flex gap-2 pt-1">
             <button disabled={igual || qtdOrigem === 0} onClick={gerar}
-              className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+              className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
               Detectar padrões e revisar
             </button>
             <button onClick={onClose}
@@ -131,8 +131,8 @@ export default function CopiarMesModal({ eventos, onClose, onDone }: { eventos: 
                     <input type="checkbox" checked={l.incluir} className="mt-1 accent-[#c8b99a]"
                       onChange={e => upd(i, x => ({ ...x, incluir: e.target.checked }))} />
                     <div className="flex-1 min-w-0">
-                      <div className="font-body text-[0.88rem] text-[#f0ede8]">{ev.titulo} <span className="text-[#555]">· {ev.horario}</span></div>
-                      <div className="font-body text-[0.68rem] text-[#555]">
+                      <div className="font-body text-[0.9rem] text-[#f0ede8]">{ev.titulo} <span className="text-[#807c77]">· {ev.horario}</span></div>
+                      <div className="font-body text-[0.68rem] text-[#807c77]">
                         Origem: {l.serie.eventos.map(e => chipData(e.data.slice(0, 10))).join(', ')} · detectado: {descreverPadrao(l.serie.padrao)}
                       </div>
                     </div>
@@ -171,7 +171,7 @@ export default function CopiarMesModal({ eventos, onClose, onDone }: { eventos: 
                             <span key={d} title={c ? 'Já existe um evento igual nesta data — será ignorado' : undefined}
                               className={`inline-flex items-center gap-1.5 font-body text-[0.72rem] px-2 py-1 rounded-full border ${c ? 'border-orange-500/40 text-orange-400 line-through' : 'border-[#c8b99a]/30 text-[#c8b99a]'}`}>
                               {chipData(d)}{c && ' · já existe'}
-                              <button onClick={() => removerData(i, d)} className="text-[#666] hover:text-red-400" aria-label="Remover data">×</button>
+                              <button onClick={() => removerData(i, d)} className="text-[#807c77] hover:text-red-400" aria-label="Remover data">×</button>
                             </span>
                           )
                         })}
@@ -188,15 +188,15 @@ export default function CopiarMesModal({ eventos, onClose, onDone }: { eventos: 
             })}
           </div>
 
-          <div className="p-3 rounded-lg bg-white/[0.03] border border-white/[0.06] font-body text-[0.78rem] text-[#aaa]">
+          <div className="p-3 rounded-lg bg-white/[0.03] border border-white/[0.06] font-body text-[0.8rem] text-[#aaa]">
             Pré-visualização: serão criados <strong className="text-[#f0ede8]">{selecionadas.length}</strong> evento{selecionadas.length !== 1 ? 's' : ''} em {MESES[destino.mes - 1]}/{destino.ano}
             {totalConflitos > 0 && <> · <span className="text-orange-400">{totalConflitos} ignorado{totalConflitos > 1 ? 's' : ''} por já existir{totalConflitos > 1 ? 'em' : ''}</span></>}.
-            <div className="text-[0.68rem] text-[#666] mt-1">Copia título, descrição, horário, categoria e destaque. Não copia inscrições.</div>
+            <div className="text-[0.68rem] text-[#807c77] mt-1">Copia título, descrição, horário, categoria e destaque. Não copia inscrições.</div>
           </div>
           <ErrorBox error={msg} />
           <div className="flex gap-2">
             <button onClick={confirmar} disabled={saving || selecionadas.length === 0}
-              className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+              className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
               {saving ? 'Copiando...' : `Confirmar cópia (${selecionadas.length})`}
             </button>
             <button onClick={() => setEtapa('config')}

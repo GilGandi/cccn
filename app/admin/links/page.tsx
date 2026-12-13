@@ -2,13 +2,12 @@
 import { useEffect, useState } from 'react'
 import LinkIcon from '@/components/LinkIcon'
 import { iconifyUrl } from '@/lib/linkIcons'
+import { inp, lbl } from '@/components/admin/ui'
 
 type Link = { id: string; titulo: string; url: string; icone: string | null; ativo: boolean; ordem: number }
 type Perfil = { nome: string; frase: string; fotoUrl: string }
 
-const inp = "w-full bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.85rem] px-3 py-2 rounded-md outline-none focus:border-[#c8b99a]/50 transition-colors placeholder:text-[#444]"
-const lbl = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
-const btn = "px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] disabled:opacity-50"
+const btn = "px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] disabled:opacity-50 disabled:cursor-not-allowed"
 const json = { 'Content-Type': 'application/json' }
 
 function IconePicker({ url, icone, onChange }: { url: string; icone: string; onChange: (v: string) => void }) {
@@ -47,7 +46,7 @@ function IconePicker({ url, icone, onChange }: { url: string; icone: string; onC
           {aberto ? 'Fechar busca' : 'Buscar no Iconify'}
         </button>
         {icone && <button type="button" onClick={() => onChange('')} className="font-body text-[0.7rem] text-[#888480] hover:text-[#f0ede8]">Usar automático</button>}
-        <a href="https://icon-sets.iconify.design/" target="_blank" rel="noopener noreferrer" className="ml-auto font-body text-[0.65rem] text-[#666] hover:text-[#f0ede8]">Catálogo completo ↗</a>
+        <a href="https://icon-sets.iconify.design/" target="_blank" rel="noopener noreferrer" className="ml-auto font-body text-[0.65rem] text-[#807c77] hover:text-[#f0ede8]">Catálogo completo ↗</a>
       </div>
       {icone && !iconifyUrl(icone) && !icone.startsWith('https://') && (
         <p className="mt-1 font-body text-[0.65rem] text-red-400">Use o formato prefixo:nome (ex.: mdi:church) ou uma URL https.</p>
@@ -56,7 +55,7 @@ function IconePicker({ url, icone, onChange }: { url: string; icone: string; onC
         <div className="mt-3 rounded-md border border-white/[0.06] bg-[#0c0c0c] p-3">
           <input className={inp} autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar ícone (em inglês: church, music, heart…)" />
           {erro && <p className="mt-2 font-body text-[0.7rem] text-red-400">{erro}</p>}
-          {buscando && <p className="mt-2 font-body text-[0.7rem] text-[#666]">Buscando…</p>}
+          {buscando && <p className="mt-2 font-body text-[0.7rem] text-[#807c77]">Buscando…</p>}
           <div className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-8">
             {res.map(n => (
               <button key={n} type="button" title={n} onClick={() => { onChange(n); setAberto(false) }}
@@ -152,7 +151,7 @@ export default function AdminLinks() {
   return (
     <div className="max-w-[900px]">
       <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Links</h1>
-      <p className="font-body text-[0.8rem] text-[#555] mt-1 mb-2">Página de links no estilo Linktree, acessível só por quem souber o endereço. Não aparece no menu, no rodapé nem nos buscadores.</p>
+      <p className="font-body text-[0.8rem] text-[#807c77] mt-1 mb-2">Página de links no estilo Linktree, acessível só por quem souber o endereço. Não aparece no menu, no rodapé nem nos buscadores.</p>
       <p className="font-body text-[0.8rem] mb-8">
         <a href="/links" target="_blank" rel="noopener noreferrer" className="text-[#c8b99a] hover:underline">Abrir /links ↗</a>
       </p>
@@ -177,9 +176,9 @@ export default function AdminLinks() {
 
       <section className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5">
         <h2 className="font-display text-[1.2rem] text-[#f0ede8]">Links ({links.length})</h2>
-        <p className="font-body text-[0.65rem] text-[#555] mb-4">Aparecem na página nesta ordem. Links desativados ficam ocultos.</p>
+        <p className="font-body text-[0.65rem] text-[#807c77] mb-4">Aparecem na página nesta ordem. Links desativados ficam ocultos.</p>
         {links.length === 0 ? (
-          <p className="font-body text-[0.8rem] text-[#555] py-8 text-center">Nenhum link ainda.</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] py-8 text-center">Nenhum link ainda.</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {links.map((l, i) => (
@@ -192,13 +191,13 @@ export default function AdminLinks() {
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white/[0.03] text-[#c8b99a]"><LinkIcon url={l.url} icone={l.icone} /></span>
                     <div className="min-w-0 flex-1 basis-40">
                       <div className="truncate font-body text-[0.85rem] text-[#f0ede8]">{l.titulo}</div>
-                      <div className="truncate font-body text-[0.68rem] text-[#555]">{l.url}</div>
+                      <div className="truncate font-body text-[0.68rem] text-[#807c77]">{l.url}</div>
                     </div>
-                    <button onClick={() => alternar(l)} className={`px-2 py-1 text-[0.65rem] uppercase tracking-widest rounded border ${l.ativo ? 'border-[#c8b99a]/40 text-[#c8b99a]' : 'border-white/10 text-[#666]'}`}>{l.ativo ? 'Ativo' : 'Oculto'}</button>
-                    <button onClick={() => mover(i, -1)} disabled={i === 0} aria-label="Subir" className="px-2 py-1 text-[#888480] hover:text-[#f0ede8] disabled:opacity-30">↑</button>
-                    <button onClick={() => mover(i, 1)} disabled={i === links.length - 1} aria-label="Descer" className="px-2 py-1 text-[#888480] hover:text-[#f0ede8] disabled:opacity-30">↓</button>
-                    <button onClick={() => setEditando(l.id)} className="px-2 py-1 text-[0.7rem] text-[#c8b99a] hover:underline">Editar</button>
-                    <button onClick={() => excluir(l.id)} className="px-2 py-1 text-[0.7rem] text-red-400 hover:text-red-300">Excluir</button>
+                    <button onClick={() => alternar(l)} className={`px-2.5 py-2 text-[0.65rem] uppercase tracking-widest rounded border ${l.ativo ? 'border-[#c8b99a]/40 text-[#c8b99a]' : 'border-white/10 text-[#807c77]'}`}>{l.ativo ? 'Ativo' : 'Oculto'}</button>
+                    <button onClick={() => mover(i, -1)} disabled={i === 0} aria-label="Subir" className="px-2.5 py-2 text-[#888480] hover:text-[#f0ede8] disabled:opacity-30">↑</button>
+                    <button onClick={() => mover(i, 1)} disabled={i === links.length - 1} aria-label="Descer" className="px-2.5 py-2 text-[#888480] hover:text-[#f0ede8] disabled:opacity-30">↓</button>
+                    <button onClick={() => setEditando(l.id)} className="px-2.5 py-2 text-[0.7rem] text-[#c8b99a] hover:underline">Editar</button>
+                    <button onClick={() => excluir(l.id)} className="px-2.5 py-2 text-[0.7rem] text-red-400 hover:text-red-300">Excluir</button>
                   </div>
                 )}
               </li>

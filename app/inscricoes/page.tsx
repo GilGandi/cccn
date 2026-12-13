@@ -69,14 +69,14 @@ export default async function Inscricoes() {
 
                   {/* Info */}
                   <div className={`p-5 ${bloqueado ? 'bg-[#0e0e0e]' : 'bg-[#111]'}`}>
-                    <h2 className={`font-display text-[1.1rem] mb-1 ${bloqueado ? 'text-[#555]' : 'text-[#f0ede8]'}`}>{ev.titulo}</h2>
-                    <p className="font-body text-[0.72rem] text-[#555] mb-3">
+                    <h2 className={`font-display text-[1.1rem] mb-1 ${bloqueado ? 'text-[#807c77]' : 'text-[#f0ede8]'}`}>{ev.titulo}</h2>
+                    <p className="font-body text-[0.72rem] text-[#807c77] mb-3">
                       Encerra em {new Date(ev.dataEncerramento).toLocaleDateString('pt-BR')}
                       {ev.vagas && <span> · {ev.vagas - ev._count.inscricoes} vagas restantes</span>}
                     </p>
                     {!bloqueado && (
                       <Link href={`/inscricoes/${ev.slug}`}
-                        className="inline-block px-5 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.68rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
+                        className="inline-block px-5 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.68rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
                         Inscrever-se
                       </Link>
                     )}

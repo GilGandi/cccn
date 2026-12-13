@@ -6,12 +6,10 @@ import Modal from '@/components/admin/Modal'
 import ErrorBox from '@/components/admin/ErrorBox'
 import ImageUpload from '@/components/admin/ImageUpload'
 import { safeImageSrc } from '@/lib/safeUrl'
+import { inp, lbl } from '@/components/admin/ui'
 
 type Lider = { id: string; nome: string; cargo: string; bio: string | null; fotoUrl: string | null; ordem: number; ativo: boolean }
 const empty = { nome: '', cargo: '', bio: '', fotoUrl: '', ordem: 0 }
-const inp = "w-full bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.85rem] px-3 py-2.5 rounded-md outline-none focus:border-[#c8b99a]/50 transition-colors placeholder:text-[#444]"
-const lbl = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
-
 export default function AdminLideres() {
   const [items, setItems]   = useState<Lider[]>([])
   const [modal, setModal]   = useState<'novo' | 'editar' | null>(null)
@@ -58,10 +56,10 @@ export default function AdminLideres() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div>
           <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Liderança</h1>
-          <p className="font-body text-[0.8rem] text-[#555] mt-1">Pastores e líderes da comunidade</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] mt-1">Pastores e líderes da comunidade</p>
         </div>
         <button onClick={openNovo}
-          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
+          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
           + Novo líder
         </button>
       </div>
@@ -74,12 +72,12 @@ export default function AdminLideres() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {items.length === 0 && (
           <div className="col-span-3 text-center py-20 border border-dashed border-white/[0.06] rounded-xl">
-            <p className="font-body text-[0.85rem] text-[#444]">Nenhum líder cadastrado.</p>
+            <p className="font-body text-[0.85rem] text-[#807c77]">Nenhum líder cadastrado.</p>
             <button onClick={openNovo} className="mt-3 font-body text-[0.75rem] text-[#c8b99a] hover:underline">Adicionar o primeiro</button>
           </div>
         )}
         {items.map(l => (
-          <div key={l.id} className="group bg-[#111] border border-white/[0.07] rounded-xl overflow-hidden hover:border-white/[0.12] transition-all">
+          <div key={l.id} className="group bg-[#111] border border-white/[0.06] rounded-xl overflow-hidden hover:border-white/[0.12] transition-all">
             {/* Foto */}
             <div className="relative h-48 bg-[#0a0a0a]">
               {safeImageSrc(l.fotoUrl) ? (
@@ -107,7 +105,7 @@ export default function AdminLideres() {
             <div className="p-4">
               <div className="font-display text-[1rem] text-[#f0ede8]">{l.nome}</div>
               <div className="font-body text-[0.7rem] tracking-widest uppercase text-[#c8b99a] mt-0.5">{l.cargo}</div>
-              {l.bio && <p className="font-body text-[0.8rem] text-[#555] mt-2 leading-relaxed line-clamp-2">{l.bio}</p>}
+              {l.bio && <p className="font-body text-[0.8rem] text-[#807c77] mt-2 leading-relaxed line-clamp-2">{l.bio}</p>}
             </div>
           </div>
         ))}
@@ -143,7 +141,7 @@ export default function AdminLideres() {
             <ErrorBox error={msg} />
             <div className="flex gap-2 pt-1">
               <button onClick={save} disabled={saving}
-                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {saving ? 'Salvando...' : modal === 'novo' ? 'Adicionar' : 'Salvar alterações'}
               </button>
               <button onClick={() => setModal(null)}

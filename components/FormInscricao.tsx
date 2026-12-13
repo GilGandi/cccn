@@ -23,7 +23,7 @@ function saveInscricao(slug: string, data: { inscricaoId: string; nome: string }
 }
 
 
-const inp = "w-full bg-[#111] border border-white/[0.08] text-[#f0ede8] font-body text-[0.9rem] px-4 py-3 rounded-md outline-none focus:border-[#c8b99a]/60 transition-colors placeholder:text-[#444]"
+const inp = "w-full bg-[#111] border border-white/[0.08] text-[#f0ede8] font-body text-[0.9rem] px-4 py-3 rounded-md outline-none focus:border-[#c8b99a] transition-colors placeholder:text-[#807c77]"
 const lbl = "block font-body text-[0.65rem] tracking-[0.18em] uppercase text-[#888480] mb-2"
 
 export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeObrig, enderecoObrig, vagasRestantes }: Props) {
@@ -77,8 +77,8 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="text-[#c8b99a]"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
       <p className="font-display text-[1.1rem] text-[#f0ede8] mb-1">Você já está inscrito!</p>
-      <p className="font-body text-[0.82rem] text-[#888480]">Inscrição realizada para <strong className="text-[#f0ede8]">{jaCadastrado.nome}</strong></p>
-      <p className="font-body text-[0.7rem] text-[#555] mt-2">Seus dados estão salvos neste dispositivo.</p>
+      <p className="font-body text-[0.8rem] text-[#888480]">Inscrição realizada para <strong className="text-[#f0ede8]">{jaCadastrado.nome}</strong></p>
+      <p className="font-body text-[0.7rem] text-[#807c77] mt-2">Seus dados estão salvos neste dispositivo.</p>
     </div>
   )
 
@@ -88,7 +88,7 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="text-[#c8b99a]"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
       <p className="font-display text-[1.2rem] text-[#f0ede8] mb-2">Inscrição confirmada!</p>
-      <p className="font-body text-[0.82rem] text-[#888480]">Sua inscrição foi realizada com sucesso. Nos vemos lá!</p>
+      <p className="font-body text-[0.8rem] text-[#888480]">Sua inscrição foi realizada com sucesso. Nos vemos lá!</p>
     </div>
   )
 
@@ -101,7 +101,7 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
           <label className={lbl}>Nome completo *</label>
           <input className={inp} placeholder="Nome e sobrenome" value={nome}
             onChange={e => setNome(e.target.value)} required />
-          <p className="font-body text-[0.6rem] text-[#555] mt-1">Informe nome e sobrenome.</p>
+          <p className="font-body text-[0.62rem] text-[#807c77] mt-1">Informe nome e sobrenome.</p>
         </div>
 
         <div>
@@ -109,8 +109,8 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
           <div className="grid grid-cols-2 gap-3">
             {[{ v: 'M', l: 'Masculino' }, { v: 'F', l: 'Feminino' }].map(s => (
               <button key={s.v} type="button" onClick={() => setSexo(sexo === s.v ? '' : s.v)}
-                className={`py-3 rounded-md font-body text-[0.78rem] border transition-all
-                  ${sexo === s.v ? 'bg-[#c8b99a]/10 border-[#c8b99a]/50 text-[#c8b99a]' : 'border-white/[0.08] text-[#555] hover:text-[#888]'}`}>
+                className={`py-3 rounded-md font-body text-[0.8rem] border transition-all
+                  ${sexo === s.v ? 'bg-[#c8b99a]/10 border-[#c8b99a]/50 text-[#c8b99a]' : 'border-white/[0.08] text-[#807c77] hover:text-[#888]'}`}>
                 {s.l}
               </button>
             ))}
@@ -178,11 +178,11 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
           </label>
         </div>
 
-        {msg && <p className="font-body text-[0.82rem] text-red-400 bg-red-500/[0.06] px-4 py-2.5 rounded-lg">{msg}</p>}
+        {msg && <p className="font-body text-[0.8rem] text-red-400 bg-red-500/[0.06] px-4 py-2.5 rounded-lg">{msg}</p>}
 
         <button type="submit"
           disabled={saving || !lgpdOk || (vagasRestantes !== null && vagasRestantes <= 0)}
-          className="py-4 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.78rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-40 flex items-center justify-center gap-2">
+          className="py-4 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.8rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-40 flex items-center justify-center gap-2">
           {saving ? (
             <><span className="w-4 h-4 border-2 border-[#0a0a0a]/30 border-t-[#0a0a0a] rounded-full animate-spin"/>Enviando...</>
           ) : 'Confirmar inscrição'}

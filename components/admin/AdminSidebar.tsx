@@ -46,21 +46,21 @@ const links: NavLink[] = [
   )},
 ]
 
-function SidebarContent({ path, userName, userRole, perfilNome, onNav }: { path: string; userName: string; userRole: string; perfilNome?: string; onNav?: () => void }) {
+function SidebarContent({ path, userName, userRole, perfilNome, onNav, hideLogo }: { path: string; userName: string; userRole: string; perfilNome?: string; onNav?: () => void; hideLogo?: boolean }) {
   return (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-white/[0.06]">
+      {!hideLogo && <div className="flex items-center gap-3 px-5 py-5 border-b border-white/[0.06]">
         <Image src="/logo.png" alt="CCCN" width={34} height={34} className="rounded-full opacity-90" />
         <div>
-          <div className="font-display text-[0.82rem] text-[#f0ede8] leading-tight">CCCN</div>
-          <div className="font-body text-[0.58rem] tracking-[0.2em] uppercase text-[#888480] mt-0.5">Painel Admin</div>
+          <div className="font-display text-[0.8rem] text-[#f0ede8] leading-tight">CCCN</div>
+          <div className="font-body text-[0.62rem] tracking-[0.2em] uppercase text-[#888480] mt-0.5">Painel Admin</div>
         </div>
-      </div>
+      </div>}
 
       {/* Nav */}
       <nav className="flex flex-col gap-0.5 p-2.5 flex-1 pt-3">
-        <p className="font-body text-[0.55rem] tracking-[0.2em] uppercase text-[#555] px-3 mb-2">Menu</p>
+        <p className="font-body text-[0.62rem] tracking-[0.2em] uppercase text-[#807c77] px-3 mb-2">Menu</p>
         {links.filter(l => {
           if (!l.minRole) return true
           const levels: Record<string, number> = { EDITOR: 1, ADMIN: 2, SUPERADMIN: 3 }
@@ -69,12 +69,12 @@ function SidebarContent({ path, userName, userRole, perfilNome, onNav }: { path:
           const active = path === l.href || (l.href !== '/admin' && path.startsWith(l.href))
           return (
             <Link key={l.href} href={l.href} onClick={onNav}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-[0.78rem] font-body transition-all duration-150
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-[0.8rem] font-body transition-all duration-150
                 ${active
                   ? 'bg-[#c8b99a]/10 text-[#c8b99a] font-medium'
-                  : 'text-[#666] hover:text-[#f0ede8] hover:bg-white/[0.04]'
+                  : 'text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.04]'
                 }`}>
-              <span className={active ? 'text-[#c8b99a]' : 'text-[#555]'}>{l.icon}</span>
+              <span className={active ? 'text-[#c8b99a]' : 'text-[#807c77]'}>{l.icon}</span>
               {l.label}
               {active && <span className="ml-auto w-1 h-1 rounded-full bg-[#c8b99a]" />}
             </Link>
@@ -90,18 +90,18 @@ function SidebarContent({ path, userName, userRole, perfilNome, onNav }: { path:
           </div>
           <div className="min-w-0">
             <div className="font-body text-[0.75rem] text-[#f0ede8] truncate">{userName}</div>
-            <div className="font-body text-[0.58rem] text-[#555] uppercase tracking-widest">
+            <div className="font-body text-[0.62rem] text-[#807c77] uppercase tracking-widest">
               {perfilNome || (userRole === 'SUPERADMIN' ? 'Super Admin' : userRole === 'ADMIN' ? 'Administrador' : 'Editor')}
             </div>
           </div>
         </div>
         <Link href="/" target="_blank" rel="noopener noreferrer" onClick={onNav}
-          className="flex items-center gap-3 px-3 py-2 rounded-md text-[0.75rem] font-body text-[#555] hover:text-[#f0ede8] hover:bg-white/[0.04] transition-all mb-0.5">
+          className="flex items-center gap-3 px-3 py-2 rounded-md text-[0.75rem] font-body text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.04] transition-all mb-0.5">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Ver site
         </Link>
         <button onClick={() => signOut({ callbackUrl: '/admin/login' })}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-[0.75rem] font-body text-[#555] hover:text-red-400 hover:bg-red-500/[0.06] transition-all">
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-[0.75rem] font-body text-[#807c77] hover:text-red-400 hover:bg-red-500/[0.06] transition-all">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Sair
         </button>
@@ -122,7 +122,7 @@ export default function AdminSidebar() {
   return (
     <>
       {/* ── Desktop sidebar ── */}
-      <aside className="hidden lg:flex w-60 shrink-0 bg-[#0c0c0c] border-r border-white/[0.06] flex-col min-h-screen">
+      <aside className="hidden lg:flex w-60 shrink-0 bg-[#0c0c0c] border-r border-white/[0.06] flex-col sticky top-0 h-screen overflow-y-auto">
         <SidebarContent path={path} userName={userName} userRole={userRole} perfilNome={perfilNome} />
       </aside>
 
@@ -130,9 +130,9 @@ export default function AdminSidebar() {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-[#0c0c0c]/95 backdrop-blur-sm border-b border-white/[0.06] flex items-center justify-between px-4 py-3">
         <div className="flex items-center gap-2.5">
           <Image src="/logo.png" alt="CCCN" width={28} height={28} className="rounded-full opacity-90" />
-          <span className="font-body text-[0.78rem] text-[#f0ede8]">{currentLabel}</span>
+          <span className="font-body text-[0.8rem] text-[#f0ede8]">{currentLabel}</span>
         </div>
-        <button onClick={() => setOpen(true)} className="p-2 text-[#888] hover:text-[#f0ede8] transition-colors">
+        <button onClick={() => setOpen(true)} aria-label="Abrir menu" className="p-2 text-[#888] hover:text-[#f0ede8] transition-colors">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
@@ -149,14 +149,14 @@ export default function AdminSidebar() {
             style={{ animation: 'slideIn 0.2s ease both' }}>
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
               <span className="font-display text-[0.85rem] text-[#f0ede8]">Menu</span>
-              <button onClick={() => setOpen(false)} className="text-[#555] hover:text-[#f0ede8] transition-colors p-1">
+              <button onClick={() => setOpen(false)} aria-label="Fechar menu" className="text-[#807c77] hover:text-[#f0ede8] transition-colors p-1">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
               </button>
             </div>
             <div className="flex-1 overflow-y-auto">
-              <SidebarContent path={path} userName={userName} userRole={userRole} perfilNome={perfilNome} onNav={() => setOpen(false)} />
+              <SidebarContent path={path} userName={userName} userRole={userRole} perfilNome={perfilNome} onNav={() => setOpen(false)} hideLogo />
             </div>
           </div>
           <style>{`@keyframes slideIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }`}</style>

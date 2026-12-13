@@ -34,7 +34,7 @@ const ExpandableTextarea = forwardRef<HTMLTextAreaElement, Props>(function Expan
         onClick={() => setOpen(true)}
         title="Expandir em tela cheia"
         aria-label="Expandir em tela cheia"
-        className="absolute top-1.5 right-1.5 p-1.5 rounded-md text-[#555] hover:text-[#c8b99a] hover:bg-white/[0.06] transition-colors"
+        className="absolute top-1.5 right-1.5 p-1.5 rounded-md text-[#807c77] hover:text-[#c8b99a] hover:bg-white/[0.06] transition-colors"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" />
@@ -84,11 +84,11 @@ function Fullscreen({ target, title, placeholder, maxLength, onClose }: {
       <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-white/[0.06] shrink-0">
         <h2 className="font-display text-[1rem] text-[#f0ede8] truncate">{title}</h2>
         <div className="flex items-center gap-3 shrink-0">
-          <span className="font-body text-[0.65rem] text-[#666] tabular-nums">
+          <span className="font-body text-[0.65rem] text-[#807c77] tabular-nums">
             {count}{maxLength ? ` / ${maxLength}` : ''} caracteres
           </span>
           <button type="button" onClick={onClose}
-            className="px-3 py-1.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.7rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0]">
+            className="px-3 py-1.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.7rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0]">
             Concluir
           </button>
         </div>
@@ -99,7 +99,7 @@ function Fullscreen({ target, title, placeholder, maxLength, onClose }: {
         maxLength={maxLength}
         placeholder={placeholder}
         onChange={e => sync(e.target.value)}
-        className="flex-1 w-full resize-none bg-transparent text-[#f0ede8] font-body text-[1rem] leading-relaxed px-4 sm:px-[max(1.5rem,calc(50%-380px))] py-5 outline-none placeholder:text-[#444]"
+        className="flex-1 w-full resize-none bg-transparent text-[#f0ede8] font-body text-[1rem] leading-relaxed px-4 sm:px-[max(1.5rem,calc(50%-380px))] py-5 outline-none placeholder:text-[#807c77]"
       />
       <style>{`@keyframes expIn { from { opacity:0 } to { opacity:1 } }`}</style>
     </div>

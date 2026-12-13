@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import Modal from '@/components/admin/Modal'
 import ErrorBox from '@/components/admin/ErrorBox'
 import CopiarMesModal from '@/components/admin/CopiarMesModal'
+import { inp, lbl } from '@/components/admin/ui'
 
 type Categoria = { id: string; nome: string; cor: string }
 type Evento = {
@@ -14,12 +15,9 @@ type Evento = {
 }
 
 const emptyForm = { titulo: '', descricao: '', data: '', horario: '', categoriaId: '', recorrencia: 'NENHUMA', recorrenciaFim: '' }
-const inp = "w-full bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.85rem] px-3 py-2.5 rounded-md outline-none focus:border-[#c8b99a]/50 transition-colors placeholder:text-[#444]"
-const lbl = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
-
 function Badge({ label, cor }: { label: string; cor: string }) {
   return (
-    <span className="inline-block font-body text-[0.6rem] tracking-widest uppercase px-2 py-0.5 rounded-full"
+    <span className="inline-block font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded-full"
       style={{ background: cor + '22', color: cor, border: `1px solid ${cor}44` }}>
       {label}
     </span>
@@ -128,7 +126,7 @@ export default function AdminAgenda() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div>
           <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Agenda</h1>
-          <p className="font-body text-[0.8rem] text-[#555] mt-1">Gerencie cultos e eventos</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] mt-1">Gerencie cultos e eventos</p>
         </div>
         <div className="flex gap-2">
           {qtdAntigos > 0 && (
@@ -147,7 +145,7 @@ export default function AdminAgenda() {
             Categorias
           </button>
           <button onClick={openNovo}
-            className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
+            className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
             + Evento
           </button>
         </div>
@@ -158,7 +156,7 @@ export default function AdminAgenda() {
         {(['proximos', 'todos'] as const).map(f => (
           <button key={f} onClick={() => setFiltro(f)}
             className={`px-4 py-1.5 rounded-md font-body text-[0.72rem] tracking-widest uppercase transition-all
-              ${filtro === f ? 'bg-[#1a1a1a] text-[#f0ede8] shadow-sm' : 'text-[#555] hover:text-[#888]'}`}>
+              ${filtro === f ? 'bg-[#1a1a1a] text-[#f0ede8] shadow-sm' : 'text-[#807c77] hover:text-[#888]'}`}>
             {f === 'proximos' ? 'Próximos' : 'Todos'}
           </button>
         ))}
@@ -171,7 +169,7 @@ export default function AdminAgenda() {
         </div>
       ) : lista.length === 0 ? (
         <div className="text-center py-20 border border-dashed border-white/[0.06] rounded-xl">
-          <p className="font-body text-[0.85rem] text-[#444]">Nenhum evento encontrado.</p>
+          <p className="font-body text-[0.85rem] text-[#807c77]">Nenhum evento encontrado.</p>
           <button onClick={openNovo} className="mt-3 font-body text-[0.75rem] text-[#c8b99a] hover:underline">Criar o primeiro evento</button>
         </div>
       ) : (
@@ -182,26 +180,26 @@ export default function AdminAgenda() {
             return (
               <div key={ev.id}
                 className={`flex items-center gap-4 p-4 rounded-xl border transition-all group
-                  ${passado ? 'border-white/[0.04] bg-[#0e0e0e] opacity-60' : 'border-white/[0.07] bg-[#111] hover:border-white/[0.12]'}`}>
+                  ${passado ? 'border-white/[0.04] bg-[#0e0e0e] opacity-60' : 'border-white/[0.06] bg-[#111] hover:border-white/[0.12]'}`}>
                 <div className="shrink-0 w-12 text-center">
-                  <div className="font-body text-[0.55rem] tracking-widest uppercase text-[#c8b99a]">{dow}</div>
+                  <div className="font-body text-[0.62rem] tracking-widest uppercase text-[#c8b99a]">{dow}</div>
                   <div className="font-display text-[1.5rem] text-[#f0ede8] leading-none">{dia}</div>
-                  <div className="font-body text-[0.6rem] tracking-widest uppercase text-[#555]">{mes}</div>
+                  <div className="font-body text-[0.62rem] tracking-widest uppercase text-[#807c77]">{mes}</div>
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-body text-[0.9rem] text-[#f0ede8] truncate">{ev.titulo}</span>
                     {ev.categoria && <Badge label={ev.categoria.nome} cor={ev.categoria.cor} />}
                   </div>
-                  <div className="font-body text-[0.75rem] text-[#555] mt-0.5">{ev.horario}{ev.descricao ? ` · ${ev.descricao}` : ''}</div>
+                  <div className="font-body text-[0.75rem] text-[#807c77] mt-0.5">{ev.horario}{ev.descricao ? ` · ${ev.descricao}` : ''}</div>
                 </div>
                 <div className="flex gap-1.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button onClick={() => openEditar(ev)}
-                    className="p-2 rounded-lg text-[#555] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
+                    className="p-2 rounded-lg text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   </button>
                   <button onClick={() => deleteEvento(ev.id)}
-                    className="p-2 rounded-lg text-[#555] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
+                    className="p-2 rounded-lg text-[#807c77] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
                   </button>
                 </div>
@@ -260,14 +258,14 @@ export default function AdminAgenda() {
                 <label className={lbl}>Repetir até (opcional)</label>
                 <input type="date" className={inp} value={form.recorrenciaFim}
                   onChange={e => setForm({ ...form, recorrenciaFim: e.target.value })} />
-                <p className="font-body text-[0.6rem] text-[#555] mt-1">Se vazio, repete por 3 meses.</p>
+                <p className="font-body text-[0.62rem] text-[#807c77] mt-1">Se vazio, repete por 3 meses.</p>
               </div>
             )}
 
             <ErrorBox error={msg} />
             <div className="flex gap-2 pt-1">
               <button onClick={saveEvento} disabled={saving}
-                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {saving ? 'Salvando...' : modal === 'novo' ? 'Criar evento' : 'Salvar alterações'}
               </button>
               <button onClick={() => setModal(null)}
@@ -291,16 +289,16 @@ export default function AdminAgenda() {
             {cats.length > 0 && (
               <div className="flex flex-col gap-1.5">
                 {cats.map(cat => (
-                  <div key={cat.id} className="flex items-center gap-3 p-3 rounded-lg bg-white/[0.03] border border-white/[0.05] group">
+                  <div key={cat.id} className="flex items-center gap-3 p-3 rounded-lg bg-white/[0.03] border border-white/[0.06] group">
                     <div className="w-4 h-4 rounded-full shrink-0" style={{ background: cat.cor }} />
                     <span className="font-body text-[0.85rem] text-[#f0ede8] flex-1">{cat.nome}</span>
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button onClick={() => { setCatEditId(cat.id); setCatForm({ nome: cat.nome, cor: cat.cor }); setMsg('') }}
-                        className="p-1.5 rounded text-[#555] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
+                        className="p-1.5 rounded text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       </button>
                       <button onClick={() => deleteCat(cat.id)}
-                        className="p-1.5 rounded text-[#555] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
+                        className="p-1.5 rounded text-[#807c77] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
                       </button>
                     </div>
@@ -312,7 +310,7 @@ export default function AdminAgenda() {
             {/* Separador */}
             {cats.length > 0 && (
               <div className="border-t border-white/[0.06] pt-4">
-                <p className="font-body text-[0.6rem] tracking-widest uppercase text-[#555] mb-3">
+                <p className="font-body text-[0.62rem] tracking-widest uppercase text-[#807c77] mb-3">
                   {catEditId ? 'Editar categoria' : 'Nova categoria'}
                 </p>
               </div>
@@ -337,7 +335,7 @@ export default function AdminAgenda() {
 
             <div className="flex gap-2">
               <button onClick={saveCat} disabled={saving}
-                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {saving ? 'Salvando...' : catEditId ? 'Salvar alterações' : 'Criar categoria'}
               </button>
               {catEditId && (
@@ -369,7 +367,7 @@ export default function AdminAgenda() {
             {!mantMsg && (
               <div className="flex gap-2 pt-1">
                 <button onClick={runManutencao} disabled={mantLoading}
-                  className="flex-1 py-2.5 bg-orange-500/80 text-white font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-orange-500 transition-all disabled:opacity-50">
+                  className="flex-1 py-2.5 bg-orange-500/80 text-white font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-orange-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                   {mantLoading ? 'Removendo...' : 'Confirmar limpeza'}
                 </button>
                 <button onClick={() => setModal(null)}

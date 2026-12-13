@@ -3,9 +3,8 @@ import ExpandableTextarea from '@/components/admin/ExpandableTextarea'
 import RichTextEditor from '@/components/admin/RichTextEditor'
 import { useEffect, useState } from 'react'
 import FontSelector from './FontSelector'
+import { inp, lbl } from '@/components/admin/ui'
 
-const inp  = "w-full bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.85rem] px-3 py-2.5 rounded-md outline-none focus:border-[#c8b99a]/50 transition-colors placeholder:text-[#444]"
-const lbl  = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
 const head = "font-display text-[1rem] text-[#f0ede8] mb-5 pb-2.5 border-b border-white/[0.06] flex items-center gap-2"
 
 const DIAS_SEMANA = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']
@@ -29,14 +28,14 @@ function Campo({ id, label, placeholder, textarea, rich, hint, value, onChange }
         <input className={inp} placeholder={placeholder}
           value={value} onChange={e => onChange(e.target.value)} />
       )}
-      {hint && <p className="font-body text-[0.6rem] text-[#555] mt-1">{hint}</p>}
+      {hint && <p className="font-body text-[0.62rem] text-[#807c77] mt-1">{hint}</p>}
     </div>
   )
 }
 
 function Secao({ titulo, icon, children }: { titulo: string; icon: string; children: React.ReactNode }) {
   return (
-    <div className="bg-[#111] border border-white/[0.07] rounded-xl p-6">
+    <div className="bg-[#111] border border-white/[0.06] rounded-xl p-6">
       <h2 className={head}>
         <span className="text-[#c8b99a] text-[1rem]">{icon}</span>
         {titulo}
@@ -127,12 +126,12 @@ export default function AdminConfiguracoes() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div>
           <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Configurações</h1>
-          <p className="font-body text-[0.8rem] text-[#555] mt-1">Personalize os textos e dados do site</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] mt-1">Personalize os textos e dados do site</p>
         </div>
         <div className="flex items-center gap-3">
-          {msg && <span className={`font-body text-[0.78rem] ${msg.startsWith('✓') ? 'text-green-400' : 'text-red-400'}`}>{msg}</span>}
+          {msg && <span className={`font-body text-[0.8rem] ${msg.startsWith('✓') ? 'text-green-400' : 'text-red-400'}`}>{msg}</span>}
           <button onClick={save} disabled={saving}
-            className="px-5 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+            className="px-5 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
             {saving ? 'Salvando...' : 'Salvar tudo'}
           </button>
         </div>
@@ -177,7 +176,7 @@ export default function AdminConfiguracoes() {
             <input className={inp} placeholder="Campos Novos – SC"
               value={get('cidade_estado')}
               onChange={e => setCidade(e.target.value)} />
-            <p className="font-body text-[0.6rem] text-[#555] mt-1">
+            <p className="font-body text-[0.62rem] text-[#807c77] mt-1">
               Usado no endereço e no cabeçalho do site simultaneamente.
             </p>
           </div>
@@ -192,7 +191,7 @@ export default function AdminConfiguracoes() {
             <div>
               <label className={lbl}>Instagram</label>
               <div className="flex">
-                <span className="flex items-center px-3 bg-white/[0.04] border border-r-0 border-white/[0.08] rounded-l-md font-body text-[0.78rem] text-[#555]">instagram.com/</span>
+                <span className="flex items-center px-3 bg-white/[0.04] border border-r-0 border-white/[0.08] rounded-l-md font-body text-[0.8rem] text-[#807c77]">instagram.com/</span>
                 <input className={inp + ' rounded-l-none'} placeholder="cccnchurch"
                   value={get('instagram_handle')}
                   onChange={e => {
@@ -205,7 +204,7 @@ export default function AdminConfiguracoes() {
             <div>
               <label className={lbl}>Facebook</label>
               <div className="flex">
-                <span className="flex items-center px-3 bg-white/[0.04] border border-r-0 border-white/[0.08] rounded-l-md font-body text-[0.78rem] text-[#555]">facebook.com/</span>
+                <span className="flex items-center px-3 bg-white/[0.04] border border-r-0 border-white/[0.08] rounded-l-md font-body text-[0.8rem] text-[#807c77]">facebook.com/</span>
                 <input className={inp + ' rounded-l-none'} placeholder="cccnchurch"
                   value={get('facebook_handle')}
                   onChange={e => {
@@ -218,7 +217,7 @@ export default function AdminConfiguracoes() {
             <div>
               <label className={lbl}>TikTok</label>
               <div className="flex">
-                <span className="flex items-center px-3 bg-white/[0.04] border border-r-0 border-white/[0.08] rounded-l-md font-body text-[0.78rem] text-[#555]">tiktok.com/@</span>
+                <span className="flex items-center px-3 bg-white/[0.04] border border-r-0 border-white/[0.08] rounded-l-md font-body text-[0.8rem] text-[#807c77]">tiktok.com/@</span>
                 <input className={inp + ' rounded-l-none'} placeholder="cccnchurch"
                   value={get('tiktok_handle')}
                   onChange={e => {
@@ -242,14 +241,14 @@ export default function AdminConfiguracoes() {
                   className={`px-3 py-1.5 rounded-md font-body text-[0.72rem] tracking-wide border transition-all
                     ${diasSel.includes(dia)
                       ? 'bg-[#c8b99a]/15 border-[#c8b99a]/50 text-[#c8b99a]'
-                      : 'border-white/[0.08] text-[#555] hover:text-[#888] hover:border-white/20'
+                      : 'border-white/[0.08] text-[#807c77] hover:text-[#888] hover:border-white/20'
                     }`}>
                   {dia}
                 </button>
               ))}
             </div>
             {diasSel.length > 0 && (
-              <p className="font-body text-[0.6rem] text-[#555] mt-2">
+              <p className="font-body text-[0.62rem] text-[#807c77] mt-2">
                 Exibição: <span className="text-[#888]">{diasParaExibicao(diasSel)}</span>
               </p>
             )}
@@ -262,7 +261,7 @@ export default function AdminConfiguracoes() {
               <option value="">Selecione...</option>
               {HORAS.map(h => <option key={h} value={h}>{h}</option>)}
             </select>
-            <p className="font-body text-[0.6rem] text-[#555] mt-1">
+            <p className="font-body text-[0.62rem] text-[#807c77] mt-1">
               Horário de término não é exibido pois varia.
             </p>
           </div>
@@ -296,12 +295,12 @@ export default function AdminConfiguracoes() {
       {/* Salvar flutuante */}
       <div className="fixed bottom-6 right-6 z-30 flex items-center gap-3">
         {msg && (
-          <span className={`font-body text-[0.78rem] px-3 py-2 rounded-lg ${msg.startsWith('✓') ? 'text-green-400 bg-green-500/10' : 'text-red-400 bg-red-500/10'}`}>
+          <span className={`font-body text-[0.8rem] px-3 py-2 rounded-lg ${msg.startsWith('✓') ? 'text-green-400 bg-green-500/10' : 'text-red-400 bg-red-500/10'}`}>
             {msg}
           </span>
         )}
         <button onClick={save} disabled={saving}
-          className="px-5 py-3 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-xl shadow-xl hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+          className="px-5 py-3 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-xl shadow-xl hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
           {saving ? 'Salvando...' : '💾 Salvar tudo'}
         </button>
       </div>

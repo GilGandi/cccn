@@ -83,9 +83,9 @@ export default async function Louvor() {
                           </a>
                         )}
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-body text-[0.82rem] text-[#f0ede8] truncate">{p.titulo}</span>
+                          <span className="font-body text-[0.8rem] text-[#f0ede8] truncate">{p.titulo}</span>
                           <a href={p.url} target="_blank" rel="noopener noreferrer"
-                            className="font-body text-[0.6rem] tracking-widest uppercase text-[#555] hover:text-[#c8b99a] transition-colors shrink-0 flex items-center gap-1">
+                            className="font-body text-[0.62rem] tracking-widest uppercase text-[#807c77] hover:text-[#c8b99a] transition-colors shrink-0 flex items-center gap-1">
                             Abrir
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                           </a>
@@ -108,7 +108,7 @@ export default async function Louvor() {
                     </svg>
                     <h2 className="font-display text-[1.2rem] text-[#f0ede8]">{p.titulo}</h2>
                     <a href={p.url} target="_blank" rel="noopener noreferrer"
-                      className="ml-auto font-body text-[0.6rem] tracking-widest uppercase text-[#555] hover:text-[#c8b99a] transition-colors flex items-center gap-1 shrink-0">
+                      className="ml-auto font-body text-[0.62rem] tracking-widest uppercase text-[#807c77] hover:text-[#c8b99a] transition-colors flex items-center gap-1 shrink-0">
                       Abrir
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                     </a>
@@ -138,7 +138,7 @@ export default async function Louvor() {
               <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-3 p-5 rounded-xl border border-white/[0.08] bg-[#111] hover:border-[#c8b99a]/30 transition-all">
                 <span className="text-[1rem]">🎵</span>
-                <span className="font-body text-[0.88rem] text-[#f0ede8]">{p.titulo}</span>
+                <span className="font-body text-[0.9rem] text-[#f0ede8]">{p.titulo}</span>
                 <span className="ml-auto font-body text-[0.68rem] text-[#c8b99a]">Abrir →</span>
               </a>
             ))}

@@ -3,20 +3,18 @@ import { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import Modal from '@/components/admin/Modal'
 import ErrorBox from '@/components/admin/ErrorBox'
+import { inp, lbl } from '@/components/admin/ui'
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
 type User   = { id: string; name: string; username: string; role: string; perfilId: string | null; perfil?: { nome: string } | null }
 type Perfil = { id: string; nome: string; descricao: string | null; permissoes: string; sistema: boolean; _count?: { users: number } }
 
 // ─── Estilos ─────────────────────────────────────────────────────────────────
-const inp = "w-full bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.85rem] px-3 py-2.5 rounded-md outline-none focus:border-[#c8b99a]/50 transition-colors placeholder:text-[#444]"
-const lbl = "block font-body text-[0.6rem] tracking-[0.18em] uppercase text-[#666] mb-1.5"
-
 const ROLE_LABELS: Record<string,string> = { SUPERADMIN:'Super Admin', ADMIN:'Administrador', EDITOR:'Editor' }
 const ROLE_COLORS: Record<string,string> = {
   SUPERADMIN:'text-[#c8b99a] bg-[#c8b99a]/10',
   ADMIN:'text-blue-400 bg-blue-400/10',
-  EDITOR:'text-[#555] bg-white/[0.04]',
+  EDITOR:'text-[#807c77] bg-white/[0.04]',
 }
 const ROLE_DESCS: Record<string,string> = {
   ADMIN: 'Acesso total ao sistema exceto excluir outros administradores e gerenciar Perfis.',
@@ -111,7 +109,7 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
     <>
       <div className="flex justify-end mb-4">
         <button onClick={openNovo}
-          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
+          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
           + Novo usuário
         </button>
       </div>
@@ -123,26 +121,26 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
           {users.map(u => (
-            <div key={u.id} className="flex items-center gap-4 p-4 rounded-xl border border-white/[0.07] bg-[#111] group hover:border-white/[0.12] transition-all">
+            <div key={u.id} className="flex items-center gap-4 p-4 rounded-xl border border-white/[0.06] bg-[#111] group hover:border-white/[0.12] transition-all">
               <div className="w-9 h-9 rounded-full bg-[#c8b99a]/10 flex items-center justify-center text-[#c8b99a] font-display text-[0.9rem] shrink-0">
                 {u.name.charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-body text-[0.88rem] text-[#f0ede8]">{u.name}</span>
-                  <span className="font-body text-[0.72rem] text-[#555]">@{u.username}</span>
-                  {u.id===currentUserId && <span className="font-body text-[0.55rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-[#c8b99a]/10 text-[#c8b99a]">Você</span>}
-                  <span className={`font-body text-[0.55rem] tracking-widest uppercase px-2 py-0.5 rounded-full ${ROLE_COLORS[u.role]||ROLE_COLORS.EDITOR}`}>{perfilLabel(u)}</span>
+                  <span className="font-body text-[0.9rem] text-[#f0ede8]">{u.name}</span>
+                  <span className="font-body text-[0.72rem] text-[#807c77]">@{u.username}</span>
+                  {u.id===currentUserId && <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-[#c8b99a]/10 text-[#c8b99a]">Você</span>}
+                  <span className={`font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded-full ${ROLE_COLORS[u.role]||ROLE_COLORS.EDITOR}`}>{perfilLabel(u)}</span>
                 </div>
               </div>
               <div className="flex gap-1.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                 {canEdit(u) && (
-                  <button onClick={() => openEditar(u)} className="p-2 rounded-lg text-[#555] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
+                  <button onClick={() => openEditar(u)} className="p-2 rounded-lg text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   </button>
                 )}
                 {canDelete(u) && (
-                  <button onClick={() => del(u)} className="p-2 rounded-lg text-[#555] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
+                  <button onClick={() => del(u)} className="p-2 rounded-lg text-[#807c77] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
                   </button>
                 )}
@@ -199,8 +197,8 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
                             {form.perfilId===p.id && <div className="w-2 h-2 rounded-full bg-[#c8b99a]" />}
                           </div>
                           <div>
-                            <div className="font-body text-[0.82rem] text-[#f0ede8]">{p.nome}</div>
-                            <div className="font-body text-[0.65rem] text-[#555] mt-0.5">{p.descricao}</div>
+                            <div className="font-body text-[0.8rem] text-[#f0ede8]">{p.nome}</div>
+                            <div className="font-body text-[0.65rem] text-[#807c77] mt-0.5">{p.descricao}</div>
                           </div>
                         </label>
                       ))}
@@ -212,7 +210,7 @@ function AbaUsuarios({ perfis, isSuperAdmin, currentUserId, currentRole }: {
             <ErrorBox error={msg} />
             <div className="flex gap-2 pt-1">
               <button onClick={save} disabled={saving}
-                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {saving?'Salvando...':modal==='novo'?'Criar usuário':'Salvar'}
               </button>
               <button onClick={() => setModal(null)}
@@ -278,11 +276,11 @@ function AbaPerfis({ perfis, load, isSuperAdmin }: { perfis: Perfil[]; load: () 
   return (
     <>
       <div className="flex items-start justify-between gap-4 mb-4">
-        <p className="font-body text-[0.78rem] text-[#555] leading-relaxed max-w-lg">
+        <p className="font-body text-[0.8rem] text-[#807c77] leading-relaxed max-w-lg">
           Perfis customizados permitem permissões específicas dentro do teto do <strong className="text-[#888]">Editor</strong>. Nenhum perfil pode ter mais permissões que um Editor.
         </p>
         <button onClick={openNovo}
-          className="shrink-0 px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
+          className="shrink-0 px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
           + Novo perfil
         </button>
       </div>
@@ -292,22 +290,22 @@ function AbaPerfis({ perfis, load, isSuperAdmin }: { perfis: Perfil[]; load: () 
           const perm  = JSON.parse(p.permissoes||'{}')
           const ativas = PERMISSOES_DISPONIVEIS.filter(x => perm[x.key])
           return (
-            <div key={p.id} className="bg-[#111] border border-white/[0.07] rounded-xl p-5 group hover:border-white/[0.12] transition-all">
+            <div key={p.id} className="bg-[#111] border border-white/[0.06] rounded-xl p-5 group hover:border-white/[0.12] transition-all">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-display text-[1rem] text-[#f0ede8]">{p.nome}</span>
-                    {p.sistema && <span className="font-body text-[0.55rem] tracking-widest uppercase px-2 py-0.5 rounded bg-[#c8b99a]/10 text-[#c8b99a]">Sistema</span>}
+                    {p.sistema && <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded bg-[#c8b99a]/10 text-[#c8b99a]">Sistema</span>}
                   </div>
-                  {p.descricao && <p className="font-body text-[0.75rem] text-[#555] mt-0.5">{p.descricao}</p>}
-                  {p._count && <p className="font-body text-[0.65rem] text-[#444] mt-0.5">{p._count.users} usuário{p._count.users!==1?'s':''}</p>}
+                  {p.descricao && <p className="font-body text-[0.75rem] text-[#807c77] mt-0.5">{p.descricao}</p>}
+                  {p._count && <p className="font-body text-[0.65rem] text-[#807c77] mt-0.5">{p._count.users} usuário{p._count.users!==1?'s':''}</p>}
                 </div>
                 <div className="flex gap-1.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button onClick={() => openEditar(p)} className="p-2 rounded-lg text-[#555] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
+                  <button onClick={() => openEditar(p)} className="p-2 rounded-lg text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   </button>
                   {!p.sistema && (
-                    <button onClick={() => del(p)} className="p-2 rounded-lg text-[#555] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
+                    <button onClick={() => del(p)} className="p-2 rounded-lg text-[#807c77] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                     </button>
                   )}
@@ -315,9 +313,9 @@ function AbaPerfis({ perfis, load, isSuperAdmin }: { perfis: Perfil[]; load: () 
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {ativas.length===0 ? (
-                  <span className="font-body text-[0.6rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-white/[0.04] text-[#444]">Sem permissões</span>
+                  <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-white/[0.04] text-[#807c77]">Sem permissões</span>
                 ) : ativas.map(a => (
-                  <span key={a.key} className="font-body text-[0.58rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-white/[0.04] text-[#888]">{a.label}</span>
+                  <span key={a.key} className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded-full bg-white/[0.04] text-[#888]">{a.label}</span>
                 ))}
               </div>
             </div>
@@ -341,7 +339,7 @@ function AbaPerfis({ perfis, load, isSuperAdmin }: { perfis: Perfil[]; load: () 
             <div>
               <div className="flex items-center justify-between mb-3">
                 <label className={lbl + ' mb-0'}>Permissões</label>
-                <span className="font-body text-[0.6rem] text-[#555]">Limitado ao teto do Editor</span>
+                <span className="font-body text-[0.62rem] text-[#807c77]">Limitado ao teto do Editor</span>
               </div>
               <div className="flex flex-col gap-2">
                 {PERMISSOES_DISPONIVEIS.map(p => {
@@ -354,8 +352,8 @@ function AbaPerfis({ perfis, load, isSuperAdmin }: { perfis: Perfil[]; load: () 
                         <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${perms[p.key]&&!bloqueado ? 'translate-x-4' : 'translate-x-0.5'}`} />
                       </div>
                       <div className="flex-1">
-                        <div className="font-body text-[0.82rem] text-[#f0ede8]">{p.label}</div>
-                        <div className="font-body text-[0.65rem] text-[#555]">{p.desc}{bloqueado ? ' — requer perfil Administrador ou superior' : ''}</div>
+                        <div className="font-body text-[0.8rem] text-[#f0ede8]">{p.label}</div>
+                        <div className="font-body text-[0.65rem] text-[#807c77]">{p.desc}{bloqueado ? ' — requer perfil Administrador ou superior' : ''}</div>
                       </div>
                     </label>
                   )
@@ -365,7 +363,7 @@ function AbaPerfis({ perfis, load, isSuperAdmin }: { perfis: Perfil[]; load: () 
             <ErrorBox error={msg} />
             <div className="flex gap-2">
               <button onClick={save} disabled={saving}
-                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-semibold text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50">
+                className="flex-1 py-2.5 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                 {saving?'Salvando...':modal==='novo'?'Criar perfil':'Salvar alterações'}
               </button>
               <button onClick={() => setModal(null)}
@@ -401,7 +399,7 @@ export default function AdminUsuarios() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div>
           <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Usuários</h1>
-          <p className="font-body text-[0.8rem] text-[#555] mt-1">Gerencie acessos e perfis do painel</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] mt-1">Gerencie acessos e perfis do painel</p>
         </div>
       </div>
 
@@ -410,7 +408,7 @@ export default function AdminUsuarios() {
         {[{k:'usuarios',l:'Usuários'},{k:'perfis',l:'Perfis'}].map(t => (
           <button key={t.k} onClick={() => setAba(t.k as any)}
             className={`px-5 py-1.5 rounded-md font-body text-[0.72rem] tracking-widest uppercase transition-all
-              ${aba===t.k ? 'bg-[#1a1a1a] text-[#f0ede8] shadow-sm' : 'text-[#555] hover:text-[#888]'}`}>
+              ${aba===t.k ? 'bg-[#1a1a1a] text-[#f0ede8] shadow-sm' : 'text-[#807c77] hover:text-[#888]'}`}>
             {t.l}
           </button>
         ))}

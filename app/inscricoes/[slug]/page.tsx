@@ -34,7 +34,7 @@ export default async function EventoPage({ params }: Props) {
       <div className="max-w-[700px] mx-auto px-6 sm:px-10 pt-40 pb-24">
         <WoodCross opacity={0.025} />
         <div className="relative z-10">
-          <Link href="/inscricoes" className="font-body text-[0.65rem] tracking-widest uppercase text-[#555] hover:text-[#c8b99a] transition-colors mb-8 block">
+          <Link href="/inscricoes" className="font-body text-[0.65rem] tracking-widest uppercase text-[#807c77] hover:text-[#c8b99a] transition-colors mb-8 block">
             ← Todos os eventos
           </Link>
 
@@ -66,7 +66,7 @@ export default async function EventoPage({ params }: Props) {
           {evento.vagas && (
             <div className="flex items-center gap-2 mb-6 p-3 rounded-lg bg-white/[0.03] border border-white/[0.06]">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="text-[#c8b99a]"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <span className="font-body text-[0.78rem] text-[#888480]">
+              <span className="font-body text-[0.8rem] text-[#888480]">
                 {evento._count.inscricoes} inscritos · {Math.max(0, evento.vagas - evento._count.inscricoes)} vagas restantes
               </span>
             </div>
@@ -76,8 +76,8 @@ export default async function EventoPage({ params }: Props) {
 
           {encerrado ? (
             <div className="text-center py-12 border border-dashed border-white/[0.06] rounded-xl">
-              <p className="font-display text-[1.2rem] text-[#555]">Inscrições encerradas</p>
-              <p className="font-body text-[0.8rem] text-[#444] mt-2">O período de inscrição para este evento já terminou.</p>
+              <p className="font-display text-[1.2rem] text-[#807c77]">Inscrições encerradas</p>
+              <p className="font-body text-[0.8rem] text-[#807c77] mt-2">O período de inscrição para este evento já terminou.</p>
             </div>
           ) : (
             <FormInscricao

@@ -40,7 +40,7 @@ export default async function Links() {
               <a href={safeHref(l.url)} target="_blank" rel="noopener noreferrer"
                 className="group flex min-h-[3.4rem] items-center gap-4 rounded-md border border-[rgba(240,237,232,0.12)] bg-white/[0.02] px-5 py-3 transition-all duration-200 hover:border-[#c8b99a]/60 hover:bg-[#c8b99a]/[0.06] active:scale-[0.99]">
                 <span className="text-[#c8b99a]"><LinkIcon url={l.url} icone={l.icone} /></span>
-                <span className="flex-1 text-center font-body text-[0.88rem] tracking-wide text-[#f0ede8]">{l.titulo}</span>
+                <span className="flex-1 text-center font-body text-[0.9rem] tracking-wide text-[#f0ede8]">{l.titulo}</span>
                 <span aria-hidden className="w-[22px] text-right text-[#888480] transition-transform group-hover:translate-x-0.5">›</span>
               </a>
             </li>
