@@ -26,7 +26,7 @@ export default function EsqueciSenha() {
         <div className="flex flex-col items-center mb-10">
           <Image src="/logo.png" alt="CCCN" width={64} height={64} className="rounded-full mb-4" />
           <h1 className="font-display text-[1.6rem] text-[#f0ede8]">Esqueci minha senha</h1>
-          <p className="font-body text-[0.8rem] text-[#888480] mt-2 text-center">Informe seu e-mail ou usuário e enviaremos um link para criar uma nova senha.</p>
+          <p className="font-body text-[0.8rem] text-[#888480] mt-2 text-center">Informe seu e-mail ou usuário. Se a conta tiver e-mail cadastrado, enviaremos um link para criar uma nova senha.</p>
         </div>
         {msg ? (
           <p className="font-body text-[0.85rem] text-[#c8b99a] text-center bg-[#c8b99a]/[0.06] px-3 py-3 rounded-md">{msg}</p>

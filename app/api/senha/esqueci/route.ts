@@ -6,7 +6,11 @@ import { rateLimit } from '@/lib/rateLimit'
 import { getClientIP } from '@/lib/apiAuth'
 import { enviarEmail } from '@/lib/mail'
 
-const RESPOSTA = { ok: true, mensagem: 'Se existir uma conta com esse e-mail ou usuário, enviamos um link para redefinir a senha.' }
+// A mensagem cobre também a conta sem e-mail, sem revelar se a conta existe nem se tem e-mail
+const RESPOSTA = {
+  ok: true,
+  mensagem: 'Se existir uma conta com esse e-mail ou usuário e ela tiver e-mail cadastrado, enviamos um link para redefinir a senha. Se a sua conta ainda não tem e-mail, entre com seu usuário e senha para cadastrar um, ou peça a um administrador para redefinir sua senha.',
+}
 const VALIDADE_MIN = 30
 
 export async function POST(req: NextRequest) {
