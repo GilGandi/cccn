@@ -101,7 +101,8 @@ main {
 }
 /* Parágrafos bem marcados: recuo na primeira linha e respiro entre eles
    (não recua o que o editor centralizou ou alinhou à direita). */
-.texto-justificado p:not([style*="text-align: center"]):not([style*="text-align: right"]) { text-indent: 1.75em; }
+.texto-justificado p:not([style*="text-align: center"]):not([style*="text-align: right"]),
+p.texto-justificado { text-indent: 1.75em; }
 .texto-justificado.rich-content > * + *,
 .texto-justificado .rich-content > * + * { margin-top: 1.25em; }
 

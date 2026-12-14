@@ -152,7 +152,7 @@ export default async function Home() {
                     <div className="absolute top-6 right-6 font-body text-[0.75rem] text-[#888480]">{item.horarioFim ? `${item.horario} – ${item.horarioFim}` : item.horario}</div>
                     <div className="font-body text-[0.75rem] tracking-wide text-[#c8b99a] mb-3">{dataAbreviada(data)}{item.dataFim && new Date(item.dataFim).toISOString().slice(0, 10) !== data.toISOString().slice(0, 10) ? ` → ${dataAbreviada(new Date(item.dataFim))}` : ''}</div>
                     <div className="font-display text-[1.2rem] text-[#f0ede8] mb-1">{item.titulo}</div>
-                    <RichText html={item.descricao} className="font-body font-light text-[0.8rem] text-[#888480] leading-relaxed" />
+                    <RichText html={item.descricao} className="font-body font-light text-[0.8rem] text-[#888480] leading-relaxed texto-justificado" />
                   </div>
                 )
               })}
