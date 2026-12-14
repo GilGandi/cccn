@@ -99,6 +99,11 @@ main {
   overflow-wrap: break-word;
   text-wrap: pretty;
 }
+/* Parágrafos bem marcados: recuo na primeira linha e respiro entre eles
+   (não recua o que o editor centralizou ou alinhou à direita). */
+.texto-justificado p:not([style*="text-align: center"]):not([style*="text-align: right"]) { text-indent: 1.75em; }
+.texto-justificado.rich-content > * + *,
+.texto-justificado .rich-content > * + * { margin-top: 1.25em; }
 
 /* Foco visível para navegação por teclado */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

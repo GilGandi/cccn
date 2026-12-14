@@ -42,7 +42,7 @@ export default async function Historia() {
       </div>
 
       <div className="max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-16 pb-16">
-        <div className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] texto-justificado lg:columns-2 lg:gap-14 [&>*+*]:mt-6">
+        <div className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] texto-justificado lg:columns-2 lg:gap-14 [&>*+*]:mt-[1.25em]">
           {paragrafos.map((p, i) => <RichText key={i} html={p} />)}
         </div>
       </div>
