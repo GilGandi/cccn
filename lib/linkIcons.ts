@@ -40,6 +40,9 @@ const DOMINIOS: Record<string, string> = {
 
 const NOME_ICONIFY = /^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$/
 
+/** Valor especial de `icone`: usa a logo do site (a mesma da splash). */
+export const ICONE_LOGO = 'logo'
+
 export type ResolvedIcon =
   | { kind: 'mask'; src: string }  // SVG monocromático, colorido pelo tema via CSS mask
   | { kind: 'img'; src: string }   // imagem HTTPS informada pelo admin
@@ -54,6 +57,7 @@ export function normalizarIcone(v: unknown): string | null | undefined {
   if (v === null || v === '') return null
   if (typeof v !== 'string') return undefined
   const t = v.trim()
+  if (t === ICONE_LOGO) return t
   if (NOME_ICONIFY.test(t.toLowerCase())) return t.toLowerCase()
   try {
     const u = new URL(t)
@@ -76,6 +80,7 @@ function iconeAutomatico(url: string): string | null {
 }
 
 export function resolverIcone(url: string, icone?: string | null): ResolvedIcon {
+  if (icone === ICONE_LOGO) return { kind: 'img', src: '/logo.png' }
   if (icone) {
     const viaNome = iconifyUrl(icone)
     if (viaNome) return { kind: 'mask', src: viaNome }

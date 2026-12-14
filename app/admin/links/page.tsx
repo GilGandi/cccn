@@ -1,12 +1,11 @@
 'use client'
 import { useEffect, useState } from 'react'
 import LinkIcon from '@/components/LinkIcon'
-import { iconifyUrl } from '@/lib/linkIcons'
+import { iconifyUrl, ICONE_LOGO } from '@/lib/linkIcons'
 import { inp, lbl } from '@/components/admin/ui'
-import ImageUpload from '@/components/admin/ImageUpload'
 
 type Link = { id: string; titulo: string; url: string; icone: string | null; ativo: boolean; ordem: number }
-type Perfil = { nome: string; frase: string; fotoUrl: string; splashUrl: string }
+type Perfil = { nome: string; frase: string; fotoUrl: string }
 
 const btn = "px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] disabled:opacity-50 disabled:cursor-not-allowed"
 const json = { 'Content-Type': 'application/json' }
@@ -39,7 +38,7 @@ function IconePicker({ url, icone, onChange }: { url: string; icone: string; onC
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/[0.08] bg-[#0f0f0f] text-[#c8b99a]">
           <LinkIcon url={url} icone={icone || null} />
         </span>
-        <input className={inp} value={icone} placeholder="Automático (pelo endereço) — ou nome, ex.: mdi:church, ou URL https"
+        <input className={inp} value={icone} placeholder="Automático (pelo endereço) — ou logo (logo do site), nome, ex.: mdi:church, ou URL https"
           onChange={e => onChange(e.target.value.trim())} />
       </div>
       <div className="mt-2 flex items-center gap-3">
@@ -49,7 +48,7 @@ function IconePicker({ url, icone, onChange }: { url: string; icone: string; onC
         {icone && <button type="button" onClick={() => onChange('')} className="font-body text-[0.7rem] text-[#888480] hover:text-[#f0ede8]">Usar automático</button>}
         <a href="https://icon-sets.iconify.design/" target="_blank" rel="noopener noreferrer" className="ml-auto font-body text-[0.65rem] text-[#807c77] hover:text-[#f0ede8]">Catálogo completo ↗</a>
       </div>
-      {icone && !iconifyUrl(icone) && !icone.startsWith('https://') && (
+      {icone && !iconifyUrl(icone) && icone !== ICONE_LOGO && !icone.startsWith('https://') && (
         <p className="mt-1 font-body text-[0.65rem] text-red-400">Use o formato prefixo:nome (ex.: mdi:church) ou uma URL https.</p>
       )}
       {aberto && (
@@ -58,6 +57,10 @@ function IconePicker({ url, icone, onChange }: { url: string; icone: string; onC
           {erro && <p className="mt-2 font-body text-[0.7rem] text-red-400">{erro}</p>}
           {buscando && <p className="mt-2 font-body text-[0.7rem] text-[#807c77]">Buscando…</p>}
           <div className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-8">
+            <button type="button" title="Logo do site" aria-label="Logo do site" onClick={() => { onChange(ICONE_LOGO); setAberto(false) }}
+              className={`flex h-10 items-center justify-center rounded border hover:border-[#c8b99a]/60 ${icone === ICONE_LOGO ? 'border-[#c8b99a]' : 'border-white/[0.06]'}`}>
+              <LinkIcon url="" icone={ICONE_LOGO} size={24} />
+            </button>
             {res.map(n => (
               <button key={n} type="button" title={n} onClick={() => { onChange(n); setAberto(false) }}
                 className="flex h-10 items-center justify-center rounded border border-white/[0.06] text-[#f0ede8] hover:border-[#c8b99a]/60 hover:text-[#c8b99a]">
@@ -101,7 +104,7 @@ function Formulario({ inicial, onSalvar, onCancelar }: { inicial?: Link; onSalva
 }
 
 export default function AdminLinks() {
-  const [perfil, setPerfil] = useState<Perfil>({ nome: '', frase: '', fotoUrl: '', splashUrl: '' })
+  const [perfil, setPerfil] = useState<Perfil>({ nome: '', frase: '', fotoUrl: '' })
   const [links, setLinks] = useState<Link[]>([])
   const [loaded, setLoaded] = useState(false)
   const [msg, setMsg] = useState('')
@@ -156,16 +159,6 @@ export default function AdminLinks() {
       <p className="font-body text-[0.8rem] mb-8">
         <a href="/links" target="_blank" rel="noopener noreferrer" className="text-[#c8b99a] hover:underline">Abrir /links ↗</a>
       </p>
-
-      <section className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5 mb-8 flex flex-col gap-4">
-        <h2 className="font-display text-[1.2rem] text-[#f0ede8]">Splash screen</h2>
-        <p className="font-body text-[0.65rem] text-[#807c77] -mt-2">Imagem exibida na tela de carregamento de /links. Vazio = logo do site.</p>
-        <ImageUpload label="Imagem da splash" value={perfil.splashUrl} onChange={v => setPerfil(p => ({ ...p, splashUrl: v }))} />
-        <div className="flex items-center gap-4">
-          <button className={btn} disabled={salvandoPerfil} onClick={salvarPerfil}>{salvandoPerfil ? 'Salvando…' : 'Salvar splash'}</button>
-          {msg && <span className="font-body text-[0.75rem] text-[#c8b99a]">{msg}</span>}
-        </div>
-      </section>
 
       <section className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5 mb-8 flex flex-col gap-4">
         <h2 className="font-display text-[1.2rem] text-[#f0ede8]">Topo da página</h2>
