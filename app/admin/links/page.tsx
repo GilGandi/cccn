@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react'
 import LinkIcon from '@/components/LinkIcon'
 import { iconifyUrl } from '@/lib/linkIcons'
 import { inp, lbl } from '@/components/admin/ui'
+import ImageUpload from '@/components/admin/ImageUpload'
 
 type Link = { id: string; titulo: string; url: string; icone: string | null; ativo: boolean; ordem: number }
-type Perfil = { nome: string; frase: string; fotoUrl: string }
+type Perfil = { nome: string; frase: string; fotoUrl: string; splashUrl: string }
 
 const btn = "px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] disabled:opacity-50 disabled:cursor-not-allowed"
 const json = { 'Content-Type': 'application/json' }
@@ -100,7 +101,7 @@ function Formulario({ inicial, onSalvar, onCancelar }: { inicial?: Link; onSalva
 }
 
 export default function AdminLinks() {
-  const [perfil, setPerfil] = useState<Perfil>({ nome: '', frase: '', fotoUrl: '' })
+  const [perfil, setPerfil] = useState<Perfil>({ nome: '', frase: '', fotoUrl: '', splashUrl: '' })
   const [links, setLinks] = useState<Link[]>([])
   const [loaded, setLoaded] = useState(false)
   const [msg, setMsg] = useState('')
@@ -155,6 +156,16 @@ export default function AdminLinks() {
       <p className="font-body text-[0.8rem] mb-8">
         <a href="/links" target="_blank" rel="noopener noreferrer" className="text-[#c8b99a] hover:underline">Abrir /links ↗</a>
       </p>
+
+      <section className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5 mb-8 flex flex-col gap-4">
+        <h2 className="font-display text-[1.2rem] text-[#f0ede8]">Splash screen</h2>
+        <p className="font-body text-[0.65rem] text-[#807c77] -mt-2">Imagem exibida na tela de carregamento de /links. Vazio = logo do site.</p>
+        <ImageUpload label="Imagem da splash" value={perfil.splashUrl} onChange={v => setPerfil(p => ({ ...p, splashUrl: v }))} />
+        <div className="flex items-center gap-4">
+          <button className={btn} disabled={salvandoPerfil} onClick={salvarPerfil}>{salvandoPerfil ? 'Salvando…' : 'Salvar splash'}</button>
+          {msg && <span className="font-body text-[0.75rem] text-[#c8b99a]">{msg}</span>}
+        </div>
+      </section>
 
       <section className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5 mb-8 flex flex-col gap-4">
         <h2 className="font-display text-[1.2rem] text-[#f0ede8]">Topo da página</h2>

@@ -1,13 +1,13 @@
 import Image from 'next/image'
 
-export default function PageLoading() {
+export default function PageLoading({ src = '/logo.png' }: { src?: string }) {
   return (
     <div className="fixed inset-0 z-[9999] bg-[#0a0a0a] flex items-center justify-center">
       <div className="flex flex-col items-center gap-6 animate-fade-in">
         {/* Logo com pulse */}
         <div className="relative">
           <div className="absolute inset-0 rounded-full bg-[#c8b99a]/10 animate-ping" style={{ animationDuration: '2s' }} />
-          <Image src="/logo.png" alt="Carregando" width={56} height={56} className="rounded-full relative z-10 opacity-80" />
+          <Image src={src} alt="Carregando" width={56} height={56} unoptimized={src.startsWith('https://')} className="rounded-full relative z-10 opacity-80" />
         </div>
         {/* Barra de loading minimalista */}
         <div className="w-24 h-px bg-white/[0.06] rounded-full overflow-hidden">

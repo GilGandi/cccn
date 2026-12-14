@@ -248,4 +248,6 @@ model LinksPerfil {
   nome    String?
   frase   String?
   fotoUrl String?
+  // Imagem da splash (carregamento) de /links. Nulo = logo do site
+  splashUrl String?
 }
