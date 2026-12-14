@@ -91,7 +91,7 @@ export default function AgendaFiltro({ eventos, categorias }: { eventos: Evento[
                   </div>
                   <div className="font-body text-[0.75rem] tracking-wide text-[#c8b99a] mb-3">{dataAbreviada(data)}{ev.dataFim && ev.dataFim.slice(0, 10) !== ev.data.slice(0, 10) ? ` → ${dataAbreviada(new Date(ev.dataFim))}` : ''}</div>
                   <div className="font-display text-[1.2rem] text-[#f0ede8] mb-1">{ev.titulo}</div>
-                  {ev.descricao && <div className="rich-content font-body font-light text-[0.8rem] text-[#888480] leading-relaxed" dangerouslySetInnerHTML={{ __html: ev.descricao }} />}
+                  {ev.descricao && <div className="rich-content font-body font-light text-[0.8rem] text-[#888480] leading-relaxed texto-justificado" dangerouslySetInnerHTML={{ __html: ev.descricao }} />}
                 </div>
               </div>
             )

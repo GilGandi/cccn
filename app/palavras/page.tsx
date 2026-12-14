@@ -98,7 +98,7 @@ export default async function Palavras() {
                       <time dateTime={new Date(palavra.data).toISOString()}>{new Date(palavra.data).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</time>
                     </div>
                     <h2 className="font-display text-[1.35rem] leading-snug text-[#f0ede8]">{palavra.titulo}</h2>
-                    {palavra.descricao && <RichText html={palavra.descricao} className="mt-3 font-body text-[0.85rem] leading-[1.8] text-[#888480]" />}
+                    {palavra.descricao && <RichText html={palavra.descricao} className="mt-3 font-body text-[0.85rem] leading-[1.8] text-[#888480] texto-justificado" />}
                     {palavra.videoUrl && (
                       <a href={palavra.videoUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 font-body text-[0.75rem] tracking-widest uppercase text-[#c8b99a] hover:text-[#f0ede8] transition-colors">
                         {media?.isInstagram ? 'Ver no Instagram' : media ? 'Assistir no YouTube / Vimeo' : 'Abrir publicação'}

@@ -34,11 +34,30 @@ const OPTIONS: sanitizeHtml.IOptions = {
   },
 }
 
+/**
+ * Quebra de linha (Shift+Enter) dentro de um parágrafo vira um novo parágrafo na exibição,
+ * para que recuo e espaçamento valham também nesses casos. Quebras seguidas contam como uma só;
+ * parágrafos sem <br> (inclusive os vazios do editor) ficam como estão. Só mexe na exibição:
+ * o que está gravado no banco não muda.
+ */
+export function quebrasEmParagrafos(html: string): string {
+  // Linhas em branco do editor (parágrafos vazios) e <br> sobrando no fim de títulos são removidos na
+  // exibição: o espaço entre parágrafos agora é automático e o vazio extra deixava buracos irregulares.
+  html = html
+    .replace(/<p(?:\s[^>]*)?>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, '')
+    .replace(/(?:<br\s*\/?>\s*)+(<\/h[23]>)/gi, '$1')
+  return html.replace(/<p(\s[^>]*)?>([\s\S]*?)<\/p>/g, (todo, attrs = '', miolo: string) => {
+    if (!/<br\s*\/?>/i.test(miolo)) return todo
+    const partes = miolo.split(/(?:<br\s*\/?>\s*)+/i).map(p => p.trim()).filter(Boolean)
+    return partes.length ? partes.map(p => `<p${attrs}>${p}</p>`).join('') : todo
+  })
+}
+
 /** Texto simples (legado) ou HTML → HTML seguro para exibir. */
 export function toSafeHtml(v: string | null | undefined): string {
   if (!v) return ''
   const html = looksLikeHtml(v) ? v : plainToHtml(v)
-  return sanitizeHtml(html, OPTIONS)
+  return quebrasEmParagrafos(sanitizeHtml(html, OPTIONS))
 }
 
 /** HTML → texto simples (para .ics, push, e-mail etc.). Aceita texto simples. */

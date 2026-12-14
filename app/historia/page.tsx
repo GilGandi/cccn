@@ -10,6 +10,7 @@ import Image from 'next/image'
 import { safeImageSrc } from '@/lib/safeUrl'
 import ScrollReveal from '@/components/ScrollReveal'
 import RichText from '@/components/RichText'
+import HistoriaFotos from '@/components/HistoriaFotos'
 
 export const metadata: Metadata = {
   title: 'Nossa história',
@@ -42,7 +43,7 @@ export default async function Historia() {
       </div>
 
       <div className="max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-16 pb-16">
-        <div className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] flex flex-col gap-6 max-w-[660px]">
+        <div className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] texto-justificado lg:columns-2 lg:gap-14 [&>*+*]:mt-[1.25em]">
           {paragrafos.map((p, i) => <RichText key={i} html={p} />)}
         </div>
       </div>
@@ -51,29 +52,7 @@ export default async function Historia() {
       {fotos.length > 0 && (
       <div className="max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-16 pb-16 sm:pb-24">
         <ScrollReveal>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {fotos.map((f, i) => {
-              const src = safeImageSrc(f.src)
-              return (
-                <figure key={i}>
-                  <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-[#111] border border-white/[0.06]">
-                    {src ? (
-                      <Image src={src} alt={f.legenda ?? 'Foto da história da igreja'} fill sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw" className="object-cover" unoptimized />
-                    ) : (
-                      <div className="absolute inset-0 flex items-center justify-center text-[#c8b99a]/40">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="m21 16-5-5-8 8" /></svg>
-                      </div>
-                    )}
-                  </div>
-                  {f && (f.legenda || f.ano) && (
-                    <figcaption className="font-body text-[0.75rem] text-[#888480] mt-2">
-                      {f.ano && <span className="text-[#c8b99a] mr-1.5">{f.ano}</span>}{f.legenda}
-                    </figcaption>
-                  )}
-                </figure>
-              )
-            })}
-          </div>
+          <HistoriaFotos fotos={fotos} />
         </ScrollReveal>
       </div>
       )}
@@ -102,7 +81,7 @@ export default async function Historia() {
                 <div>
                   <div className="font-display text-[1.15rem] text-[#f0ede8]">{l.nome}</div>
                   <div className="font-body text-[0.75rem] tracking-widest uppercase text-[#c8b99a] mt-0.5 mb-2">{l.cargo}</div>
-                  {l.bio && <RichText html={l.bio} className="font-body font-light text-[0.85rem] text-[#888480] leading-relaxed" />}
+                  {l.bio && <RichText html={l.bio} className="font-body font-light text-[0.85rem] text-[#888480] leading-relaxed texto-justificado" />}
                 </div>
               </div>
             ))}
