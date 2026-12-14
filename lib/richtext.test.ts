@@ -29,14 +29,14 @@ describe('richtext-shared', () => {
 describe('toSafeHtml: quebra de linha vira parágrafo', () => {
   test('Shift+Enter dentro do parágrafo gera parágrafos separados (mantendo o estilo)', () => {
     expect(toSafeHtml('<p style="text-align:center">a<br>b</p>')).toBe('<p style="text-align:center">a</p><p style="text-align:center">b</p>')
-    expect(toSafeHtml('<p>a<br><br>b<br></p><p></p>')).toBe('<p>a</p><p>b</p><p></p>')
+    expect(toSafeHtml('<p>a<br><br>b<br></p>')).toBe('<p>a</p><p>b</p>')
   })
   test('texto simples com quebra simples também separa; sem <br> nada muda', () => {
     expect(toSafeHtml('linha 1\nlinha 2')).toBe('<p>linha 1</p><p>linha 2</p>')
     expect(toSafeHtml('<p>um</p><p>dois</p>')).toBe('<p>um</p><p>dois</p>')
   })
-  test('parágrafo só com <br> é preservado', () => {
-    expect(toSafeHtml('<p><br></p>')).toBe('<p><br /></p>')
+  test('linhas em branco do editor e <br> no fim de títulos somem na exibição', () => {
+    expect(toSafeHtml('<h2>Título<br></h2><p></p><p><br></p><p>&nbsp;</p><p>texto</p><p> </p>')).toBe('<h2>Título</h2><p>texto</p>')
   })
 })
 
