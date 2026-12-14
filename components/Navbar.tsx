@@ -52,6 +52,12 @@ export default function Navbar() {
               </Link>
             </li>
           ))}
+          <li style={{ borderLeft: '1px solid rgba(240,237,232,0.12)', paddingLeft: '1.5rem' }}>
+            <Link href="/admin"
+              className="font-body text-[0.75rem] tracking-[0.12em] uppercase text-[#888480] hover:text-[#c8b99a] transition-colors duration-300">
+              ⚙ Admin
+            </Link>
+          </li>
         </ul>
 
         {/* Hamburger */}
@@ -74,6 +80,14 @@ export default function Navbar() {
               {l.label}
             </Link>
           ))}
+          {/* Admin — sempre visível no final, separado */}
+          <div style={{ borderTop: '1px solid rgba(240,237,232,0.08)', marginTop: '0.5rem', paddingTop: '0.5rem' }}>
+            <Link href="/admin" onClick={close}
+              className="flex items-center gap-2 px-6 py-3.5 font-body text-[0.75rem] tracking-[0.15em] uppercase text-[#c8b99a]/70 hover:text-[#c8b99a] hover:bg-white/[0.04] transition-colors active:bg-white/[0.08]">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Painel administrativo
+            </Link>
+          </div>
         </div>
       </div>
     </nav>
