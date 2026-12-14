@@ -59,7 +59,7 @@ export default async function EventoPage({ params }: Props) {
           )}
 
           {evento.descricao && (
-            <RichText html={evento.descricao} className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] mb-8" />
+            <RichText html={evento.descricao} className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] mb-8 texto-justificado" />
           )}
 
           {/* Vagas */}

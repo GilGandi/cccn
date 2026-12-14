@@ -102,7 +102,7 @@ export default async function Home() {
               Uma comunidade <em style={{ color: '#c8b99a' }}>enraizada na fé,</em><br />
               aberta ao mundo
             </h2>
-            <p className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] max-w-[640px] mb-6 line-clamp-3">
+            <p className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] mb-6 line-clamp-3 texto-justificado">
               {cfg.home_historia}
             </p>
             <Link href="/historia" className="inline-block font-body text-[0.75rem] tracking-[0.18em] uppercase text-[#c8b99a] hover:underline">
@@ -205,7 +205,7 @@ export default async function Home() {
               <h2 className="font-display font-normal leading-[1.2] text-[#f0ede8] mb-3" style={{ fontSize: 'clamp(1.7rem,4vw,2.4rem)' }}>
                 Apoie a obra de <em style={{ color: '#c8b99a' }}>Deus</em>
               </h2>
-              <RichText html={cfg.doacoes_texto} className="font-body font-light text-[0.9rem] leading-[1.8] text-[#888480]" />
+              <RichText html={cfg.doacoes_texto} className="font-body font-light text-[0.9rem] leading-[1.8] text-[#888480] texto-justificado" />
             </div>
             <div className="relative z-10 flex flex-col gap-4 p-6" style={{ border: '1px solid rgba(240,237,232,0.12)' }}>
               <div>

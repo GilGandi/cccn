@@ -42,7 +42,7 @@ export default async function Historia() {
       </div>
 
       <div className="max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-16 pb-16">
-        <div className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] flex flex-col gap-6 max-w-[660px]">
+        <div className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] texto-justificado lg:columns-2 lg:gap-14 [&>*+*]:mt-6">
           {paragrafos.map((p, i) => <RichText key={i} html={p} />)}
         </div>
       </div>
@@ -102,7 +102,7 @@ export default async function Historia() {
                 <div>
                   <div className="font-display text-[1.15rem] text-[#f0ede8]">{l.nome}</div>
                   <div className="font-body text-[0.75rem] tracking-widest uppercase text-[#c8b99a] mt-0.5 mb-2">{l.cargo}</div>
-                  {l.bio && <RichText html={l.bio} className="font-body font-light text-[0.85rem] text-[#888480] leading-relaxed" />}
+                  {l.bio && <RichText html={l.bio} className="font-body font-light text-[0.85rem] text-[#888480] leading-relaxed texto-justificado" />}
                 </div>
               </div>
             ))}

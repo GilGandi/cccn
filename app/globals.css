@@ -88,6 +88,18 @@ main {
   content: attr(data-placeholder); color: #807c77; float: left; height: 0; pointer-events: none;
 }
 
+/* Texto corrido: justificado e com hifenização (o <html> tem lang="pt-BR", exigido para hifenizar em português).
+   Alinhamentos escolhidos no editor (inline) continuam valendo sobre este padrão. */
+.texto-justificado {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
 /* Foco visível para navegação por teclado */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }

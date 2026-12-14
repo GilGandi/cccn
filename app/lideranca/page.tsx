@@ -86,7 +86,7 @@ export default async function Lideranca() {
                         {l.nome}
                       </h2>
                       {l.bio && (
-                        <RichText html={l.bio} className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480]" />
+                        <RichText html={l.bio} className="font-body font-light text-[0.95rem] leading-[1.9] text-[#888480] texto-justificado" />
                       )}
                     </div>
                   </div>
