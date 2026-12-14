@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import LinkIcon from '@/components/LinkIcon'
-import { iconifyUrl } from '@/lib/linkIcons'
+import { iconifyUrl, ICONE_LOGO } from '@/lib/linkIcons'
 import { inp, lbl } from '@/components/admin/ui'
 
 type Link = { id: string; titulo: string; url: string; icone: string | null; ativo: boolean; ordem: number }
@@ -38,7 +38,7 @@ function IconePicker({ url, icone, onChange }: { url: string; icone: string; onC
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/[0.08] bg-[#0f0f0f] text-[#c8b99a]">
           <LinkIcon url={url} icone={icone || null} />
         </span>
-        <input className={inp} value={icone} placeholder="Automático (pelo endereço) — ou nome, ex.: mdi:church, ou URL https"
+        <input className={inp} value={icone} placeholder="Automático (pelo endereço) — ou logo (logo do site), nome, ex.: mdi:church, ou URL https"
           onChange={e => onChange(e.target.value.trim())} />
       </div>
       <div className="mt-2 flex items-center gap-3">
@@ -48,7 +48,7 @@ function IconePicker({ url, icone, onChange }: { url: string; icone: string; onC
         {icone && <button type="button" onClick={() => onChange('')} className="font-body text-[0.7rem] text-[#888480] hover:text-[#f0ede8]">Usar automático</button>}
         <a href="https://icon-sets.iconify.design/" target="_blank" rel="noopener noreferrer" className="ml-auto font-body text-[0.65rem] text-[#807c77] hover:text-[#f0ede8]">Catálogo completo ↗</a>
       </div>
-      {icone && !iconifyUrl(icone) && !icone.startsWith('https://') && (
+      {icone && !iconifyUrl(icone) && icone !== ICONE_LOGO && !icone.startsWith('https://') && (
         <p className="mt-1 font-body text-[0.65rem] text-red-400">Use o formato prefixo:nome (ex.: mdi:church) ou uma URL https.</p>
       )}
       {aberto && (
@@ -57,6 +57,10 @@ function IconePicker({ url, icone, onChange }: { url: string; icone: string; onC
           {erro && <p className="mt-2 font-body text-[0.7rem] text-red-400">{erro}</p>}
           {buscando && <p className="mt-2 font-body text-[0.7rem] text-[#807c77]">Buscando…</p>}
           <div className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-8">
+            <button type="button" title="Logo do site" aria-label="Logo do site" onClick={() => { onChange(ICONE_LOGO); setAberto(false) }}
+              className={`flex h-10 items-center justify-center rounded border hover:border-[#c8b99a]/60 ${icone === ICONE_LOGO ? 'border-[#c8b99a]' : 'border-white/[0.06]'}`}>
+              <LinkIcon url="" icone={ICONE_LOGO} size={24} />
+            </button>
             {res.map(n => (
               <button key={n} type="button" title={n} onClick={() => { onChange(n); setAberto(false) }}
                 className="flex h-10 items-center justify-center rounded border border-white/[0.06] text-[#f0ede8] hover:border-[#c8b99a]/60 hover:text-[#c8b99a]">
