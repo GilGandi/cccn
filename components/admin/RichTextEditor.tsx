@@ -6,7 +6,7 @@ import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import TextAlign from '@tiptap/extension-text-align'
 import { Color, FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style'
-import { EMOJIS, RICH_COLORS, RICH_FONTS, RICH_SIZES, toEditorHtml } from '@/lib/richtext-shared'
+import { EMOJIS, RICH_COLORS, RICH_FONTS, RICH_SIZES, corIlegivel, semCoresIlegiveis, toEditorHtml } from '@/lib/richtext-shared'
 
 type Props = {
   value: string
@@ -136,7 +136,7 @@ function Toolbar({ editor, extra }: { editor: Editor; extra?: React.ReactNode })
           ))}
           <label className="inline-flex items-center gap-1.5 font-body text-[0.68rem] text-[#888480] cursor-pointer">
             <input type="color" aria-label="Cor personalizada" value={/^#[0-9a-f]{6}$/i.test(st.color) ? st.color : '#c8b99a'}
-              onChange={e => run().setColor(e.target.value).run()} className="w-7 h-6 bg-transparent border-0 p-0 cursor-pointer" />
+              onChange={e => corIlegivel(e.target.value) ? run().unsetColor().run() : run().setColor(e.target.value).run()} className="w-7 h-6 bg-transparent border-0 p-0 cursor-pointer" />
             Outra cor
           </label>
           <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => { run().unsetColor().run(); setPop(null) }}
@@ -189,7 +189,11 @@ export default function RichTextEditor({ value, onChange, name, label = 'Texto',
       Placeholder.configure({ placeholder: placeholder || 'Escreva aqui…' }),
     ],
     content: last.current,
-    editorProps: { attributes: { class: 'px-3 py-2.5 min-h-full', 'aria-label': label } },
+    editorProps: {
+      attributes: { class: 'px-3 py-2.5 min-h-full', 'aria-label': label },
+      // Texto colado do Word/Google Docs vem com cor preta: some no fundo escuro, então volta ao branco padrão.
+      transformPastedHTML: semCoresIlegiveis,
+    },
     onUpdate: ({ editor: e }) => {
       const out = e.isEmpty ? '' : e.getHTML()
       last.current = out; setHtml(out)

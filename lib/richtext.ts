@@ -1,5 +1,5 @@
 import sanitizeHtml from 'sanitize-html'
-import { looksLikeHtml, plainToHtml } from './richtext-shared'
+import { looksLikeHtml, plainToHtml, semCoresIlegiveis } from './richtext-shared'
 
 /** Limite (em caracteres de HTML) dos campos com formatação. */
 export const RICH_MAX = 20000
@@ -34,6 +34,11 @@ const OPTIONS: sanitizeHtml.IOptions = {
   },
 }
 
+/** Sanitiza e descarta cores de texto que sumiriam no fundo escuro (ex.: preto colado do Word). */
+function sanitizar(html: string): string {
+  return semCoresIlegiveis(sanitizeHtml(html, OPTIONS))
+}
+
 /**
  * Quebra de linha (Shift+Enter) dentro de um parágrafo vira um novo parágrafo na exibição,
  * para que recuo e espaçamento valham também nesses casos. Quebras seguidas contam como uma só;
@@ -57,7 +62,7 @@ export function quebrasEmParagrafos(html: string): string {
 export function toSafeHtml(v: string | null | undefined): string {
   if (!v) return ''
   const html = looksLikeHtml(v) ? v : plainToHtml(v)
-  return quebrasEmParagrafos(sanitizeHtml(html, OPTIONS))
+  return quebrasEmParagrafos(sanitizar(html))
 }
 
 /** HTML → texto simples (para .ics, push, e-mail etc.). Aceita texto simples. */
@@ -78,7 +83,7 @@ export function richToText(v: string | null | undefined): string {
 export function cleanRich(v: unknown, max = RICH_MAX): string | null {
   if (typeof v !== 'string') return null
   if (!looksLikeHtml(v)) return v.trim().slice(0, max) || null
-  let html = sanitizeHtml(v, OPTIONS)
-  if (html.length > max) html = sanitizeHtml(html.slice(0, max), OPTIONS)
+  let html = sanitizar(v)
+  if (html.length > max) html = sanitizar(html.slice(0, max))
   return richToText(html) ? html : null
 }
