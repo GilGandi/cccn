@@ -92,3 +92,23 @@ describe('cleanRich', () => {
     expect(cleanRich('  abcdef  ', 3)).toBe('abc')
   })
 })
+
+describe('cores ilegíveis no fundo escuro voltam ao branco padrão', () => {
+  test('corIlegivel reconhece preto e tons escuros, e aceita a paleta do editor', async () => {
+    const { corIlegivel, RICH_COLORS } = await import('./richtext-shared')
+    for (const c of ['#000', '#000000', 'rgb(0, 0, 0)', 'black', '#1f1f1f', '#333333', 'rgba(0,0,0,1)']) expect(corIlegivel(c)).toBe(true)
+    for (const c of RICH_COLORS) expect(corIlegivel(c)).toBe(false)
+    expect(corIlegivel('#ffffff')).toBe(false)
+  })
+
+  test('preto colado do Word/Docs é removido na exibição e ao gravar', () => {
+    expect(toSafeHtml('<p><span style="color:rgb(0, 0, 0)">a</span></p>')).toBe('<p><span>a</span></p>')
+    expect(toSafeHtml('<p style="color:#000000;text-align:center">a</p>')).toBe('<p style="text-align:center">a</p>')
+    expect(cleanRich('<p><span style="color:#111;font-size:1.25em">a</span></p>')).toBe('<p><span style="font-size:1.25em">a</span></p>')
+    expect(toSafeHtml('<p><span style="color:#c8b99a">a</span></p>')).toContain('color:#c8b99a')
+  })
+
+  test('o editor abre o conteúdo antigo já sem o preto', () => {
+    expect(toEditorHtml('<p><span style="color: rgb(0, 0, 0);">a</span></p>')).toBe('<p><span>a</span></p>')
+  })
+})
