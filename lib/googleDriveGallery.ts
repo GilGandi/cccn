@@ -125,12 +125,13 @@ function photosToAlbum(folder: DriveEntry, items: DriveEntry[]): DriveAlbum | nu
 }
 
 /**
- * Cache curto em memória com "single-flight": cada leitura da galeria custa 1 + N requisições ao Google
+ * Cache em memória com "single-flight": cada leitura da galeria custa 1 + N requisições ao Google
  * Drive, e as rotas públicas não podem repassar esse custo a cada visita (abuso derrubaria a galeria e
  * faria o Google limitar o IP do servidor). Requisições simultâneas compartilham a mesma leitura e
- * erros não ficam guardados.
+ * erros não ficam guardados. A validade é longa porque o admin tem o botão "Recarregar do Drive"
+ * (GET /api/galeria-drive?atualizar=1), que esvazia o cache na hora.
  */
-const CACHE_TTL_MS = 2 * 60 * 1000
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000
 const cache = new Map<string, { valor: unknown; ate: number }>()
 const emAndamento = new Map<string, Promise<unknown>>()
 
@@ -146,7 +147,7 @@ async function comCache<T>(chave: string, ler: () => Promise<T>): Promise<T> {
   return leitura
 }
 
-/** Esvazia o cache (testes, ou depois de o admin pedir uma leitura nova). */
+/** Esvazia o cache (botão de recarregar do admin e testes). */
 export function limparCacheDrive(): void {
   cache.clear()
 }
@@ -159,7 +160,7 @@ async function lerGaleria(): Promise<DriveAlbum[]> {
   return albums.filter((album): album is DriveAlbum => album !== null)
 }
 
-/** Galeria com cache de 2 minutos. Use `{ atualizar: true }` quando o dado precisar estar fresco (admin). */
+/** Galeria com cache de 6 horas. Use `{ atualizar: true }` quando o dado precisar estar fresco (admin). */
 export async function getGoogleDriveGallery(opts?: { atualizar?: boolean }): Promise<DriveAlbum[]> {
   const chave = `galeria:${folderIdFromEnv()}`
   if (opts?.atualizar) cache.delete(chave)

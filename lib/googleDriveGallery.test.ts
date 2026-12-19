@@ -96,7 +96,7 @@ describe('nome da pasta', () => {
 })
 
 describe('cache', () => {
-  test('reaproveita a leitura por 2 minutos e une chamadas simultâneas', async () => {
+  test('reaproveita a leitura (cache de 6 horas) e une chamadas simultâneas', async () => {
     vi.stubEnv('GOOGLE_DRIVE_GALLERY_FOLDER_URL', ROOT)
     mockDrive({ [ROOT]: folder(SUB, 'Álbum'), [SUB]: file(IMG, 'a.jpg') })
     const fetchMock = globalThis.fetch as unknown as ReturnType<typeof vi.fn>

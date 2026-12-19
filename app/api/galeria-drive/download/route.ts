@@ -14,14 +14,11 @@ const MIME_EXTENSIONS: Record<string, string> = {
   'video/x-matroska': 'mkv', 'video/3gpp': '3gp', 'video/mpeg': 'mpeg', 'video/x-ms-wmv': 'wmv',
 }
 
-// Só arquivos da pasta configurada da galeria (evita virar proxy aberto de qualquer arquivo do Drive)
-let permitidos: { ids: Set<string>; ate: number } | null = null
+// Só arquivos da pasta configurada da galeria (evita virar proxy aberto de qualquer arquivo do Drive).
+// getGoogleDriveGallery já tem cache; o "Recarregar do Drive" do admin vale aqui na hora.
 async function idPermitido(id: string): Promise<boolean> {
-  if (!permitidos || Date.now() > permitidos.ate) {
-    const albuns = await getGoogleDriveGallery()
-    permitidos = { ids: new Set(albuns.flatMap(a => a.fotos.map(f => f.id))), ate: Date.now() + 5 * 60 * 1000 }
-  }
-  return permitidos.ids.has(id)
+  const albuns = await getGoogleDriveGallery()
+  return albuns.some(a => a.fotos.some(f => f.id === id))
 }
 
 function safeBaseName(value: string | null): string {

@@ -2,7 +2,7 @@ import { describe, test, expect, vi, afterEach } from 'vitest'
 import { prisma, loginAs, req, json } from '@/test/mocks'
 
 const gal = vi.hoisted(() => ({ getConfiguredGallery: vi.fn() }))
-const drive = vi.hoisted(() => ({ getGoogleDriveGallery: vi.fn(), getGoogleDriveGalleryFolderName: vi.fn() }))
+const drive = vi.hoisted(() => ({ getGoogleDriveGallery: vi.fn(), getGoogleDriveGalleryFolderName: vi.fn(), limparCacheDrive: vi.fn() }))
 vi.mock('@/lib/galleryAlbums', () => gal)
 vi.mock('@/lib/googleDriveGallery', () => drive)
 
@@ -29,6 +29,23 @@ describe('GET /api/galeria-drive', () => {
     const { error } = await json(res)
     expect(error).toContain('indisponível')
     expect(error).not.toContain('GOOGLE_DRIVE')
+  })
+  test('?atualizar=1 esvazia o cache só para quem gerencia a galeria', async () => {
+    gal.getConfiguredGallery.mockResolvedValue([])
+    drive.getGoogleDriveGalleryFolderName.mockResolvedValue('x')
+    drive.limparCacheDrive.mockClear()
+    const recarregar = () => GET(req('/api/galeria-drive?atualizar=1', { headers: ipN() }))
+    loginAs(null)
+    expect((await recarregar()).status).toBe(401)
+    loginAs('EDITOR', { agenda: true })
+    expect((await recarregar()).status).toBe(403)
+    expect(drive.limparCacheDrive).not.toHaveBeenCalled()
+    loginAs('EDITOR', { galeria: true }, 'cgaleria00000000000000001')
+    expect((await recarregar()).status).toBe(200)
+    expect(drive.limparCacheDrive).toHaveBeenCalledTimes(1)
+    for (let i = 0; i < 5; i++) await recarregar()
+    expect((await recarregar()).status).toBe(429)
+    loginAs(null)
   })
   test('limita 30 requisições por minuto por IP', async () => {
     gal.getConfiguredGallery.mockResolvedValue([])

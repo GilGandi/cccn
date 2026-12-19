@@ -33,11 +33,12 @@ export default function AdminGaleria() {
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set())
   const [montados, setMontados] = useState<Set<string>>(() => new Set())
 
-  const carregar = useCallback(async () => {
+  // recarregar = true: ignora o cache do servidor e lê o Google Drive de novo (site público incluído)
+  const carregar = useCallback(async (recarregar = false) => {
     setLoading(true)
     setErro('')
     try {
-      const response = await fetch('/api/galeria-drive', { cache: 'no-store' })
+      const response = await fetch(recarregar ? '/api/galeria-drive?atualizar=1' : '/api/galeria-drive', { cache: 'no-store' })
       const data = await response.json() as GalleryResponse
       if (!response.ok) throw new Error(data.error || 'Não foi possível acessar a pasta pública do Google Drive.')
       setAlbuns(data.albuns ?? [])
@@ -115,9 +116,12 @@ export default function AdminGaleria() {
           <h1 className="font-display text-[1.9rem] leading-tight text-[#f0ede8]">Galeria</h1>
           <p className="mt-1 font-body text-[0.9rem] text-[#aaa]">{totalFotos} foto{totalFotos === 1 ? '' : 's'} · {totalVideos} vídeo{totalVideos === 1 ? '' : 's'} · {albuns.length} álbum{albuns.length === 1 ? '' : 's'}{nomePasta ? ` · ${nomePasta}` : ''}</p>
         </div>
-        <button type="button" onClick={() => void carregar()} disabled={loading} className="rounded-md bg-[#c8b99a] px-4 py-2.5 font-body text-[0.72rem] font-medium uppercase tracking-widest text-[#0a0a0a] transition-all hover:bg-[#d4c8b0] disabled:opacity-50 disabled:cursor-not-allowed">
-          {loading ? 'Atualizando…' : 'Atualizar pastas'}
-        </button>
+        <div className="flex flex-col items-end gap-1">
+          <button type="button" onClick={() => void carregar(true)} disabled={loading} className="rounded-md bg-[#c8b99a] px-4 py-2.5 font-body text-[0.72rem] font-medium uppercase tracking-widest text-[#0a0a0a] transition-all hover:bg-[#d4c8b0] disabled:opacity-50 disabled:cursor-not-allowed">
+            {loading ? 'Recarregando…' : 'Recarregar do Drive'}
+          </button>
+          <p className="font-body text-[0.72rem] text-[#888480]">Mudou algo no Drive? Recarregue para aparecer no site na hora.</p>
+        </div>
       </header>
 
       <aside className="rounded-xl border border-white/[0.1] bg-[#111] p-4 text-[0.9rem] leading-relaxed text-[#b4b0a9] sm:p-5">

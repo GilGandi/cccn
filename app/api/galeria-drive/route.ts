@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requirePermissao } from '@/lib/apiAuth'
 import { parseJson } from '@/lib/parseJson'
 import { getConfiguredGallery } from '@/lib/galleryAlbums'
-import { getGoogleDriveGallery, getGoogleDriveGalleryFolderName } from '@/lib/googleDriveGallery'
+import { getGoogleDriveGallery, getGoogleDriveGalleryFolderName, limparCacheDrive } from '@/lib/googleDriveGallery'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rateLimit'
 import { getClientIP } from '@/lib/apiAuth'
@@ -14,6 +14,17 @@ const ERRO_PUBLICO = 'A galeria está indisponível no momento. Tente novamente 
 export async function GET(req: NextRequest) {
   if (!rateLimit(`galeria-drive:${getClientIP(req)}`, 30, 60 * 1000))
     return NextResponse.json({ error: 'Muitas requisições.' }, { status: 429 })
+
+  // ?atualizar=1: botão "Recarregar do Drive" do admin. Só quem gerencia a galeria pode furar o cache
+  // (senão qualquer visitante voltaria a disparar leituras completas no Google Drive).
+  if (req.nextUrl.searchParams.get('atualizar') === '1') {
+    const auth = await requirePermissao(req, 'galeria')
+    if (!auth.ok) return auth.response
+    if (!rateLimit(`galeria-drive-recarregar:${auth.userId}`, 6, 60 * 1000))
+      return NextResponse.json({ error: 'Aguarde um minuto antes de recarregar de novo.' }, { status: 429 })
+    limparCacheDrive()
+  }
+
   try {
     const [albuns, nomePasta] = await Promise.all([getConfiguredGallery(), getGoogleDriveGalleryFolderName()])
     return NextResponse.json({ albuns, nomePasta }, { headers: { 'Cache-Control': 'no-store, max-age=0' } })
