@@ -77,7 +77,7 @@ describe('inscrição', () => {
       nome: 'Maria Silva', sexo: 'F', idade: 30, logradouro: 'Rua A', numero: '10', bairro: 'Centro', cidade: 'Campos Novos', estado: 'SC',
     })
     expect(db.inscricaoRepository.create).toHaveBeenCalledWith('p-novo', 'ev1', null)
-    expect(r).toEqual({ ok: true, inscricao: { id: 'insc1', participante: { nome: 'Maria Silva' } } })
+    expect(r).toEqual({ ok: true, inscricao: { participante: { nome: 'Maria Silva' } } })
   })
 
   test('participante existente é reaproveitado sem alterar seus dados', async () => {
@@ -93,7 +93,8 @@ describe('inscrição', () => {
     db.participanteRepository.findByNomeApenas.mockResolvedValue({ id: 'p-antigo' })
     db.inscricaoRepository.findDuplicate.mockResolvedValue({ id: 'segredo' })
     const r = await executarInscricao('ev1', { nome: 'Maria Silva' })
-    expect(r).toEqual({ ok: true, inscricao: { id: 'ja-registrada', participante: { nome: 'Maria Silva' } } })
+    // Mesma resposta de uma inscrição nova: não dá para saber se a pessoa já estava inscrita
+    expect(r).toEqual({ ok: true, inscricao: { participante: { nome: 'Maria Silva' } } })
     expect(JSON.stringify(r)).not.toContain('segredo')
     expect(db.inscricaoRepository.create).not.toHaveBeenCalled()
   })

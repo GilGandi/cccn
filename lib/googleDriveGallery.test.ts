@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, afterEach } from 'vitest'
-import { getGoogleDriveGallery, getGoogleDriveGalleryFolderName } from './googleDriveGallery'
+import { getGoogleDriveGallery, getGoogleDriveGalleryFolderName, limparCacheDrive } from './googleDriveGallery'
 
 const ROOT = 'rootFolder1234'
 const SUB = 'subFolder12345'
@@ -17,7 +17,7 @@ function mockDrive(pages: Record<string, string>, status = 200) {
   }))
 }
 
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); limparCacheDrive() })
 
 describe('configuração', () => {
   test('exige GOOGLE_DRIVE_GALLERY_FOLDER_URL', async () => {
@@ -88,9 +88,30 @@ describe('nome da pasta', () => {
     vi.stubEnv('GOOGLE_DRIVE_GALLERY_FOLDER_URL', ROOT)
     mockDrive({ [ROOT]: '<title>Fotos CCCN - Google Drive</title>' })
     expect(await getGoogleDriveGalleryFolderName()).toBe('Fotos CCCN')
-    mockDrive({ [ROOT]: '<h1>Minha &amp; Pasta</h1>' })
+    limparCacheDrive(); mockDrive({ [ROOT]: '<h1>Minha &amp; Pasta</h1>' })
     expect(await getGoogleDriveGalleryFolderName()).toBe('Minha & Pasta')
-    mockDrive({ [ROOT]: '<p>nada</p>' })
+    limparCacheDrive(); mockDrive({ [ROOT]: '<p>nada</p>' })
     expect(await getGoogleDriveGalleryFolderName()).toBe('Pasta pública do Google Drive')
+  })
+})
+
+describe('cache', () => {
+  test('reaproveita a leitura por 2 minutos e une chamadas simultâneas', async () => {
+    vi.stubEnv('GOOGLE_DRIVE_GALLERY_FOLDER_URL', ROOT)
+    mockDrive({ [ROOT]: folder(SUB, 'Álbum'), [SUB]: file(IMG, 'a.jpg') })
+    const fetchMock = globalThis.fetch as unknown as ReturnType<typeof vi.fn>
+    await Promise.all([getGoogleDriveGallery(), getGoogleDriveGallery(), getGoogleDriveGallery()])
+    await getGoogleDriveGallery()
+    expect(fetchMock).toHaveBeenCalledTimes(2) // raiz + 1 subpasta, uma vez só
+    await getGoogleDriveGallery({ atualizar: true })
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+  })
+
+  test('erro não fica guardado no cache', async () => {
+    vi.stubEnv('GOOGLE_DRIVE_GALLERY_FOLDER_URL', ROOT)
+    mockDrive({}, 500)
+    await expect(getGoogleDriveGallery()).rejects.toThrow()
+    mockDrive({ [ROOT]: '' })
+    expect(await getGoogleDriveGallery()).toEqual([])
   })
 })

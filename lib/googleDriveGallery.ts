@@ -124,15 +124,53 @@ function photosToAlbum(folder: DriveEntry, items: DriveEntry[]): DriveAlbum | nu
   return { id: folder.id, nome: folder.name, descricao: null, capaUrl: primeiraCapa, categoria: null, fotos }
 }
 
+/**
+ * Cache curto em memória com "single-flight": cada leitura da galeria custa 1 + N requisições ao Google
+ * Drive, e as rotas públicas não podem repassar esse custo a cada visita (abuso derrubaria a galeria e
+ * faria o Google limitar o IP do servidor). Requisições simultâneas compartilham a mesma leitura e
+ * erros não ficam guardados.
+ */
+const CACHE_TTL_MS = 2 * 60 * 1000
+const cache = new Map<string, { valor: unknown; ate: number }>()
+const emAndamento = new Map<string, Promise<unknown>>()
+
+async function comCache<T>(chave: string, ler: () => Promise<T>): Promise<T> {
+  const atual = cache.get(chave)
+  if (atual && Date.now() < atual.ate) return atual.valor as T
+  const pendente = emAndamento.get(chave)
+  if (pendente) return pendente as Promise<T>
+  const leitura = ler()
+    .then(valor => { cache.set(chave, { valor, ate: Date.now() + CACHE_TTL_MS }); return valor })
+    .finally(() => { emAndamento.delete(chave) })
+  emAndamento.set(chave, leitura)
+  return leitura
+}
+
+/** Esvazia o cache (testes, ou depois de o admin pedir uma leitura nova). */
+export function limparCacheDrive(): void {
+  cache.clear()
+}
+
 /** Lê somente a pasta pública e suas subpastas imediatas; nenhuma permissão de escrita é solicitada. */
-export async function getGoogleDriveGallery(): Promise<DriveAlbum[]> {
+async function lerGaleria(): Promise<DriveAlbum[]> {
   const rootId = folderIdFromEnv()
   const folders = (await listFolder(rootId)).filter(entry => entry.isFolder)
   const albums = await Promise.all(folders.map(async folder => photosToAlbum(folder, await listFolder(folder.id))))
   return albums.filter((album): album is DriveAlbum => album !== null)
 }
 
+/** Galeria com cache de 2 minutos. Use `{ atualizar: true }` quando o dado precisar estar fresco (admin). */
+export async function getGoogleDriveGallery(opts?: { atualizar?: boolean }): Promise<DriveAlbum[]> {
+  const chave = `galeria:${folderIdFromEnv()}`
+  if (opts?.atualizar) cache.delete(chave)
+  return comCache(chave, lerGaleria)
+}
+
 export async function getGoogleDriveGalleryFolderName(): Promise<string> {
+  return comCache(`nome:${folderIdFromEnv()}`, lerNomePasta)
+}
+
+async function lerNomePasta(): Promise<string> {
   const html = await folderPage(folderIdFromEnv())
   const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]
   const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]

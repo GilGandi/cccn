@@ -27,10 +27,14 @@ const txt = (v: unknown, max: number): string | null =>
 /**
  * Inscrição pública. Segurança:
  *  - nunca altera dados de um participante já cadastrado (antes sexo/idade eram sobrescritos pelo nome);
- *  - se a pessoa já estiver inscrita, responde como sucesso sem revelar o id da inscrição existente,
+ *  - a resposta de sucesso é IDÊNTICA, esteja a pessoa já inscrita ou não (sem id de inscrição),
  *    para que ninguém consiga descobrir "fulano está inscrito?" pelo formulário.
  */
-export async function executarInscricao(eventoId: string, input: InscricaoInput) {
+type ResultadoInscricao =
+  | { ok: true; inscricao: { participante: { nome: string } } }
+  | { ok: false; error: string; status: number }
+
+export async function executarInscricao(eventoId: string, input: InscricaoInput): Promise<ResultadoInscricao> {
   const evento = await prisma.eventoInscricao.findUnique({ where: { id: eventoId } })
   if (!evento) return { ok: false, error: 'Evento não encontrado.', status: 404 }
   if (!evento.ativo) return { ok: false, error: 'Evento encerrado.', status: 400 }
@@ -66,12 +70,12 @@ export async function executarInscricao(eventoId: string, input: InscricaoInput)
   const nomeNorm = normalizarNome(nome)
   const existente = await participanteRepository.findByNomeApenas(nomeNorm)
 
+  // Resposta pública única: nada nela distingue "inscrição nova" de "já estava inscrito"
+  const sucesso: ResultadoInscricao = { ok: true, inscricao: { participante: { nome: nome.trim().slice(0, 200) } } }
+
   if (existente) {
     const dup = await inscricaoRepository.findDuplicate(existente.id, eventoId)
-    if (dup) {
-      // Resposta idêntica à de sucesso, sem expor dados da inscrição existente
-      return { ok: true, inscricao: { id: 'ja-registrada', participante: { nome: nome.trim().slice(0, 200) } } }
-    }
+    if (dup) return sucesso
   }
 
   // Participante existente é reaproveitado SEM alterar seus dados; novo participante guarda os dados informados
@@ -84,7 +88,7 @@ export async function executarInscricao(eventoId: string, input: InscricaoInput)
         logradouro, numero: txt(input.numero, 20), bairro, cidade, estado: txt(input.estado, 50),
       })).id
 
-  const inscricao = await inscricaoRepository.create(participanteId, eventoId, null)
-  // Não devolve dados completos do participante (só o necessário para a tela de confirmação)
-  return { ok: true, inscricao: { id: inscricao.id, participante: { nome: inscricao.participante.nome } } }
+  await inscricaoRepository.create(participanteId, eventoId, null)
+  // Não devolve id nem dados do participante cadastrado (só o nome digitado, para a tela de confirmação)
+  return sucesso
 }

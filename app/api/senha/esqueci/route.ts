@@ -45,7 +45,9 @@ export async function POST(req: NextRequest) {
     const base = (configurada || req.nextUrl.origin).replace(/\/$/, '')
     const link = `${base}/admin/redefinir-senha?token=${token}`
     const nome = user.name.replace(/[<>&"]/g, '')
-    await enviarEmail(
+    // Sem await: esperar o envio deixaria a resposta mais lenta só quando a conta existe,
+    // e essa diferença de tempo revelaria quem tem cadastro. enviarEmail não lança (loga a falha).
+    void enviarEmail(
       user.email,
       'Redefinir sua senha',
       `<p>Olá, ${nome}.</p><p>Recebemos um pedido para redefinir sua senha. O link vale por ${VALIDADE_MIN} minutos e só pode ser usado uma vez:</p><p><a href="${link}">Redefinir minha senha</a></p><p>Se não foi você, ignore este e-mail: sua senha continua a mesma.</p>`,

@@ -4,16 +4,23 @@ import { parseJson } from '@/lib/parseJson'
 import { getConfiguredGallery } from '@/lib/galleryAlbums'
 import { getGoogleDriveGallery, getGoogleDriveGalleryFolderName } from '@/lib/googleDriveGallery'
 import { prisma } from '@/lib/prisma'
+import { rateLimit } from '@/lib/rateLimit'
+import { getClientIP } from '@/lib/apiAuth'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+const ERRO_PUBLICO = 'A galeria está indisponível no momento. Tente novamente mais tarde.'
+
+export async function GET(req: NextRequest) {
+  if (!rateLimit(`galeria-drive:${getClientIP(req)}`, 30, 60 * 1000))
+    return NextResponse.json({ error: 'Muitas requisições.' }, { status: 429 })
   try {
     const [albuns, nomePasta] = await Promise.all([getConfiguredGallery(), getGoogleDriveGalleryFolderName()])
     return NextResponse.json({ albuns, nomePasta }, { headers: { 'Cache-Control': 'no-store, max-age=0' } })
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Não foi possível ler a pasta pública configurada do Google Drive.'
-    return NextResponse.json({ error: message }, { status: 503, headers: { 'Cache-Control': 'no-store, max-age=0' } })
+    // Detalhes (nome de variável de ambiente, status do Google) ficam só no log do servidor
+    console.error('[GET /api/galeria-drive]', error instanceof Error ? error.message : error)
+    return NextResponse.json({ error: ERRO_PUBLICO }, { status: 503, headers: { 'Cache-Control': 'no-store, max-age=0' } })
   }
 }
 
@@ -42,7 +49,8 @@ export async function PUT(req: NextRequest) {
   }
 
   try {
-    const discovered = await getGoogleDriveGallery()
+    // Leitura fresca: o admin pode ter acabado de criar a subpasta no Drive
+    const discovered = await getGoogleDriveGallery({ atualizar: true })
     const album = discovered.find(item => item.id === albumId)
     if (!album) return NextResponse.json({ error: 'A subpasta não pertence à pasta pública configurada.' }, { status: 404 })
     const normalizedCover = capaUrl?.trim() || null

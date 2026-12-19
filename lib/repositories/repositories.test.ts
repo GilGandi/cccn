@@ -37,6 +37,14 @@ describe('participanteRepository', () => {
     expect(await participanteRepository.findByNomeApenas('joao da silva')).toEqual({ id: '1', nome: 'João  da Silva' })
     expect(await participanteRepository.findByNomeApenas('ninguem')).toBeNull()
   })
+  test('findByNomeApenas percorre todos os participantes em lotes ordenados', async () => {
+    const lote1 = Array.from({ length: 1000 }, (_, i) => ({ id: `a${String(i).padStart(4, '0')}`, nome: `Pessoa ${i}` }))
+    prisma.participante.findMany.mockReset()
+    prisma.participante.findMany.mockResolvedValueOnce(lote1).mockResolvedValueOnce([{ id: 'b1', nome: 'Zé Ninguém' }])
+    expect(await participanteRepository.findByNomeApenas('ze ninguem')).toEqual({ id: 'b1', nome: 'Zé Ninguém' })
+    expect(prisma.participante.findMany.mock.calls[0][0]).toMatchObject({ orderBy: { id: 'asc' }, take: 1000 })
+    expect(prisma.participante.findMany.mock.calls[1][0]).toMatchObject({ cursor: { id: 'a0999' }, skip: 1 })
+  })
   test('findById, create, update, delete', async () => {
     await participanteRepository.findById('p1')
     expect(prisma.participante.findUnique.mock.calls[0][0].where).toEqual({ id: 'p1' })

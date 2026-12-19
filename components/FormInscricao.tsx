@@ -13,10 +13,10 @@ interface Props {
 
 const LS_KEY = 'cccn_inscricoes'
 
-function getInscricoesSalvas(): Record<string, { inscricaoId: string; nome: string }> {
+function getInscricoesSalvas(): Record<string, { nome: string }> {
   try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}') } catch { return {} }
 }
-function saveInscricao(slug: string, data: { inscricaoId: string; nome: string }) {
+function saveInscricao(slug: string, data: { nome: string }) {
   const s = getInscricoesSalvas()
   s[slug] = data
   localStorage.setItem(LS_KEY, JSON.stringify(s))
@@ -63,7 +63,7 @@ export default function FormInscricao({ eventoId, eventoSlug, sexoObrig, idadeOb
     const d = await r.json()
 
     if (r.ok) {
-      saveInscricao(eventoSlug, { inscricaoId: d.id, nome: d.participante.nome })
+      saveInscricao(eventoSlug, { nome: d.participante.nome })
       setSucesso(true)
     } else {
       setMsg(d.error || 'Erro ao realizar inscrição.')

@@ -3,6 +3,8 @@ import { prisma, loginAs, req, params, json, ID, ID2 } from '@/test/mocks'
 
 const bcrypt = vi.hoisted(() => ({ hash: vi.fn(async (s: string) => `hash(${s})`), compare: vi.fn() }))
 vi.mock('bcryptjs', () => ({ default: bcrypt }))
+const mail = vi.hoisted(() => ({ enviarEmail: vi.fn(async () => true) }))
+vi.mock('@/lib/mail', () => mail)
 
 import { GET, POST } from './route'
 import { PUT, DELETE } from './[id]/route'
@@ -149,6 +151,21 @@ describe('PUT /api/usuarios/[id]', () => {
     const id = 'c' + 'q1w2e3r4t5y6u7i8o9p0a1s2'
     for (let i = 0; i < 5; i++) await put({ ...base, password: SENHA, senhaAtual: 'x' }, id)
     expect((await put({ ...base, password: SENHA, senhaAtual: 'x' }, id)).status).toBe(429)
+  })
+
+  test('troca de senha ou de e-mail revoga links de redefinição pendentes; e-mail antigo é avisado', async () => {
+    loginAs('ADMIN')
+    await put({ ...base, password: SENHA })
+    expect(prisma.passwordReset.deleteMany).toHaveBeenLastCalledWith({ where: { userId: ID } })
+    prisma.passwordReset.deleteMany.mockClear(); mail.enviarEmail.mockClear()
+    await put({ ...base, email: 'novo@x.com' })
+    expect(prisma.passwordReset.deleteMany).toHaveBeenCalledWith({ where: { userId: ID } })
+    expect(mail.enviarEmail).toHaveBeenCalledTimes(1)
+    expect((mail.enviarEmail.mock.calls[0] as unknown as string[])[0]).toBe(alvo.email)
+    prisma.passwordReset.deleteMany.mockClear(); mail.enviarEmail.mockClear()
+    await put({ ...base, name: 'Outro Nome' })
+    expect(prisma.passwordReset.deleteMany).not.toHaveBeenCalled()
+    expect(mail.enviarEmail).not.toHaveBeenCalled()
   })
 
   test('admin redefine a senha de outro usuário sem a senha atual', async () => {
