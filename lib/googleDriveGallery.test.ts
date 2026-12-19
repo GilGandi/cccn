@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, afterEach } from 'vitest'
-import { getGoogleDriveGallery, getGoogleDriveGalleryFolderName, limparCacheDrive, proximaRenovacao } from './googleDriveGallery'
+import { getGoogleDriveGallery, getGoogleDriveGalleryFolderName, limparCacheDrive, proximaRenovacao, renovarCacheDrive } from './googleDriveGallery'
 
 const ROOT = 'rootFolder1234'
 const SUB = 'subFolder12345'
@@ -17,7 +17,7 @@ function mockDrive(pages: Record<string, string>, status = 200) {
   }))
 }
 
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); limparCacheDrive() })
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); limparCacheDrive() })
 
 describe('configuração', () => {
   test('exige GOOGLE_DRIVE_GALLERY_FOLDER_URL', async () => {
@@ -120,4 +120,33 @@ test('renovação diária às 3h de Brasília (06:00 UTC)', () => {
   expect(new Date(proximaRenovacao(Date.parse('2026-12-19T14:00:00Z'))).toISOString()).toBe('2026-12-20T06:00:00.000Z')
   expect(new Date(proximaRenovacao(Date.parse('2026-12-19T05:59:00Z'))).toISOString()).toBe('2026-12-19T06:00:00.000Z')
   expect(new Date(proximaRenovacao(Date.parse('2026-12-19T06:00:00Z'))).toISOString()).toBe('2026-12-20T06:00:00.000Z')
+})
+
+describe('renovação sem o visitante esperar', () => {
+  test('cache vencido devolve a versão anterior na hora e relê por trás', async () => {
+    vi.stubEnv('GOOGLE_DRIVE_GALLERY_FOLDER_URL', ROOT)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-19T14:00:00Z'))
+    mockDrive({ [ROOT]: folder(SUB, 'Antigo'), [SUB]: file(IMG, 'a.jpg') })
+    expect((await getGoogleDriveGallery())[0].nome).toBe('Antigo')
+    vi.setSystemTime(new Date('2026-12-20T07:00:00Z')) // passou das 3h
+    mockDrive({ [ROOT]: folder(SUB, 'Novo'), [SUB]: file(IMG, 'a.jpg') })
+    expect((await getGoogleDriveGallery())[0].nome).toBe('Antigo') // não espera o Drive
+    await vi.waitFor(async () => expect((await getGoogleDriveGallery())[0].nome).toBe('Novo'))
+  })
+
+  test('renovação das 3h troca o conteúdo; se o Drive falhar, mantém o anterior', async () => {
+    vi.stubEnv('GOOGLE_DRIVE_GALLERY_FOLDER_URL', ROOT)
+    mockDrive({ [ROOT]: folder(SUB, 'Antigo'), [SUB]: file(IMG, 'a.jpg') })
+    await getGoogleDriveGallery()
+    mockDrive({}, 500)
+    await renovarCacheDrive()
+    expect((await getGoogleDriveGallery())[0].nome).toBe('Antigo')
+    mockDrive({ [ROOT]: folder(SUB, 'Novo'), [SUB]: file(IMG, 'a.jpg') })
+    await renovarCacheDrive()
+    const fetchMock = globalThis.fetch as unknown as ReturnType<typeof vi.fn>
+    fetchMock.mockClear()
+    expect((await getGoogleDriveGallery())[0].nome).toBe('Novo')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
 })
