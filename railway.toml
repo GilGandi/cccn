@@ -1,6 +1,6 @@
 [build]
 builder = "nixpacks"
-buildCommand = "npm ci --legacy-peer-deps --include=dev && ./node_modules/.bin/prisma generate && ./node_modules/.bin/next build && cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public"
+buildCommand = "npm install --legacy-peer-deps --include=dev && ./node_modules/.bin/prisma generate && ./node_modules/.bin/next build && cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public"
 
 [build.nixpacksPlan.phases.setup]
 nixPkgs = ["nodejs_20"]
