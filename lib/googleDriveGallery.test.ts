@@ -107,6 +107,19 @@ describe('cache', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 
+  test('recarregar limpa também a cópia do módulo usada pela página pública', async () => {
+    // O Next carrega este arquivo duas vezes (rotas de API e páginas); simula isso com uma segunda instância
+    vi.stubEnv('GOOGLE_DRIVE_GALLERY_FOLDER_URL', ROOT)
+    vi.resetModules()
+    const copiaDaPagina = await import('./googleDriveGallery')
+    expect(copiaDaPagina.getGoogleDriveGallery).not.toBe(getGoogleDriveGallery)
+    mockDrive({ [ROOT]: folder(SUB, 'Álbum'), [SUB]: file(IMG, 'a.jpg') })
+    expect((await copiaDaPagina.getGoogleDriveGallery())[0].fotos).toHaveLength(1)
+    mockDrive({ [ROOT]: folder(SUB, 'Álbum'), [SUB]: file(IMG, 'a.jpg') + file(VID, 'b.mp4') })
+    limparCacheDrive() // botão do admin, na cópia das rotas de API
+    expect((await copiaDaPagina.getGoogleDriveGallery())[0].fotos).toHaveLength(2)
+  })
+
   test('erro não fica guardado no cache', async () => {
     vi.stubEnv('GOOGLE_DRIVE_GALLERY_FOLDER_URL', ROOT)
     mockDrive({}, 500)

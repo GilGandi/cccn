@@ -145,9 +145,18 @@ export function proximaRenovacao(agora: number): number {
   return alvo > agora ? alvo : alvo + 24 * 60 * 60 * 1000
 }
 
-const cache = new Map<string, { valor: unknown; ate: number }>()
-const emAndamento = new Map<string, Promise<unknown>>()
-const leitores = new Map<string, () => Promise<unknown>>()
+// O Next empacota este arquivo duas vezes: uma cópia para as rotas de API (onde fica o botão
+// "Recarregar do Drive") e outra para as páginas (/galeria). Variáveis do módulo seriam dois caches
+// separados, e limpar um não limparia o da página pública. Por isso o estado vive em globalThis,
+// compartilhado pelas duas cópias dentro do mesmo processo.
+type EstadoCache = {
+  cache: Map<string, { valor: unknown; ate: number }>
+  emAndamento: Map<string, Promise<unknown>>
+  leitores: Map<string, () => Promise<unknown>>
+}
+const g = globalThis as { __galeriaDriveCache?: EstadoCache }
+const estado = g.__galeriaDriveCache ??= { cache: new Map(), emAndamento: new Map(), leitores: new Map() }
+const { cache, emAndamento, leitores } = estado
 
 /** Lê de novo (uma leitura por chave por vez) e só troca o cache se a leitura der certo. */
 function reler<T>(chave: string, ler: () => Promise<T>): Promise<T> {
