@@ -61,6 +61,14 @@ describe('authorize', () => {
     expect(await authorize({ username: 'bloq', password: 'x' }, ip(6))).not.toBeNull()
   })
 
+  test('falhas vindas de vários IPs não travam o login do usuário em outro IP', async () => {
+    prisma.user.findUnique.mockResolvedValue(dbUser)
+    bcrypt.compare.mockResolvedValue(false)
+    for (let n = 20; n < 30; n++) for (let i = 0; i < 4; i++) await authorize({ username: 'superadmin', password: 'x' }, ip(n))
+    bcrypt.compare.mockResolvedValue(true)
+    expect(await authorize({ username: 'superadmin', password: 'certa' }, ip(99))).not.toBeNull()
+  })
+
   test('aceita X-Forwarded-For em lista e sem cabeçalho', async () => {
     prisma.user.findUnique.mockResolvedValue(dbUser)
     expect(await authorize({ username: 'ana', password: 'x' }, { headers: { 'x-forwarded-for': ['1.1.1.1', '8.8.8.8'] } })).not.toBeNull()

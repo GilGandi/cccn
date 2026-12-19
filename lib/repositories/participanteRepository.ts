@@ -49,9 +49,25 @@ export const participanteRepository = {
     })
   },
 
+  /**
+   * Procura pelo nome normalizado (sem acento, caixa e espaços extras) em TODOS os participantes,
+   * em lotes ordenados por id: antes só os 500 primeiros (sem ordem fixa) eram comparados.
+   */
   async findByNomeApenas(nomeNorm: string) {
-    const todos = await prisma.participante.findMany({ select: { id: true, nome: true }, take: 500 })
-    return todos.find(p => normalizarNome(p.nome) === nomeNorm) ?? null
+    const LOTE = 1000
+    let cursor: string | undefined
+    for (;;) {
+      const lote = await prisma.participante.findMany({
+        select: { id: true, nome: true },
+        orderBy: { id: 'asc' },
+        take: LOTE,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      })
+      const achado = lote.find(p => normalizarNome(p.nome) === nomeNorm)
+      if (achado) return achado
+      if (lote.length < LOTE) return null
+      cursor = lote[lote.length - 1].id
+    }
   },
 
   async create(data: CreateData) {

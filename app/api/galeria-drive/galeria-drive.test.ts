@@ -2,7 +2,7 @@ import { describe, test, expect, vi, afterEach } from 'vitest'
 import { prisma, loginAs, req, json } from '@/test/mocks'
 
 const gal = vi.hoisted(() => ({ getConfiguredGallery: vi.fn() }))
-const drive = vi.hoisted(() => ({ getGoogleDriveGallery: vi.fn(), getGoogleDriveGalleryFolderName: vi.fn() }))
+const drive = vi.hoisted(() => ({ getGoogleDriveGallery: vi.fn(), getGoogleDriveGalleryFolderName: vi.fn(), limparCacheDrive: vi.fn() }))
 vi.mock('@/lib/galleryAlbums', () => gal)
 vi.mock('@/lib/googleDriveGallery', () => drive)
 
@@ -13,21 +13,46 @@ afterEach(() => vi.unstubAllGlobals())
 const ipN = (() => { let n = 0; return () => ({ 'x-forwarded-for': `40.0.0.${++n}` }) })()
 
 describe('GET /api/galeria-drive', () => {
+  const get = () => GET(req('/api/galeria-drive', { headers: ipN() }))
   test('devolve álbuns e nome da pasta, sem cache', async () => {
     gal.getConfiguredGallery.mockResolvedValue([{ id: 'a' }])
     drive.getGoogleDriveGalleryFolderName.mockResolvedValue('Fotos')
-    const res = await GET()
+    const res = await get()
     expect(await json(res)).toEqual({ albuns: [{ id: 'a' }], nomePasta: 'Fotos' })
     expect(res.headers.get('cache-control')).toContain('no-store')
   })
-  test('erro vira 503 com a mensagem', async () => {
-    gal.getConfiguredGallery.mockRejectedValue(new Error('Drive fora do ar'))
+  test('erro vira 503 com mensagem genérica (sem detalhes internos)', async () => {
+    gal.getConfiguredGallery.mockRejectedValue(new Error('Configure GOOGLE_DRIVE_GALLERY_FOLDER_URL'))
     drive.getGoogleDriveGalleryFolderName.mockResolvedValue('x')
-    const res = await GET()
+    const res = await get()
     expect(res.status).toBe(503)
-    expect((await json(res)).error).toBe('Drive fora do ar')
-    gal.getConfiguredGallery.mockRejectedValue('string')
-    expect((await json(await GET())).error).toContain('Não foi possível ler')
+    const { error } = await json(res)
+    expect(error).toContain('indisponível')
+    expect(error).not.toContain('GOOGLE_DRIVE')
+  })
+  test('?atualizar=1 esvazia o cache só para quem gerencia a galeria', async () => {
+    gal.getConfiguredGallery.mockResolvedValue([])
+    drive.getGoogleDriveGalleryFolderName.mockResolvedValue('x')
+    drive.limparCacheDrive.mockClear()
+    const recarregar = () => GET(req('/api/galeria-drive?atualizar=1', { headers: ipN() }))
+    loginAs(null)
+    expect((await recarregar()).status).toBe(401)
+    loginAs('EDITOR', { agenda: true })
+    expect((await recarregar()).status).toBe(403)
+    expect(drive.limparCacheDrive).not.toHaveBeenCalled()
+    loginAs('EDITOR', { galeria: true }, 'cgaleria00000000000000001')
+    expect((await recarregar()).status).toBe(200)
+    expect(drive.limparCacheDrive).toHaveBeenCalledTimes(1)
+    for (let i = 0; i < 5; i++) await recarregar()
+    expect((await recarregar()).status).toBe(429)
+    loginAs(null)
+  })
+  test('limita 30 requisições por minuto por IP', async () => {
+    gal.getConfiguredGallery.mockResolvedValue([])
+    drive.getGoogleDriveGalleryFolderName.mockResolvedValue('x')
+    const h = { 'x-forwarded-for': '41.0.0.1' }
+    for (let i = 0; i < 30; i++) expect((await GET(req('/g', { headers: h }))).status).toBe(200)
+    expect((await GET(req('/g', { headers: h }))).status).toBe(429)
   })
 })
 

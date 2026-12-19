@@ -38,6 +38,14 @@ describe('POST /api/senha/esqueci', () => {
     expect(JSON.stringify(prisma.passwordReset.create.mock.calls[0])).not.toContain(token)
   })
 
+  test('responde sem esperar o envio do e-mail (tempo não revela se a conta existe)', async () => {
+    prisma.user.findFirst.mockResolvedValue({ id: 'u1', name: 'Ana', email: 'ana@x.com' })
+    mail.enviarEmail.mockImplementationOnce(() => new Promise<boolean>(() => {}))
+    const res = await go({ identificador: 'ana-lenta@x.com' })
+    expect(res.status).toBe(200)
+    expect(mail.enviarEmail).toHaveBeenCalled()
+  })
+
   test('mesma resposta exista a conta ou não (não revela cadastros)', async () => {
     prisma.user.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'u', name: 'A', email: null })
     const a = await json(await go({ identificador: 'fantasma' }))

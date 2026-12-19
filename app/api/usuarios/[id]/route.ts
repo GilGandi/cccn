@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs'
 import { rateLimit } from '@/lib/rateLimit'
 import { isValidCuid } from '@/lib/validators'
 import { validarSenha, normalizarEmail } from '@/lib/domain/senha'
+import { enviarEmail } from '@/lib/mail'
 
 type Params = Promise<{ id: string }>
 
@@ -93,7 +94,21 @@ export async function PUT(req: NextRequest, { params }: { params: Params }) {
     data.perfilId = proximoPerfilId
   }
 
-  const updated = await prisma.user.update({ where: { id }, data })
+  // Trocar senha ou e-mail invalida links de "esqueci a senha" pendentes: um link enviado ao e-mail
+  // antigo não pode continuar valendo depois que a conta mudou de dono/endereço.
+  const revogarResets = Boolean(data.password) || trocaEmail
+  const [updated] = await prisma.$transaction([
+    prisma.user.update({ where: { id }, data }),
+    ...(revogarResets ? [prisma.passwordReset.deleteMany({ where: { userId: id } })] : []),
+  ])
+  // Avisa o endereço antigo (sem bloquear a resposta): o titular percebe se não foi ele
+  if (trocaEmail && target.email)
+    void enviarEmail(
+      target.email,
+      'O e-mail da sua conta foi alterado',
+      '<p>O e-mail de acesso da sua conta no painel da CCCN foi alterado. Se não foi você nem um administrador a seu pedido, avise a liderança imediatamente.</p>',
+      'O e-mail de acesso da sua conta no painel da CCCN foi alterado. Se não foi você nem um administrador a seu pedido, avise a liderança imediatamente.',
+    )
   return NextResponse.json({ ok: true, id: updated.id, name: updated.name, username: updated.username, role: updated.role, perfilId: updated.perfilId })
 }
 

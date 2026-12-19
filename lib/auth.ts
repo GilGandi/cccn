@@ -46,10 +46,11 @@ export const authOptions: NextAuthOptions = {
         const ip = partes.length ? partes[Math.max(0, partes.length - hops)] : 'unknown'
         const usernameLower = credentials.username.toLowerCase().trim()
 
-        // Só tentativas FALHAS contam: assim ninguém trava a conta de outra pessoa com logins válidos,
-        // e o limite por usuário é por IP (um atacante não bloqueia o admin vindo de outro IP).
-        const kIp = `login:ip:${ip}`, kUserIp = `login:user:${usernameLower}:${ip}`, kUser = `login:user:${usernameLower}`
-        if (isRateLimited(kIp, 10, 15 * 60 * 1000) || isRateLimited(kUserIp, 5, 15 * 60 * 1000) || isRateLimited(kUser, 40, 15 * 60 * 1000))
+        // Só tentativas FALHAS contam: assim ninguém trava a conta de outra pessoa com logins válidos.
+        // Os limites são por IP e por usuário+IP. Não há limite global por usuário: com ele, um atacante
+        // vindo de poucos IPs travaria o login do Super Admin em qualquer lugar (negação de serviço).
+        const kIp = `login:ip:${ip}`, kUserIp = `login:user:${usernameLower}:${ip}`
+        if (isRateLimited(kIp, 10, 15 * 60 * 1000) || isRateLimited(kUserIp, 5, 15 * 60 * 1000))
           throw new Error('Muitas tentativas. Tente novamente em 15 minutos.')
 
         const user = await prisma.user.findUnique({
@@ -60,7 +61,7 @@ export const authOptions: NextAuthOptions = {
         const hash  = user?.password ?? DUMMY_HASH
         const valid = await bcrypt.compare(credentials.password, hash)
         if (!user || !valid) {
-          rateLimitHit(kIp, 15 * 60 * 1000); rateLimitHit(kUserIp, 15 * 60 * 1000); rateLimitHit(kUser, 15 * 60 * 1000)
+          rateLimitHit(kIp, 15 * 60 * 1000); rateLimitHit(kUserIp, 15 * 60 * 1000)
           return null
         }
         rateLimitReset(kUserIp)

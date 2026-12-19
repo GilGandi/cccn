@@ -33,5 +33,5 @@ components/              ← UI Components
 
 - **Limite de tentativas (`lib/rateLimit.ts`)**: guarda os contadores na memória do processo. Funciona para a instância única atual do Railway, mas zera a cada reinício e não é compartilhado entre instâncias. Se o site passar a rodar com mais de uma instância, trocar por Redis (ex.: Upstash).
 - **Banco de dados**: a migration `20240201000000_baseline_completo` assume que as tabelas antigas já existem; `prisma migrate deploy` não recria o banco a partir de um Postgres vazio. Para recuperação de desastre, mantenha backups automáticos do Postgres no Railway e restaure o backup em vez de reaplicar as migrations. Em ambiente novo de desenvolvimento use `npm run db:push`.
-- **Dependências**: o `package-lock.json` é versionado e o build usa `npm ci`. Ao atualizar pacotes, rode `npm audit --omit=dev`.
+- **Dependências**: o `package-lock.json` é versionado e o build (CI e Railway) usa `npm ci`, que instala exatamente o lockfile. Ao atualizar pacotes, rode `npm audit --omit=dev`.
 - **Permissões**: usuário sem perfil não tem nenhuma permissão (negar por padrão). Novos usuários Editor recebem o perfil Editor automaticamente.

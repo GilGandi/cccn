@@ -124,15 +124,96 @@ function photosToAlbum(folder: DriveEntry, items: DriveEntry[]): DriveAlbum | nu
   return { id: folder.id, nome: folder.name, descricao: null, capaUrl: primeiraCapa, categoria: null, fotos }
 }
 
+/**
+ * Cache em memória com "single-flight": cada leitura da galeria custa 1 + N requisições ao Google
+ * Drive, e as rotas públicas não podem repassar esse custo a cada visita (abuso derrubaria a galeria e
+ * faria o Google limitar o IP do servidor). Requisições simultâneas compartilham a mesma leitura e
+ * erros não ficam guardados.
+ *
+ * Renovação sem o visitante perceber: todo dia às 3h (Brasília) o próprio servidor relê o Drive em
+ * segundo plano e troca o conteúdo do cache. Se por algum motivo a renovação não tiver rodado (ex.:
+ * servidor dormindo), o primeiro visitante recebe a versão anterior na hora e a leitura nova acontece
+ * por trás. Só se espera pelo Drive quando não há nada no cache (logo após um deploy) ou quando o admin
+ * clica em "Recarregar do Drive" (GET /api/galeria-drive?atualizar=1).
+ */
+const HORA_RENOVACAO_UTC = 6 // 3h em Brasília (UTC-3, sem horário de verão desde 2019)
+
+/** Próximo instante de renovação (3h de Brasília) depois de `agora`. */
+export function proximaRenovacao(agora: number): number {
+  const d = new Date(agora)
+  const alvo = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), HORA_RENOVACAO_UTC)
+  return alvo > agora ? alvo : alvo + 24 * 60 * 60 * 1000
+}
+
+const cache = new Map<string, { valor: unknown; ate: number }>()
+const emAndamento = new Map<string, Promise<unknown>>()
+const leitores = new Map<string, () => Promise<unknown>>()
+
+/** Lê de novo (uma leitura por chave por vez) e só troca o cache se a leitura der certo. */
+function reler<T>(chave: string, ler: () => Promise<T>): Promise<T> {
+  const pendente = emAndamento.get(chave)
+  if (pendente) return pendente as Promise<T>
+  const leitura = ler()
+    .then(valor => { cache.set(chave, { valor, ate: proximaRenovacao(Date.now()) }); return valor })
+    .finally(() => { emAndamento.delete(chave) })
+  emAndamento.set(chave, leitura)
+  return leitura
+}
+
+async function comCache<T>(chave: string, ler: () => Promise<T>): Promise<T> {
+  leitores.set(chave, ler)
+  agendarRenovacaoDiaria()
+  const atual = cache.get(chave)
+  if (atual) {
+    // Vencido: entrega o que já tem e renova por trás (falha mantém a versão anterior)
+    if (Date.now() >= atual.ate) reler(chave, ler).catch(e => console.error('[galeria] renovação falhou', e?.message))
+    return atual.valor as T
+  }
+  return reler(chave, ler)
+}
+
+/** Relê tudo o que está em cache. Chamado pelo agendamento das 3h. */
+export async function renovarCacheDrive(): Promise<void> {
+  await Promise.allSettled([...leitores].map(([chave, ler]) =>
+    reler(chave, ler).catch(e => { console.error('[galeria] renovação das 3h falhou', e?.message); throw e })))
+}
+
+function agendarRenovacaoDiaria(): void {
+  const g = globalThis as { __galeriaRenovacao?: boolean }
+  if (g.__galeriaRenovacao || process.env.VITEST) return
+  g.__galeriaRenovacao = true
+  const agendar = () => {
+    const timer = setTimeout(() => { void renovarCacheDrive().finally(agendar) }, proximaRenovacao(Date.now()) - Date.now())
+    timer.unref?.()
+  }
+  agendar()
+}
+
+/** Esvazia o cache (botão de recarregar do admin e testes). */
+export function limparCacheDrive(): void {
+  cache.clear()
+}
+
 /** Lê somente a pasta pública e suas subpastas imediatas; nenhuma permissão de escrita é solicitada. */
-export async function getGoogleDriveGallery(): Promise<DriveAlbum[]> {
+async function lerGaleria(): Promise<DriveAlbum[]> {
   const rootId = folderIdFromEnv()
   const folders = (await listFolder(rootId)).filter(entry => entry.isFolder)
   const albums = await Promise.all(folders.map(async folder => photosToAlbum(folder, await listFolder(folder.id))))
   return albums.filter((album): album is DriveAlbum => album !== null)
 }
 
+/** Galeria com cache renovado diariamente às 3h (Brasília). Use `{ atualizar: true }` quando o dado precisar estar fresco (admin). */
+export async function getGoogleDriveGallery(opts?: { atualizar?: boolean }): Promise<DriveAlbum[]> {
+  const chave = `galeria:${folderIdFromEnv()}`
+  if (opts?.atualizar) cache.delete(chave)
+  return comCache(chave, lerGaleria)
+}
+
 export async function getGoogleDriveGalleryFolderName(): Promise<string> {
+  return comCache(`nome:${folderIdFromEnv()}`, lerNomePasta)
+}
+
+async function lerNomePasta(): Promise<string> {
   const html = await folderPage(folderIdFromEnv())
   const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]
   const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]
