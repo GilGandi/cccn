@@ -128,10 +128,17 @@ function photosToAlbum(folder: DriveEntry, items: DriveEntry[]): DriveAlbum | nu
  * Cache em memória com "single-flight": cada leitura da galeria custa 1 + N requisições ao Google
  * Drive, e as rotas públicas não podem repassar esse custo a cada visita (abuso derrubaria a galeria e
  * faria o Google limitar o IP do servidor). Requisições simultâneas compartilham a mesma leitura e
- * erros não ficam guardados. A validade é longa porque o admin tem o botão "Recarregar do Drive"
- * (GET /api/galeria-drive?atualizar=1), que esvazia o cache na hora.
+ * erros não ficam guardados. O cache vence uma vez por dia, de madrugada (3h em Brasília), e o admin
+ * tem o botão "Recarregar do Drive" (GET /api/galeria-drive?atualizar=1), que o esvazia na hora.
  */
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000
+const HORA_RENOVACAO_UTC = 6 // 3h em Brasília (UTC-3, sem horário de verão desde 2019)
+
+/** Próximo instante de renovação (3h de Brasília) depois de `agora`. */
+export function proximaRenovacao(agora: number): number {
+  const d = new Date(agora)
+  const alvo = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), HORA_RENOVACAO_UTC)
+  return alvo > agora ? alvo : alvo + 24 * 60 * 60 * 1000
+}
 const cache = new Map<string, { valor: unknown; ate: number }>()
 const emAndamento = new Map<string, Promise<unknown>>()
 
@@ -141,7 +148,7 @@ async function comCache<T>(chave: string, ler: () => Promise<T>): Promise<T> {
   const pendente = emAndamento.get(chave)
   if (pendente) return pendente as Promise<T>
   const leitura = ler()
-    .then(valor => { cache.set(chave, { valor, ate: Date.now() + CACHE_TTL_MS }); return valor })
+    .then(valor => { cache.set(chave, { valor, ate: proximaRenovacao(Date.now()) }); return valor })
     .finally(() => { emAndamento.delete(chave) })
   emAndamento.set(chave, leitura)
   return leitura
@@ -160,7 +167,7 @@ async function lerGaleria(): Promise<DriveAlbum[]> {
   return albums.filter((album): album is DriveAlbum => album !== null)
 }
 
-/** Galeria com cache de 6 horas. Use `{ atualizar: true }` quando o dado precisar estar fresco (admin). */
+/** Galeria com cache renovado diariamente às 3h (Brasília). Use `{ atualizar: true }` quando o dado precisar estar fresco (admin). */
 export async function getGoogleDriveGallery(opts?: { atualizar?: boolean }): Promise<DriveAlbum[]> {
   const chave = `galeria:${folderIdFromEnv()}`
   if (opts?.atualizar) cache.delete(chave)

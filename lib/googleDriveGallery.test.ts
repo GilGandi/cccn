@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, afterEach } from 'vitest'
-import { getGoogleDriveGallery, getGoogleDriveGalleryFolderName, limparCacheDrive } from './googleDriveGallery'
+import { getGoogleDriveGallery, getGoogleDriveGalleryFolderName, limparCacheDrive, proximaRenovacao } from './googleDriveGallery'
 
 const ROOT = 'rootFolder1234'
 const SUB = 'subFolder12345'
@@ -96,7 +96,7 @@ describe('nome da pasta', () => {
 })
 
 describe('cache', () => {
-  test('reaproveita a leitura (cache de 6 horas) e une chamadas simultâneas', async () => {
+  test('reaproveita a leitura até a renovação da madrugada e une chamadas simultâneas', async () => {
     vi.stubEnv('GOOGLE_DRIVE_GALLERY_FOLDER_URL', ROOT)
     mockDrive({ [ROOT]: folder(SUB, 'Álbum'), [SUB]: file(IMG, 'a.jpg') })
     const fetchMock = globalThis.fetch as unknown as ReturnType<typeof vi.fn>
@@ -114,4 +114,10 @@ describe('cache', () => {
     mockDrive({ [ROOT]: '' })
     expect(await getGoogleDriveGallery()).toEqual([])
   })
+})
+
+test('renovação diária às 3h de Brasília (06:00 UTC)', () => {
+  expect(new Date(proximaRenovacao(Date.parse('2026-12-19T14:00:00Z'))).toISOString()).toBe('2026-12-20T06:00:00.000Z')
+  expect(new Date(proximaRenovacao(Date.parse('2026-12-19T05:59:00Z'))).toISOString()).toBe('2026-12-19T06:00:00.000Z')
+  expect(new Date(proximaRenovacao(Date.parse('2026-12-19T06:00:00Z'))).toISOString()).toBe('2026-12-20T06:00:00.000Z')
 })
