@@ -58,11 +58,25 @@ export function quebrasEmParagrafos(html: string): string {
   })
 }
 
+/** Acima disso (em caracteres), um "título" é na verdade um parágrafo. */
+const TITULO_MAX = 200
+
+/**
+ * Texto corrido marcado por engano como Título/Subtítulo (com linha em branco no meio ou longo demais)
+ * volta a parágrafo na exibição, para não destoar dos outros textos. Títulos de verdade não mudam.
+ */
+export function titulosLongosEmParagrafos(html: string): string {
+  return html.replace(/<(h[23])(\s[^>]*)?>([\s\S]*?)<\/\1>/gi, (todo, _tag, attrs = '', miolo: string) => {
+    const linhaEmBranco = /\S\s*<br\s*\/?>(?:\s|&nbsp;|<\/?span[^>]*>)*<br\s*\/?>(?:\s|&nbsp;|<[^>]*>)*[^\s<]/i.test(miolo)
+    return linhaEmBranco || richToText(miolo).length > TITULO_MAX ? `<p${attrs}>${miolo}</p>` : todo
+  })
+}
+
 /** Texto simples (legado) ou HTML → HTML seguro para exibir. */
 export function toSafeHtml(v: string | null | undefined): string {
   if (!v) return ''
   const html = looksLikeHtml(v) ? v : plainToHtml(v)
-  return quebrasEmParagrafos(sanitizar(html))
+  return quebrasEmParagrafos(titulosLongosEmParagrafos(sanitizar(html)))
 }
 
 /** HTML → texto simples (para .ics, push, e-mail etc.). Aceita texto simples. */

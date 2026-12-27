@@ -40,6 +40,18 @@ describe('toSafeHtml: quebra de linha vira parágrafo', () => {
   })
 })
 
+describe('toSafeHtml: texto corrido marcado como título', () => {
+  test('título com linha em branco no meio ou longo demais vira parágrafo', () => {
+    expect(toSafeHtml('<h3>um<br><br>dois</h3>')).toBe('<p>um</p><p>dois</p>')
+    const longo = 'a'.repeat(201)
+    expect(toSafeHtml(`<h2 style="text-align:center">${longo}</h2>`)).toBe(`<p style="text-align:center">${longo}</p>`)
+  })
+  test('títulos de verdade continuam títulos', () => {
+    for (const h of ['<h2>Título</h2>', '<h3>linha 1<br>linha 2</h3>']) expect(toSafeHtml(h)).toBe(h.replace(/<br>/g, '<br />'))
+    expect(toSafeHtml('<h3>Título<br><br></h3><p>texto</p>')).toBe('<h3>Título</h3><p>texto</p>')
+  })
+})
+
 describe('toSafeHtml (XSS)', () => {
   test('remove scripts, handlers e javascript:', () => {
     const html = toSafeHtml('<p onclick="x()">oi<script>alert(1)</script><img src=x onerror=alert(1)><a href="javascript:alert(1)">l</a></p>')
