@@ -29,7 +29,7 @@ function getEmbedUrl(rawUrl: string): { url: string; isInstagram: boolean } | nu
 
     if (['www.instagram.com', 'instagram.com'].includes(url.hostname)) {
       const match = url.pathname.match(/^\/(p|reel|tv)\/([\w-]+)/)
-      if (match) return { url: `https://www.instagram.com/${match[1]}/${match[2]}/embed`, isInstagram: true }
+      if (match) return { url: `https://www.instagram.com/${match[1]}/${match[2]}/`, isInstagram: true }
     }
   } catch {
     return null
@@ -76,8 +76,8 @@ export default async function Palavras() {
               const media = palavra.videoUrl ? getEmbedUrl(palavra.videoUrl) : null
               return (
                 <article key={palavra.id} className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111]">
-                  {media && media.isInstagram && palavra.videoUrl && (
-                    <InstagramEmbed embedUrl={media.url} href={palavra.videoUrl} title={palavra.titulo} />
+                  {media?.isInstagram && palavra.videoUrl && (
+                    <InstagramEmbed postUrl={media.url} href={palavra.videoUrl} title={palavra.titulo} />
                   )}
                   {media && !media.isInstagram && (
                     <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
