@@ -61,6 +61,13 @@ describe('toSafeHtml (XSS)', () => {
     expect(html).not.toMatch(/position|background/)
   })
 
+  test('fonte escolhida por texto é descartada: vale só a fonte do site', () => {
+    const antigo = '<p><span style="font-family:var(--font-playfair), serif;color:#c8b99a">a</span></p><h2 style="font-family:Arial">b</h2>'
+    const esperado = '<p><span style="color:#c8b99a">a</span></p><h2>b</h2>'
+    expect(toSafeHtml(antigo)).toBe(esperado)
+    expect(cleanRich(antigo)).toBe(esperado)
+  })
+
   test('texto simples vira parágrafos escapados', () => {
     expect(toSafeHtml('a < b')).toBe('<p>a &lt; b</p>')
     expect(toSafeHtml('')).toBe('')

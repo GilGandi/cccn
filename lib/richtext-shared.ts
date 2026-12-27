@@ -1,14 +1,5 @@
 // Utilitários de texto rico seguros para o navegador (sem dependências).
 
-/** Fontes disponíveis no editor (já carregadas via next/font no layout). */
-export const RICH_FONTS = [
-  { label: 'Padrão do site', value: '' },
-  { label: 'Playfair (títulos)', value: 'var(--font-playfair), serif' },
-  { label: 'DM Sans', value: 'var(--font-dm), sans-serif' },
-  { label: 'Inter', value: 'var(--font-inter), sans-serif' },
-  { label: 'Arimo', value: 'var(--font-arimo), sans-serif' },
-] as const
-
 export const RICH_SIZES = [
   { label: 'Pequeno', value: '0.85em' },
   { label: 'Normal', value: '' },

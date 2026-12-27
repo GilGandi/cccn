@@ -5,8 +5,8 @@ import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/r
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import TextAlign from '@tiptap/extension-text-align'
-import { Color, FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style'
-import { EMOJIS, RICH_COLORS, RICH_FONTS, RICH_SIZES, corIlegivel, semCoresIlegiveis, toEditorHtml } from '@/lib/richtext-shared'
+import { Color, FontSize, TextStyle } from '@tiptap/extension-text-style'
+import { EMOJIS, RICH_COLORS, RICH_SIZES, corIlegivel, semCoresIlegiveis, toEditorHtml } from '@/lib/richtext-shared'
 
 type Props = {
   value: string
@@ -44,7 +44,6 @@ function Toolbar({ editor, extra }: { editor: Editor; extra?: React.ReactNode })
       ul: e.isActive('bulletList'), ol: e.isActive('orderedList'), quote: e.isActive('blockquote'), link: e.isActive('link'),
       h2: e.isActive('heading', { level: 2 }), h3: e.isActive('heading', { level: 3 }),
       left: e.isActive({ textAlign: 'left' }), center: e.isActive({ textAlign: 'center' }), right: e.isActive({ textAlign: 'right' }),
-      font: (e.getAttributes('textStyle').fontFamily as string) || '',
       size: (e.getAttributes('textStyle').fontSize as string) || '',
       color: (e.getAttributes('textStyle').color as string) || '',
       canUndo: e.can().undo(), canRedo: e.can().redo(),
@@ -70,20 +69,16 @@ function Toolbar({ editor, extra }: { editor: Editor; extra?: React.ReactNode })
           onChange={e => { const v = e.target.value; if (v === 'p') run().setParagraph().run(); else run().setHeading({ level: v === 'h2' ? 2 : 3 }).run() }}>
           <option value="p">Parágrafo</option><option value="h2">Título</option><option value="h3">Subtítulo</option>
         </select>
-        <select className={sel} title="Fonte" aria-label="Fonte" value={RICH_FONTS.some(f => f.value === st.font) ? st.font : ''}
-          onChange={e => { const v = e.target.value; if (v) run().setFontFamily(v).run(); else run().unsetFontFamily().run() }}>
-          {RICH_FONTS.map(f => <option key={f.label} value={f.value}>{f.label}</option>)}
-        </select>
         <select className={sel} title="Tamanho" aria-label="Tamanho" value={RICH_SIZES.some(s => s.value === st.size) ? st.size : ''}
           onChange={e => { const v = e.target.value; if (v) run().setFontSize(v).run(); else run().unsetFontSize().run() }}>
           {RICH_SIZES.map(s => <option key={s.label} value={s.value}>{s.label}</option>)}
         </select>
         <Sep />
         <Btn title="Negrito" active={st.bold} on={() => run().toggleBold().run()}><b>B</b></Btn>
-        <Btn title="Itálico" active={st.italic} on={() => run().toggleItalic().run()}><i className="font-serif">I</i></Btn>
+        <Btn title="Itálico" active={st.italic} on={() => run().toggleItalic().run()}><i>I</i></Btn>
         <Btn title="Sublinhado" active={st.underline} on={() => run().toggleUnderline().run()}><u>S</u></Btn>
         <Btn title="Tachado" active={st.strike} on={() => run().toggleStrike().run()}><s>T</s></Btn>
-        <Btn title="Cor da fonte" active={pop === 'color'} on={() => setPop(pop === 'color' ? null : 'color')}>
+        <Btn title="Cor do texto" active={pop === 'color'} on={() => setPop(pop === 'color' ? null : 'color')}>
           <span className="flex flex-col items-center leading-none"><span className="font-medium">A</span>
             <span className="w-3.5 h-[3px] rounded-sm mt-0.5" style={{ background: st.color || '#888480' }} /></span>
         </Btn>
@@ -184,7 +179,7 @@ export default function RichTextEditor({ value, onChange, name, label = 'Texto',
         link: { openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' } },
         code: false, codeBlock: false, horizontalRule: false,
       }),
-      TextStyle, Color, FontFamily, FontSize,
+      TextStyle, Color, FontSize,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Placeholder.configure({ placeholder: placeholder || 'Escreva aqui…' }),
     ],

@@ -79,7 +79,7 @@ export default function ErrorBox({ error, titulo }: Props) {
             readOnly
             value={textoCompleto}
             rows={5}
-            className="w-full bg-black/40 border border-red-500/20 rounded-lg px-3 py-2.5 font-mono text-[0.72rem] text-red-300/80 resize-none outline-none leading-relaxed"
+            className="w-full bg-black/40 border border-red-500/20 rounded-lg px-3 py-2.5 font-body text-[0.72rem] text-red-300/80 resize-none outline-none leading-relaxed"
           />
         </div>
       )}
