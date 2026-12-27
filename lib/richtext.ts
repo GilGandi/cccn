@@ -6,7 +6,6 @@ export const RICH_MAX = 20000
 
 const HEX = /^#[0-9a-f]{3,8}$/i
 const RGB = /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)$/i
-const FONT = /^var\(--font-(playfair|dm|inter|arimo)\)(\s*,\s*[a-z-]+)?$/i
 const SIZE = /^(0?\.[5-9]\d?|[12](\.\d{1,2})?|3)(em|rem)$/
 const ALIGN = /^(left|center|right|justify)$/
 
@@ -16,10 +15,11 @@ const OPTIONS: sanitizeHtml.IOptions = {
     a: ['href', 'target', 'rel'],
     p: ['style'], h2: ['style'], h3: ['style'], li: ['style'], blockquote: ['style'], span: ['style'],
   },
+  // Sem font-family de propósito: a fonte é uma só, definida em Configurações > Aparência.
+  // Fontes escolhidas em textos antigos são descartadas aqui, na exibição e ao gravar.
   allowedStyles: {
     '*': {
       color: [HEX, RGB],
-      'font-family': [FONT],
       'font-size': [SIZE],
       'text-align': [ALIGN],
     },
