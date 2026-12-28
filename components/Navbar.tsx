@@ -28,7 +28,7 @@ export default function Navbar() {
 
   return (
     <nav style={{ borderBottom: '1px solid rgba(240,237,232,0.12)' }}
-      className="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/92 backdrop-blur-md animate-fade-down">
+      className="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/[0.92] backdrop-blur-md animate-fade-down">
 
       {/* Barra principal */}
       <div className="mx-auto flex w-full max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-16 py-3">

@@ -88,6 +88,19 @@ main {
   content: attr(data-placeholder); color: #807c77; float: left; height: 0; pointer-events: none;
 }
 
+.rich-content hr { border: 0; border-top: 1px solid rgba(200, 185, 154, 0.3); width: 6rem; margin: 2.25em auto; }
+.rich-content img { display: block; max-width: 100%; height: auto; margin-inline: auto; border-radius: 0.6rem; }
+.rich-content .ProseMirror-selectednode { outline: 2px solid var(--accent); outline-offset: 3px; }
+.rich-content figcaption { margin-top: 0.75em; text-align: center; text-indent: 0; font-size: 0.8em; line-height: 1.5; color: var(--mid); }
+
+/* Artigo (postagem de blog): ritmo de leitura longa. A família da fonte vem sempre da configuração do site. */
+.artigo-corpo.rich-content > h2 { margin-top: 2em; text-align: left; hyphens: manual; }
+.artigo-corpo.rich-content > h3 { margin-top: 1.7em; text-align: left; hyphens: manual; }
+.artigo-corpo.rich-content > :is(h2, h3) + * { margin-top: 0.7em; }
+.artigo-corpo.rich-content > :is(figure, blockquote) { margin-block: 2em; }
+.artigo-corpo.rich-content > blockquote { padding-left: 1.4em; font-size: 1.12em; color: var(--off-white); }
+.artigo-corpo.rich-content > :first-child { margin-top: 0; }
+
 /* Texto corrido: justificado e com hifenização (o <html> tem lang="pt-BR", exigido para hifenizar em português).
    Alinhamentos escolhidos no editor (inline) continuam valendo sobre este padrão. */
 .texto-justificado {
@@ -103,6 +116,7 @@ main {
    (não recua o que o editor centralizou ou alinhou à direita). */
 .texto-justificado p:not([style*="text-align: center"]):not([style*="text-align: right"]),
 p.texto-justificado { text-indent: 1.75em; }
+.artigo-corpo.texto-justificado > blockquote p:not([style*="text-align: center"]):not([style*="text-align: right"]) { text-indent: 0; text-align: left; }
 .texto-justificado.rich-content > * + *,
 .texto-justificado .rich-content > * + * { margin-top: 1.25em; }
 

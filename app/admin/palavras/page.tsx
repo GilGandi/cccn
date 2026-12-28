@@ -1,11 +1,13 @@
 'use client'
+import Link from 'next/link'
 import RichTextEditor from '@/components/admin/RichTextEditor'
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Modal from '@/components/admin/Modal'
 import ErrorBox from '@/components/admin/ErrorBox'
-import { inp, lbl } from '@/components/admin/ui'
+import { btnPrimary, inp, lbl } from '@/components/admin/ui'
 
-type Palavra = { id: string; titulo: string; descricao: string; videoUrl: string; pregador: string; data: string; publicado: boolean }
+type Palavra = { id: string; titulo: string; descricao: string; videoUrl: string; pregador: string; data: string; publicado: boolean; tipo: string; slug: string | null; categoria: string | null }
 const empty = { titulo: '', descricao: '', videoUrl: '', pregador: '', data: new Date().toISOString().slice(0, 10), publicado: true }
 function isInstagramUrl(value: string) {
   try {
@@ -15,6 +17,7 @@ function isInstagramUrl(value: string) {
 }
 
 export default function AdminPalavras() {
+  const router = useRouter()
   const [items, setItems]   = useState<Palavra[]>([])
   const [modal, setModal]   = useState<'novo' | 'editar' | null>(null)
   const [form, setForm]     = useState<any>(empty)
@@ -25,8 +28,8 @@ export default function AdminPalavras() {
 
   const load = async () => {
     setLoading(true)
-    const r = await fetch('/api/palavras')
-    setItems(await r.json())
+    const r = await fetch('/api/palavras/todas')
+    if (r.ok) setItems(await r.json())
     setLoading(false)
   }
   useEffect(() => { load() }, [])
@@ -46,7 +49,7 @@ export default function AdminPalavras() {
   }
 
   const del = async (id: string) => {
-    if (!confirm('Excluir esta palavra?')) return
+    if (!confirm('Excluir esta publicação? Não dá para desfazer.')) return
     await fetch(`/api/palavras/${id}`, { method: 'DELETE' })
     load()
   }
@@ -56,12 +59,15 @@ export default function AdminPalavras() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div>
           <h1 className="font-display text-[1.8rem] text-[#f0ede8] leading-tight">Palavras</h1>
-          <p className="font-body text-[0.8rem] text-[#807c77] mt-1">Gerencie mensagens e ensinamentos</p>
+          <p className="font-body text-[0.8rem] text-[#807c77] mt-1">Mensagens em vídeo e artigos em estilo blog</p>
         </div>
-        <button onClick={openNovo}
-          className="px-4 py-2 bg-[#c8b99a] text-[#0a0a0a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#d4c8b0] transition-all">
-          + Nova palavra
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={openNovo}
+            className="px-4 py-2 border border-[#c8b99a]/40 text-[#c8b99a] font-body font-medium text-[0.72rem] tracking-widest uppercase rounded-md hover:bg-[#c8b99a]/10 transition-all">
+            + Nova mensagem
+          </button>
+          <Link href="/admin/palavras/artigo/novo" className={btnPrimary}>+ Novo artigo</Link>
+        </div>
       </div>
 
       {loading ? (
@@ -72,8 +78,8 @@ export default function AdminPalavras() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
         {items.length === 0 && (
           <div className="text-center py-20 border border-dashed border-white/[0.06] rounded-xl">
-            <p className="font-body text-[0.85rem] text-[#807c77]">Nenhuma palavra cadastrada.</p>
-            <button onClick={openNovo} className="mt-3 font-body text-[0.75rem] text-[#c8b99a] hover:underline">Cadastrar a primeira</button>
+            <p className="font-body text-[0.85rem] text-[#807c77]">Nenhuma publicação cadastrada.</p>
+            <button onClick={openNovo} className="mt-3 font-body text-[0.75rem] text-[#c8b99a] hover:underline">Cadastrar a primeira mensagem</button>
           </div>
         )}
         {items.map(p => (
@@ -81,21 +87,28 @@ export default function AdminPalavras() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-body text-[0.9rem] text-[#f0ede8] truncate">{p.titulo}</span>
+                {p.tipo === 'artigo' && <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded border border-[#c8b99a]/30 text-[#c8b99a]">Artigo</span>}
                 {!p.publicado && <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded bg-white/[0.06] text-[#807c77]">Rascunho</span>}
                 {p.videoUrl && (
                   <span className="font-body text-[0.62rem] tracking-widest uppercase px-2 py-0.5 rounded bg-[#c8b99a]/10 text-[#c8b99a]">{isInstagramUrl(p.videoUrl) ? 'Instagram' : 'Vídeo'}</span>
                 )}
               </div>
               <div className="font-body text-[0.75rem] text-[#807c77] mt-0.5">
-                {p.pregador && `${p.pregador} · `}{new Date(p.data).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
+                {p.pregador && `${p.pregador} · `}{new Date(p.data).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}{p.categoria && ` · ${p.categoria}`}
               </div>
             </div>
-            <div className="flex gap-1.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button onClick={() => openEditar(p)}
+            <div className="flex gap-1.5 shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity">
+              {p.tipo === 'artigo' && p.slug && (
+                <a href={`/palavras/${p.slug}`} target="_blank" rel="noopener" title="Visualizar" aria-label={`Visualizar ${p.titulo}`}
+                  className="p-2 rounded-lg text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                </a>
+              )}
+              <button onClick={() => p.tipo === 'artigo' ? router.push(`/admin/palavras/artigo/${p.id}`) : openEditar(p)} title="Editar" aria-label={`Editar ${p.titulo}`}
                 className="p-2 rounded-lg text-[#807c77] hover:text-[#f0ede8] hover:bg-white/[0.06] transition-all">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 4 1-4 9.5-9.5z"/></svg>
               </button>
-              <button onClick={() => del(p.id)}
+              <button onClick={() => del(p.id)} title="Excluir" aria-label={`Excluir ${p.titulo}`}
                 className="p-2 rounded-lg text-[#807c77] hover:text-red-400 hover:bg-red-500/[0.08] transition-all">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
               </button>
@@ -106,7 +119,7 @@ export default function AdminPalavras() {
       )}
 
       {modal && (
-        <Modal title={modal === 'novo' ? 'Nova palavra' : 'Editar palavra'} onClose={() => setModal(null)}>
+        <Modal title={modal === 'novo' ? 'Nova mensagem' : 'Editar mensagem'} onClose={() => setModal(null)}>
           <div className="flex flex-col gap-4">
             <div>
               <label className={lbl}>Título *</label>

@@ -1,8 +1,11 @@
 import sanitizeHtml from 'sanitize-html'
 import { looksLikeHtml, plainToHtml, semCoresIlegiveis } from './richtext-shared'
+import { IMAGEM_SRC } from './artigo'
 
 /** Limite (em caracteres de HTML) dos campos com formatação. */
 export const RICH_MAX = 20000
+/** Limite do texto dos artigos (o corpo da requisição aceita até 100 KB). */
+export const ARTIGO_MAX = 80000
 
 const HEX = /^#[0-9a-f]{3,8}$/i
 const RGB = /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)$/i
@@ -34,9 +37,17 @@ const OPTIONS: sanitizeHtml.IOptions = {
   },
 }
 
+/** Artigos aceitam também linha divisória e imagens, estas só as enviadas pelo painel. */
+const OPTIONS_ARTIGO: sanitizeHtml.IOptions = {
+  ...OPTIONS,
+  allowedTags: [...(OPTIONS.allowedTags as string[]), 'hr', 'img'],
+  allowedAttributes: { ...(OPTIONS.allowedAttributes as Record<string, string[]>), img: ['src', 'alt'] },
+  exclusiveFilter: f => f.tag === 'img' && !IMAGEM_SRC.test(f.attribs.src ?? ''),
+}
+
 /** Sanitiza e descarta cores de texto que sumiriam no fundo escuro (ex.: preto colado do Word). */
-function sanitizar(html: string): string {
-  return semCoresIlegiveis(sanitizeHtml(html, OPTIONS))
+function sanitizar(html: string, options = OPTIONS): string {
+  return semCoresIlegiveis(sanitizeHtml(html, options))
 }
 
 /**
@@ -79,6 +90,14 @@ export function toSafeHtml(v: string | null | undefined): string {
   return quebrasEmParagrafos(titulosLongosEmParagrafos(sanitizar(html)))
 }
 
+/** Texto de artigo → HTML seguro para exibir. O texto alternativo da imagem também vira legenda. */
+export function toSafeArticleHtml(v: string | null | undefined): string {
+  if (!v) return ''
+  const html = sanitizar(looksLikeHtml(v) ? v : plainToHtml(v), OPTIONS_ARTIGO)
+  return quebrasEmParagrafos(titulosLongosEmParagrafos(html)).replace(/<img src="([^"]*)"(?: alt="([^"]*)")?\s*\/?>/g,
+    (_t, src: string, alt = '') => `<figure><img src="${src}" alt="${alt}" loading="lazy" decoding="async" />${alt ? `<figcaption>${alt}</figcaption>` : ''}</figure>`)
+}
+
 /** HTML → texto simples (para .ics, push, e-mail etc.). Aceita texto simples. */
 export function richToText(v: string | null | undefined): string {
   if (!v) return ''
@@ -100,4 +119,11 @@ export function cleanRich(v: unknown, max = RICH_MAX): string | null {
   let html = sanitizar(v)
   if (html.length > max) html = sanitizar(html.slice(0, max))
   return richToText(html) ? html : null
+}
+
+/** Prepara o texto de um artigo para gravar. Quem chama confere ARTIGO_MAX antes: artigo não é cortado em silêncio. */
+export function cleanArtigo(v: unknown): string | null {
+  if (typeof v !== 'string') return null
+  const html = sanitizar(looksLikeHtml(v) ? v : plainToHtml(v), OPTIONS_ARTIGO)
+  return richToText(html) || /<img /.test(html) ? html : null
 }
