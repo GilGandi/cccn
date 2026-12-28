@@ -3,17 +3,9 @@ import RichTextEditor from '@/components/admin/RichTextEditor'
 import { toEditorHtml } from '@/lib/richtext-shared'
 import { useEffect, useRef, useState } from 'react'
 import { inp, lbl } from '@/components/admin/ui'
+import { reduzirImagem } from '@/components/admin/reduzirImagem'
 
 type Foto = { id: string; legenda: string | null; ano: string | null; ordem: number }
-// Reduz a foto no navegador (máx. 1800px, JPEG) para ficar leve e caber no limite de envio.
-async function reduzir(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file)
-  const escala = Math.min(1, 1800 / Math.max(bmp.width, bmp.height))
-  const c = document.createElement('canvas')
-  c.width = Math.round(bmp.width * escala); c.height = Math.round(bmp.height * escala)
-  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
-  return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('falha')), 'image/jpeg', 0.85))
-}
 
 export default function AdminHistoria() {
   const [cfg, setCfg] = useState<Record<string, string>>({})
@@ -47,7 +39,7 @@ export default function AdminHistoria() {
     setEnviando(true); setErroFotos('')
     for (const f of Array.from(files)) {
       try {
-        const blob = await reduzir(f)
+        const blob = await reduzirImagem(f)
         const fd = new FormData(); fd.append('file', blob, 'foto.jpg')
         const r = await fetch('/api/historia-fotos', { method: 'POST', body: fd })
         if (!r.ok) setErroFotos((await r.json().catch(() => ({}))).error || `Erro ao enviar ${f.name}.`)

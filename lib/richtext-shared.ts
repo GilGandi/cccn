@@ -20,7 +20,7 @@ export const EMOJIS = [
   '🤝','💛','💙','💜','💚','🧡','🤍','➕','➡️','✅','❗','❓','🙋','🎤','🎸','🥁',
 ]
 
-const TAG_RE = /<\/?(p|br|h[1-6]|ul|ol|li|strong|b|em|i|u|s|span|a|blockquote|div)(\s[^>]*)?\/?>/i
+const TAG_RE = /<\/?(p|br|h[1-6]|ul|ol|li|strong|b|em|i|u|s|span|a|blockquote|div|img|hr)(\s[^>]*)?\/?>/i
 
 export function looksLikeHtml(v: string): boolean {
   return TAG_RE.test(v)

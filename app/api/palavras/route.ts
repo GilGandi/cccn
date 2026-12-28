@@ -6,10 +6,12 @@ import { requirePermissao } from '@/lib/apiAuth'
 import { prisma } from '@/lib/prisma'
 import { isValidInstagramPostUrl, isValidVideoUrl } from '@/lib/validators'
 import { cleanRich } from '@/lib/richtext'
+import { camposDoArtigo, slugLivre } from '@/lib/palavraArtigo'
 
 export async function GET() {
   const palavras = await prisma.palavra.findMany({
     where: { publicado: true },
+    omit: { conteudo: true },
     orderBy: { data: 'desc' },
     take: 200,
   })
@@ -36,9 +38,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Data inválida.' }, { status: 400 })
   }
 
+  const titulo = body.titulo.trim().slice(0, 200)
+  let artigo = {}
+  if (body.tipo === 'artigo') {
+    const campos = camposDoArtigo(body)
+    if (!campos.ok) return NextResponse.json({ error: campos.error }, { status: 400 })
+    artigo = { ...campos.data, slug: await slugLivre(titulo) }
+  }
+
   const palavra = await prisma.palavra.create({
     data: {
-      titulo:    body.titulo.trim().slice(0, 200),
+      ...artigo,
+      titulo,
       descricao: cleanRich(body.descricao),
       videoUrl:  mediaUrl.slice(0, 500) || null,
       pregador:  (typeof body.pregador === 'string' ? body.pregador.trim().slice(0, 100) : '') || null,

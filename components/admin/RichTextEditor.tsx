@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
+import { EditorContent, Node, useEditor, useEditorState, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import TextAlign from '@tiptap/extension-text-align'
@@ -18,7 +18,20 @@ type Props = {
   /** Altura do campo compacto, em linhas aproximadas. */
   rows?: number
   className?: string
+  /** Se informado, libera imagens (botão, colar e arrastar) e linha divisória. Recebe o arquivo e devolve a URL. */
+  onEnviarImagem?: (file: File) => Promise<string>
 }
+
+/** Imagem do artigo. Só aceita as enviadas pelo painel; o texto alternativo também é a legenda. */
+const Imagem = Node.create({
+  name: 'image',
+  group: 'block',
+  draggable: true,
+  addAttributes: () => ({ src: { default: null }, alt: { default: '' } }),
+  parseHTML: () => [{ tag: 'img[src^="/api/palavras/imagens/"]' }],
+  renderHTML: ({ HTMLAttributes }) => ['img', HTMLAttributes],
+})
+const imagensDe = (d: DataTransfer | null) => Array.from(d?.files ?? []).filter(f => f.type.startsWith('image/'))
 
 const ICON = { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 const sel = 'bg-[#0f0f0f] border border-white/[0.08] text-[#c9c5be] font-body text-[0.72rem] rounded-md px-1.5 py-1 outline-none focus:border-[#c8b99a] max-w-[9.5rem]'
@@ -34,7 +47,8 @@ function Btn({ on, active, title, children, disabled }: { on: () => void; active
 }
 const Sep = () => <span className="shrink-0 w-px h-5 bg-white/[0.08] mx-1" />
 
-function Toolbar({ editor, extra }: { editor: Editor; extra?: React.ReactNode }) {
+function Toolbar({ editor, extra, onImagem }: { editor: Editor; extra?: React.ReactNode; onImagem?: (files: File[]) => void }) {
+  const arquivo = useRef<HTMLInputElement>(null)
   const [pop, setPop] = useState<null | 'color' | 'emoji' | 'link'>(null)
   const [url, setUrl] = useState('')
   const st = useEditorState({
@@ -46,6 +60,7 @@ function Toolbar({ editor, extra }: { editor: Editor; extra?: React.ReactNode })
       left: e.isActive({ textAlign: 'left' }), center: e.isActive({ textAlign: 'center' }), right: e.isActive({ textAlign: 'right' }),
       size: (e.getAttributes('textStyle').fontSize as string) || '',
       color: (e.getAttributes('textStyle').color as string) || '',
+      img: e.isActive('image'), alt: (e.getAttributes('image').alt as string) || '',
       canUndo: e.can().undo(), canRedo: e.can().redo(),
     }),
   })
@@ -64,7 +79,7 @@ function Toolbar({ editor, extra }: { editor: Editor; extra?: React.ReactNode })
   return (
     <div className="border-b border-white/[0.06] bg-[#0d0d0d] rounded-t-md">
       <div className="flex items-center">
-      <div className="flex-1 min-w-0 flex items-center gap-0.5 px-1.5 py-1 overflow-x-auto [scrollbar-width:thin]">
+      <div className={`flex-1 min-w-0 flex items-center gap-0.5 px-1.5 py-1 ${onImagem ? 'flex-wrap' : 'overflow-x-auto [scrollbar-width:thin]'}`}>
         <select className={sel} title="Estilo do bloco" aria-label="Estilo do bloco" value={block}
           onChange={e => { const v = e.target.value; if (v === 'p') run().setParagraph().run(); else run().setHeading({ level: v === 'h2' ? 2 : 3 }).run() }}>
           <option value="p">Parágrafo</option><option value="h2">Título</option><option value="h3">Subtítulo</option>
@@ -107,6 +122,16 @@ function Toolbar({ editor, extra }: { editor: Editor; extra?: React.ReactNode })
         }}>
           <svg {...ICON}><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
         </Btn>
+        {onImagem && (
+          <>
+            <Btn title="Inserir imagem" on={() => arquivo.current?.click()}>
+              <svg {...ICON}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="m21 16-5-5L5 20" /></svg>
+            </Btn>
+            <input ref={arquivo} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="Escolher imagem"
+              onChange={e => { onImagem(Array.from(e.target.files ?? [])); e.target.value = '' }} />
+            <Btn title="Linha divisória" on={() => run().setHorizontalRule().run()}>—</Btn>
+          </>
+        )}
         <Btn title="Emoji" active={pop === 'emoji'} on={() => setPop(pop === 'emoji' ? null : 'emoji')}>🙂</Btn>
         <Btn title="Limpar formatação" on={() => run().unsetAllMarks().clearNodes().run()}>
           <svg {...ICON}><path d="M4 7V4h16v3M9 20h6M12 4v16" /><line x1="3" y1="21" x2="21" y2="3" /></svg>
@@ -122,6 +147,14 @@ function Toolbar({ editor, extra }: { editor: Editor; extra?: React.ReactNode })
       {extra && <div className="shrink-0 px-1 border-l border-white/[0.06]">{extra}</div>}
       </div>
 
+      {st.img && (
+        <div className="flex items-center gap-2 px-3 py-2 border-t border-white/[0.06]">
+          <input value={st.alt} onChange={e => editor.commands.updateAttributes('image', { alt: e.target.value })} maxLength={200}
+            aria-label="Legenda da imagem" placeholder="Legenda da imagem (opcional)"
+            className="flex-1 min-w-0 bg-[#0f0f0f] border border-white/[0.08] text-[#f0ede8] font-body text-[0.8rem] px-2.5 py-1.5 rounded-md outline-none focus:border-[#c8b99a]" />
+          <button type="button" onClick={() => run().deleteSelection().run()} className="font-body text-[0.7rem] text-red-400 hover:text-red-300">Remover imagem</button>
+        </div>
+      )}
       {pop === 'color' && (
         <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-t border-white/[0.06]">
           {RICH_COLORS.map(c => (
@@ -162,7 +195,7 @@ function Toolbar({ editor, extra }: { editor: Editor; extra?: React.ReactNode })
   )
 }
 
-export default function RichTextEditor({ value, onChange, name, label = 'Texto', placeholder, rows = 3, className = '' }: Props) {
+export default function RichTextEditor({ value, onChange, name, label = 'Texto', placeholder, rows = 3, className = '', onEnviarImagem }: Props) {
   const [full, setFull] = useState(false)
   const [mounted, setMounted] = useState(false)
   const [html, setHtml] = useState(() => toEditorHtml(value))
@@ -170,6 +203,28 @@ export default function RichTextEditor({ value, onChange, name, label = 'Texto',
   const cb = useRef(onChange)
   cb.current = onChange
   useEffect(() => setMounted(true), [])
+  const [aviso, setAviso] = useState('')
+  const comImagens = !!onEnviarImagem
+  const editorRef = useRef<Editor | null>(null)
+
+  const inserirImagens = async (files: File[], pos?: number) => {
+    if (!onEnviarImagem || !files.length) return
+    setAviso('Enviando imagem…')
+    let erro = ''
+    for (const f of files) {
+      try {
+        const src = await onEnviarImagem(f)
+        const ed = editorRef.current
+        if (!ed || ed.isDestroyed) return
+        const no = [{ type: 'image', attrs: { src, alt: '' } }, { type: 'paragraph' }]
+        if (pos !== undefined) ed.chain().focus().insertContentAt(Math.min(pos, ed.state.doc.content.size), no).run()
+        else ed.chain().focus().insertContent(no).run()
+      } catch (e) { erro = e instanceof Error ? e.message : 'Erro ao enviar a imagem.' }
+    }
+    setAviso(erro)
+  }
+  const inserirRef = useRef(inserirImagens)
+  inserirRef.current = inserirImagens
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -177,8 +232,9 @@ export default function RichTextEditor({ value, onChange, name, label = 'Texto',
       StarterKit.configure({
         heading: { levels: [2, 3] },
         link: { openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' } },
-        code: false, codeBlock: false, horizontalRule: false,
+        code: false, codeBlock: false, ...(comImagens ? {} : { horizontalRule: false as const }),
       }),
+      ...(comImagens ? [Imagem] : []),
       TextStyle, Color, FontSize,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Placeholder.configure({ placeholder: placeholder || 'Escreva aqui…' }),
@@ -188,13 +244,29 @@ export default function RichTextEditor({ value, onChange, name, label = 'Texto',
       attributes: { class: 'px-3 py-2.5 min-h-full', 'aria-label': label },
       // Texto colado do Word/Google Docs vem com cor preta: some no fundo escuro, então volta ao branco padrão.
       transformPastedHTML: semCoresIlegiveis,
+      handlePaste: (_view, e) => {
+        const files = comImagens ? imagensDe(e.clipboardData) : []
+        // Word e Google Docs colam texto junto com uma "foto" do trecho: nesse caso vale o texto.
+        if (!files.length || e.clipboardData?.getData('text/plain')) return false
+        inserirRef.current(files)
+        return true
+      },
+      handleDrop: (view, e, _slice, moved) => {
+        const files = comImagens && !moved ? imagensDe(e.dataTransfer) : []
+        if (!files.length) return false
+        e.preventDefault()
+        inserirRef.current(files, view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos)
+        return true
+      },
     },
     onUpdate: ({ editor: e }) => {
-      const out = e.isEmpty ? '' : e.getHTML()
+      const out = e.isEmpty && !e.getHTML().includes('<img') ? '' : e.getHTML()
       last.current = out; setHtml(out)
       cb.current(out)
     },
   })
+
+  editorRef.current = editor
 
   // Valor trocado de fora (ex.: abrir outro item no mesmo formulário).
   useEffect(() => {
@@ -231,7 +303,8 @@ export default function RichTextEditor({ value, onChange, name, label = 'Texto',
 
   const body = editor && (
     <>
-      <Toolbar editor={editor} extra={full ? undefined : expandBtn} />
+      <Toolbar editor={editor} extra={full ? undefined : expandBtn} onImagem={comImagens ? inserirImagens : undefined} />
+      {aviso && <p role="status" className="px-3 py-1.5 font-body text-[0.72rem] text-[#c8b99a] border-b border-white/[0.06]">{aviso}</p>}
       <div className={full ? 'flex-1 overflow-y-auto' : 'overflow-y-auto'} style={full ? undefined : { height: `${Math.max(rows, 2) * 1.6 + 1.2}rem` }}>
         <EditorContent editor={editor}
           className={`rich-content font-body leading-relaxed text-[#c9c5be] ${full ? 'text-[1rem] max-w-[760px] mx-auto h-full' : 'text-[0.85rem]'}`} />

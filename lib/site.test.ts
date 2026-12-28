@@ -30,12 +30,20 @@ test('robots esconde admin, api e /links e aponta o sitemap', () => {
   expect(r.sitemap).toBe(`${SITE_URL}/sitemap.xml`)
 })
 
-test('sitemap lista todas as rotas públicas, e a home sem barra final', () => {
-  const s = sitemap()
+test('sitemap lista todas as rotas públicas, e a home sem barra final', async () => {
+  prisma.palavra.findMany.mockRejectedValue(new Error('sem banco'))
+  const s = await sitemap()
   expect(s).toHaveLength(PUBLIC_ROUTES.length)
   expect(s[0].url).toBe(SITE_URL)
   expect(s.map(x => x.url)).toContain(`${SITE_URL}/agenda`)
   expect(s.some(x => x.url.includes('/admin'))).toBe(false)
+})
+
+test('sitemap inclui os artigos publicados', async () => {
+  prisma.palavra.findMany.mockResolvedValue([{ slug: 'fe-que-move', updatedAt: new Date('2026-03-01') }])
+  const s = await sitemap()
+  expect(s.at(-1)?.url).toBe(`${SITE_URL}/palavras/fe-que-move`)
+  expect(prisma.palavra.findMany.mock.calls[0][0].where).toMatchObject({ publicado: true, tipo: 'artigo' })
 })
 
 describe('getFontKey', () => {

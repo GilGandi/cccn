@@ -81,8 +81,23 @@ model Palavra {
   pregador  String?
   data      DateTime @default(now())
   publicado Boolean  @default(true)
+  // "mensagem" = vídeo/publicação com descrição; "artigo" = postagem de blog com página própria (/palavras/[slug])
+  tipo      String   @default("mensagem")
+  slug      String?  @unique
+  resumo    String?
+  conteudo  String?
+  capaUrl   String?
+  categoria String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// Capas e imagens do texto dos artigos.
+model PalavraImagem {
+  id        String   @id @default(cuid())
+  mime      String
+  dados     Bytes
+  createdAt DateTime @default(now())
 }
 
 model Foto {
